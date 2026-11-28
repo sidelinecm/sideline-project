@@ -722,7 +722,8 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
            decoding="async" 
            onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';">
       <div class="vip-card-overlay"></div>
-      <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์ ${escapeHTML(p.displayName)}"></a>
+      <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์ ${escapeHTML(p.displayName)}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">ดูโปรไฟล์ ${escapeHTML(p.displayName)}</span></a>
+
       <div class="vip-card-info">
         <strong class="vip-name" style="margin:0; font-size:14px; font-weight:900; display:block;">${escapeHTML(p.displayName)}</strong>
         <div class="vip-location">${escapeHTML(locationText)}</div>
@@ -1587,7 +1588,8 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
           </div>
       </div>
       
-      <a href="/sideline/${profileSlug}" class="card-link" aria-label="${escapeHTML(viewProfileAria)}"></a>
+     <a href="/sideline/${profileSlug}" class="card-link" aria-label="${escapeHTML(viewProfileAria)}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">${escapeHTML(viewProfileAria)}</span></a>
+
 
       <div class="profile-card-info-content">
           <div class="profile-card-tags-row">
