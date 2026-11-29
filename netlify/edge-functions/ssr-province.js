@@ -1217,7 +1217,7 @@ export default async (req, context) => {
     // ✅ 5. ดักจับ Query String ?province=, ?zone=, เส้นทาง /province/, และ Slug เก่า ตั้งแต่บน Edge
     const segments = decodedPath.split("/").filter(Boolean);
 
-    // 5.1 ถ้ามี ?province= (เช่น /?province=chiangmai หรือ /profiles?province=chiangrai) -> 301 ไป /location/จังหวัด
+    // 5.1 ถ้ามี ?province= -> 301 ไป /location/จังหวัด
     const qProvince = url.searchParams.get("province")?.trim();
     if (qProvince) {
       const normProv = normalizeProvKey(qProvince);
@@ -1227,6 +1227,10 @@ export default async (req, context) => {
       return Response.redirect(`${primaryDomain}${targetPath}`, 301);
     }
 
+    // 5.1.5 ยุบ /profiles ไปหน้าแรกเพื่อแก้หน้าซ้ำ
+    if (decodedPath === "/profiles") {
+      return Response.redirect(`${primaryDomain}/`, 301);
+    }
     // 5.2 ถ้าเข้าผ่านเส้นทางเก่า /province/... -> 301 ไป /location/...
     if (segments[0] === "province" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
@@ -1238,11 +1242,10 @@ export default async (req, context) => {
       return Response.redirect(`${primaryDomain}/location/${normProv}`, 301);
     }
 
-    // 5.3 ถ้ามี ?zone= (เช่น /location/chiangmai?zone=นิมมาน หรือ ?zone=ทั้งหมด) -> 301 ไป Clean URL
-    const rawZoneQuery = url.searchParams.get("zone")?.trim();
+    const rawZoneQuery = url.searchParams.get("zone")?.replace(/[\r\n\t]+/g, " ").trim();
     if (rawZoneQuery && segments[0] === "location" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
-      const cleanZ = rawZoneQuery.replace(/^โซน/g, "").trim();
+      const cleanZ = rawZoneQuery.replace(/^โซน/g, "").replace(/\s+/g, " ").trim();
       if (!cleanZ || cleanZ === "ทั้งหมด") {
         return Response.redirect(`${primaryDomain}/location/${normProv}`, 301);
       }
@@ -1261,8 +1264,11 @@ export default async (req, context) => {
         if (zone && (isLegacy || normProv !== rawProv)) {
           return Response.redirect(`${primaryDomain}/location/${normProv}/${zone.slug}`, 301);
         }
-        if (!zone) {
-          return Response.redirect(`${primaryDomain}/location/${normProv}`, 301);
+      if (!zone) {
+          return new Response("404 Not Found", {
+            status: 404,
+            headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
+          });
         }
       } else if (normProv !== rawProv) {
         return Response.redirect(`${primaryDomain}/location/${normProv}`, 301);
@@ -2351,7 +2357,8 @@ const canonicalUrl = isEnglishHome
     finalHtml = finalHtml.replace(/<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i, `<meta name="description" content="${escapeHTML(cleanMetaDesc)}" />`);
     finalHtml = finalHtml.replace(/<meta\s+name=["']keywords["'][^>]*\/?>/gi, "");
 
-    finalHtml = finalHtml.replace(/<meta\s+name=["']robots["'][^>]*>/i, `<meta name="robots" content="${robotsDirectives}">`);
+   finalHtml = finalHtml.replace(/<meta\s+name=["']robots["'][^>]*>/gi, "");
+    finalHtml = finalHtml.replace(/<\/head>/i, `  <meta name="robots" content="${robotsDirectives}">\n</head>`);
 
     finalHtml = finalHtml.replace(/<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i, `<meta property="og:title" content="${escapeHTML(metaTitle)}" />`);
     finalHtml = finalHtml.replace(/<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i, `<meta property="og:description" content="${escapeHTML(cleanMetaDesc)}" />`);

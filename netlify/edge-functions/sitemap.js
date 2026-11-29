@@ -147,8 +147,7 @@ export default async () => {
     const staticPages = [
       { path: "/", priority: "1.0", changefreq: "daily", lastmod: latestSiteDate },
       { path: "/index-en", priority: "0.8", changefreq: "daily", lastmod: latestSiteDate },
-      { path: "/profiles", priority: "0.9", changefreq: "daily", lastmod: latestSiteDate },
-      { path: "/locations", priority: "0.9", changefreq: "daily", lastmod: latestSiteDate },
+      { path: "/locations", priority: "0.9", changefreq: "daily", lastmod: latestSiteDate },      
       { path: "/blog", priority: "0.8", changefreq: "weekly", lastmod: "2026-11-26T00:00:00.000Z" },
       { path: "/blog/what-is-trong-pok", priority: "0.8", changefreq: "monthly", lastmod: "2026-11-26T00:00:00.000Z" },
       { path: "/blog/safe-booking-anti-scam-guide", priority: "0.8", changefreq: "monthly", lastmod: "2026-11-26T00:00:00.000Z" },

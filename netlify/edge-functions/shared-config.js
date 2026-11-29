@@ -125,11 +125,22 @@ export function resolveZone(provinceKey, rawZoneSlug) {
   const normProv = normalizeProvKey(provinceKey);
   const zones = MASTER_ZONES[normProv] || [];
   const clean = String(rawZoneSlug || "").trim().toLowerCase();
+  const normalized = clean.replace(/[\r\n\t]+/g, " ").replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+  const noSpace = normalized.replace(/\s+/g, "");
 
   for (const z of zones) {
     if (z.slug === clean) return { zone: z, isLegacy: false };
     if (z.legacySlugs && z.legacySlugs.includes(clean)) return { zone: z, isLegacy: true };
-    if (z.thai.toLowerCase() === clean) return { zone: z, isLegacy: true };
+
+    const zThaiNorm = z.thai.toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+    if (zThaiNorm === normalized) return { zone: z, isLegacy: true };
+
+    if (z.match && z.match.some((m) => {
+      const mNorm = m.toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+      return mNorm === normalized || mNorm.replace(/\s+/g, "") === noSpace;
+    })) {
+      return { zone: z, isLegacy: true };
+    }
   }
   return { zone: null, isLegacy: false };
 }
