@@ -165,30 +165,30 @@
   to = "/location/chiangmai/nimman"
   status = 301
   force = true
-  
-    [[redirects]]
-      from = "/blog/safety-tips"
-      to = "/blog/safe-booking-anti-scam-guide"
-      status = 301
-      force = true
 
-    [[redirects]]
-      from = "/blog/safety-tips.html"
-      to = "/blog/safe-booking-anti-scam-guide"
-      status = 301
-      force = true
+[[redirects]]
+  from = "/blog/safety-tips"
+  to = "/blog/safe-booking-anti-scam-guide"
+  status = 301
+  force = true
 
-    [[redirects]]
-      from = "/blog/nimman-feel-fan-guide"
-      to = "/location/chiangmai/nimman"
-      status = 301
-      force = true
+[[redirects]]
+  from = "/blog/safety-tips.html"
+  to = "/blog/safe-booking-anti-scam-guide"
+  status = 301
+  force = true
 
-    [[redirects]]
-      from = "/blog/nimman-feel-fan-guide.html"
-      to = "/location/chiangmai/nimman"
-      status = 301
-      force = true  
+[[redirects]]
+  from = "/blog/nimman-feel-fan-guide"
+  to = "/location/chiangmai/nimman"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/nimman-feel-fan-guide.html"
+  to = "/location/chiangmai/nimman"
+  status = 301
+  force = true
 
 [[redirects]]
   query = { province = ":p" }
@@ -220,7 +220,13 @@
 
 [[redirects]]
   from = "/profiles.html"
-  to = "/profiles"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/profiles"
+  to = "/"
   status = 301
   force = true
 
@@ -256,13 +262,13 @@
 
 [[redirects]]
   from = "/profiles\"\""
-  to = "/profiles"
+  to = "/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/profiles\"\"\""
-  to = "/profiles"
+  to = "/"
   status = 301
   force = true
 
