@@ -1106,9 +1106,9 @@ export default async (req, context) => {
     const url = new URL(req.url);
     const primaryDomain = CONFIG.PRIMARY_DOMAIN;
 
-    // 🟢 1. บังคับ HTTPS และเช็ค Localhost
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-    const proto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+    const rawProto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+    const proto = rawProto.split(",")[0].trim().toLowerCase();
     if (!isLocal) {
       if (proto !== "https" || url.hostname !== "firstmodelhub.com") {
         return Response.redirect(`https://firstmodelhub.com${url.pathname}${url.search}`, 301);
@@ -1812,7 +1812,7 @@ const canonicalUrl = isEnglishHome
         "url": primaryDomain,
         "name": CONFIG.BRAND_NAME,
         "publisher": { "@id": `${primaryDomain}/#organization` },
-        "inLanguage": "th-TH"
+        "inLanguage": isEnglishHome ? "en-US" : "th-TH"
       },
       webpageSchema
     ];
@@ -2204,11 +2204,7 @@ const canonicalUrl = isEnglishHome
     }, {});
 
     const REGION_CONFIG = [
-      {
-        name: "ภาคเหนือ",
-        icon: "📍",
-        provinces: [
-          { 
+      { 
             key: "chiangmai", 
             name: "ไซด์ไลน์เชียงใหม่", 
             zones: [
@@ -2217,12 +2213,13 @@ const canonicalUrl = isEnglishHome
               "โซนสันติธรรม", 
               "โซนช้างเผือก", 
               "โซนหลัง มช.", 
-              "โซนแม่โจ้", 
+              "โซนแม่โจ้",
+              "โซนพายัพ",
               "โซนสันทราย",
               "โซนคูเมือง"
             ] 
           },
-          { key: "chiangrai", name: "ไซด์ไลน์เชียงราย", zones: ["โซนบ้านดู่", "โซนหน้า มฟล.", "โซนหอนาฬิกา"] },
+          { key: "chiangrai", name: "ไซด์ไลน์เชียงราย", zones: ["โซนตัวเมืองเชียงราย", "โซนบ้านดู่", "โซนหน้า มฟล.", "โซนหอนาฬิกา"] },
           { key: "lampang", name: "ไซด์ไลน์ลำปาง", zones: ["โซนในเมือง", "โซนสวนดอก", "โซน ม.ราชภัฏ"] },
           { key: "lamphun", name: "ไซด์ไลน์ลำพูน", zones: ["โซนนิคมลำพูน", "โซนตัวเมือง"] },
           { key: "phitsanulok", name: "ไซด์ไลน์พิษณุโลก", zones: ["โซนรอบ มน.", "โซนตัวเมือง"] }
@@ -2370,9 +2367,16 @@ const canonicalUrl = isEnglishHome
     finalHtml = finalHtml.replace(/<meta\s+property=["']og:image["'][^>]*>[\s\S]*?<meta\s+property=["']og:image:alt["'][^>]*>/i, cleanOgImageBlock);
     finalHtml = finalHtml.replace(/<meta\s+name=["']twitter:image["'][^>]*content=["'][^"']*["'][^>]*>/i, `<meta name="twitter:image" content="${heroImage}">`);
 
-    const hreflangBlock = shouldIndex
-      ? `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`
-      : "";
+    let hreflangBlock = "";
+    if (shouldIndex) {
+      if (isEnglishHome) {
+        hreflangBlock = `<link rel="alternate" hreflang="th" href="${primaryDomain}/" />\n  <link rel="alternate" hreflang="en" href="${primaryDomain}/index-en" />\n  <link rel="alternate" hreflang="x-default" href="${primaryDomain}/" />`;
+      } else if (cleanPath === "/" || cleanPath === "") {
+        hreflangBlock = `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />\n  <link rel="alternate" hreflang="en" href="${primaryDomain}/index-en" />\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`;
+      } else {
+        hreflangBlock = `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`;
+      }
+    }
 
     finalHtml = finalHtml.replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']*["'][^>]*>\s*/gi, "");
     if (hreflangBlock) {
@@ -2575,7 +2579,14 @@ finalHtml = finalHtml.replace(
         { key: "udonthani", name: "อุดรธานี", tag: "ภาคอีสาน" },
         { key: "chiangrai", name: "เชียงราย", tag: "ภาคเหนือ" },
         { key: "lampang", name: "ลำปาง", tag: "ภาคเหนือ" },
-        { key: "bangkok", name: "กรุงเทพฯ", tag: "ภาคกลาง" }
+        { key: "bangkok", name: "กรุงเทพฯ", tag: "ภาคกลาง" },
+        { key: "chonburi", name: "ชลบุรี-พัทยา", tag: "ภาคตะวันออก" },
+        { key: "korat", name: "นครราชสีมา", tag: "ภาคอีสาน" },
+        { key: "songkhla", name: "สงขลา-หาดใหญ่", tag: "ภาคใต้" },
+        { key: "suratthani", name: "สุราษฎร์-สมุย", tag: "ภาคใต้" },
+        { key: "ayutthaya", name: "อยุธยา", tag: "ภาคกลาง" },
+        { key: "lamphun", name: "ลำพูน", tag: "ภาคเหนือ" },
+        { key: "phitsanulok", name: "พิษณุโลก", tag: "ภาคเหนือ" }
       ];
 
       const cityHubCardsHtml = popularProvinces
@@ -2815,7 +2826,7 @@ finalHtml = finalHtml.replace(
       isfeatured: Boolean(p.isfeatured),
       verified: Boolean(p.verified),
       styleTags: Array.isArray(rawTags)
-        ? rawTags.map(t => sanitizeThaiText(String(t).replace(/^#+/, "").trim())).filter(Boolean).slice(0, 3)
+        ? rawTags.map(t => sanitizeThaiText(String(t).replace(/^#+/, "").trim())).filter(Boolean).slice(0, 6)
         : []
     };
   });

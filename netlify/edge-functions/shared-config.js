@@ -164,6 +164,8 @@ export function safeOptimizeImg(imagePath, mode = "card") {
   let transform = "f_auto,q_auto:eco,fl_lossy,w_320,h_448,c_fill,g_auto";
   if (mode === "thumb" || (typeof mode === "number" && mode <= 150)) {
     transform = "f_auto,q_auto:eco,fl_lossy,w_120,h_120,c_thumb,g_face";
+  } else if (mode === "related") {
+    transform = "f_auto,q_auto:eco,fl_lossy,w_240,h_300,c_fill,g_auto";
   } else if (mode === 300 || mode === "swiper") {
     transform = "f_auto,q_auto:eco,fl_lossy,w_300,h_420,c_fill,g_auto";
   } else if (mode === "og") {
