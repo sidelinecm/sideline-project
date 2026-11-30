@@ -1227,11 +1227,8 @@ export default async (req, context) => {
       return Response.redirect(`${primaryDomain}${targetPath}`, 301);
     }
 
-    // 5.1.5 ยุบ /profiles ไปหน้าแรกเพื่อแก้หน้าซ้ำ
-    if (decodedPath === "/profiles") {
-      return Response.redirect(`${primaryDomain}/`, 301);
-    }
-    // 5.2 ถ้าเข้าผ่านเส้นทางเก่า /province/... -> 301 ไป /location/...
+    
+    
     if (segments[0] === "province" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
       if (segments[2]) {

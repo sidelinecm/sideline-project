@@ -399,7 +399,7 @@ export default async (req, context) => {
       } catch (_) {}
     }
 
-    if (CONFIG.PURGE_SECRET && secret === CONFIG.PURGE_SECRET) {
+    const adminPin = Deno.env.get("ADMIN_PIN") || ""; if (secret && ((CONFIG.PURGE_SECRET && secret === CONFIG.PURGE_SECRET) || (adminPin && secret === adminPin))) {
       PROFILE_PAGE_CACHE.clear();
       GLOBAL_PROFILE_VERSION = `v_${Date.now()}`;
 

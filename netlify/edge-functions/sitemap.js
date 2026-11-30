@@ -121,11 +121,28 @@ export default async () => {
     }
 
     const provinces = Array.isArray(provincesRes.data) ? provincesRes.data : [];
+    const seenImgSigs = new Set();
     const profiles = profilesRes.data
       .map((p) => ({ ...p, _provKey: detectAccurateProvince(p) }))
       .filter((p) => {
         const n = (p.name || "").trim().toLowerCase().replace(/^(น้อง|สาว|พี่)\s*/gi, "");
-        return Boolean(p && p.id && n && !["model", "สาวสวย", "-"].includes(n) && getProfileMainImage(p));
+        const mainImg = getProfileMainImage(p);
+        
+        // 1. เช็คความสมบูรณ์พื้นฐานของโปรไฟล์
+        if (!p || !p.id || !n || ["model", "สาวสวย", "-"].includes(n) || !mainImg) {
+          return false;
+        }
+
+        // 2. สกัดชื่อไฟล์รูปภาพมาตรวจจับ (ตัดนามสกุลไฟล์ออก)
+        const imgSig = mainImg.split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
+        
+        // 3. ถ้ารูปนี้เคยโผล่ไปแล้วในคนก่อนหน้า ให้ตัดทิ้งทันที (ไม่นำเข้า sitemap.xml)
+        if (imgSig && seenImgSigs.has(imgSig)) {
+          return false;
+        }
+        if (imgSig) seenImgSigs.add(imgSig);
+
+        return true;
       });
 
     const latestSiteDate = profiles.reduce((max, p) => {
