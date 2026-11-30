@@ -465,8 +465,7 @@ window.optimizeImg = optimizeImg;
     const rawAge = raw.a || raw.age || raw.profile_age;
     const cleanAge = rawAge && !["-", "0", "ไม่ระบุ"].includes(String(rawAge).trim()) ? String(rawAge).replace(/\D/g, "") : "";
     const resolvedAge = cleanAge;
-    const ageDisplay = p.safeAgeDisplay || (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()) ? `${p.age} ปี` : (isEN ? "20+ yrs" : "20+ ปี"));
-
+    const ageDisplay = cleanAge ? (isEN ? `${cleanAge} yrs` : `${cleanAge} ปี`) : "";
     const rawHeight = raw.height || raw.profile_height;
     const cleanHeight = rawHeight && !["-", "0", "ไม่ระบุ"].includes(String(rawHeight).trim()) ? String(rawHeight).replace(/\D/g, "") : "";
     const heightDisplay = cleanHeight ? (isEN ? `${cleanHeight} cm` : `${cleanHeight} ซม.`) : "";
@@ -2000,12 +1999,16 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const wasAlreadyOpen = isLightboxCurrentlyOpen;
     isLightboxCurrentlyOpen = true;
 
+    lightboxEl.style.removeProperty("display");
     lightboxEl.style.transition = "opacity 0.18s ease";
     lightboxEl.style.visibility = "visible";
     lightboxEl.style.pointerEvents = "auto";
     lightboxEl.setAttribute("aria-hidden", "false");
     lightboxEl.classList.add("active");
     lightboxEl.style.opacity = "1";
+    if (getComputedStyle(lightboxEl).display === "none") {
+      lightboxEl.style.display = "flex";
+    }
 
     if (contentWrapperEl) {
       contentWrapperEl.style.transition = "none";
@@ -2345,6 +2348,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     clearTimeout(window.__lightboxCloseTimer);
     window.__lightboxCloseTimer = setTimeout(() => {
       lightboxEl.style.visibility = "hidden";
+      lightboxEl.style.display = "none";
       lightboxEl.classList.remove("active");
       lightboxEl.style.pointerEvents = "none";
       lightboxEl.setAttribute("aria-hidden", "true");
