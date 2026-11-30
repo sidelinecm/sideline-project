@@ -89,6 +89,7 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
+  <link rel="modulepreload" href="/main.js?v=v_20261126_23">
   <link rel="stylesheet" href="styles.css?v=v_20261126_23">
 
   <script type="speculationrules">
@@ -1033,13 +1034,24 @@
     setInterval(() => { if (isOpen) updateStatus(); }, 800);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountHUD);
-  } else {
+  const dbgStart = performance.now();
+  if (document.body) {
     mountHUD();
+  } else {
+    document.addEventListener("DOMContentLoaded", mountHUD);
   }
+
+  addLog("BOOT", `readyState=${document.readyState} | appState=${Boolean(window.appState)}`, window.appState ? "ok" : "warn");
+
+  document.addEventListener("DOMContentLoaded", () => {
+    addLog("TIMING", `main.js + DCL พร้อมใช้งานใน ${Math.round(performance.now() - dbgStart)}ms | appState=${Boolean(window.appState)}`, "ok");
+    if (typeof updateStatus === "function") updateStatus();
+  });
+
+  window.addEventListener("load", () => {
+    addLog("TIMING", `โหลดหน้าสมบูรณ์ (รวมรูป) ${Math.round(performance.now() - dbgStart)}ms`, "info");
+  });
 })();
 </script>
-<!-- ===== END FMH DEBUG X-RAY HUD ===== -->
 </body>
 </html>
