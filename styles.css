@@ -2562,3 +2562,7 @@ i.fab, i.far, i.fas {
 .footer-brand-desc {
   color: #2d263b !important; /* เปลี่ยนจากสีเทาอ่อน เป็นสีม่วงเข้มเกือบดำเพื่อให้อ่านง่ายและผ่านเกณฑ์คอนทราสต์ */
 }
+#search-keyword::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
