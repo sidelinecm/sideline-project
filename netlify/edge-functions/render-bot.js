@@ -9,7 +9,7 @@ import {
 
 const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
-let GLOBAL_PROFILE_VERSION = `v_20261126_22`;
+let GLOBAL_PROFILE_VERSION = `v_20261126_23`;
 const ONE_DAY_MS = 86400 * 1000;
 
 function setSafeProfileCache(key, data) {
@@ -1258,7 +1258,7 @@ ${lineId !== liveAdminLine ? `
       "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=refresh",
-      "ETag": `"${GLOBAL_PROFILE_VERSION}"`,
+      "ETag": `"${GLOBAL_PROFILE_VERSION}-${profile.id}-${new Date(isoUpdatedTime).getTime()}"`,
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
       "X-Content-Type-Options": "nosniff",

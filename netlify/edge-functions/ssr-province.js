@@ -9,7 +9,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-let GLOBAL_VERSION = "v_20261126_22";
+let GLOBAL_VERSION = "v_20261126_23";
 const TEMPLATE_HTML_CACHE = new Map();
 
 const ONE_DAY_MS = 86400 * 1000; 
@@ -1021,7 +1021,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
     const cleanTags = (Array.isArray(rawTags) ? rawTags : [])
     .map(t => sanitizeThaiText(String(t).replace(/^#+/, "").trim()))
-    .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 8);
+    .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 16)
 
   const vibeTagsHtml = cleanTags.length > 0
     ? cleanTags.slice(0, 2).map(t => `<span class="card-vibe-pill">#${escapeHTML(t)}</span>`).join("")
@@ -2204,7 +2204,11 @@ const canonicalUrl = isEnglishHome
     }, {});
 
     const REGION_CONFIG = [
-      { 
+      {
+        name: "ภาคเหนือ",
+        icon: "📍",
+        provinces: [
+          { 
             key: "chiangmai", 
             name: "ไซด์ไลน์เชียงใหม่", 
             zones: [
@@ -2907,7 +2911,7 @@ finalHtml = finalHtml.replace(
     "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
     "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
     "Netlify-Vary": "query=page|refresh",
-    "ETag": `"${GLOBAL_VERSION}"`,
+    "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload"
   };
 
