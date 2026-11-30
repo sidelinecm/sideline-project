@@ -59,7 +59,7 @@ const LEGACY_PROFILE_REDIRECTS = {
   "พะแพง-นิมมาน": "/sideline/model-36",
   "จ๊ะจ๋า-ในเมือง": "/sideline/model-29",
   "ข้าวปุ้น-นิมมาน": "/sideline/model-37",
- "ส้มโอ-ในเมือง": "/location/chiangmai",
+  "ส้มโอ-ในเมือง": "/sideline/model-32",
   "แบมแบม-นิมมาน": "/sideline/model-55",
   "น้ำหวาน-ในเมือง": "/sideline/model-64",
   "ขนม-ในเมือง": "/sideline/model-21",
@@ -109,17 +109,10 @@ const LEGACY_PROFILE_REDIRECTS = {
   "มะนาว-เมืองภูเก็ต": "/sideline/model-75",
   "ของขวัญ-มาฟล": "/sideline/model-26",
   "ของขวัญ-ในเมือง": "/sideline/model-26",
-  "ของขวัญ-มฟล": "/sideline/model-26",
-  "ของขวัญ-หน้า-มฟล": "/sideline/model-26",
   "บีบี-ในมือ": "/sideline/model-54",
   "บีบี-ในเมือง": "/sideline/model-54",
   "หวาน-ตัวมือ": "/sideline/model-80",
   "หวาน-เมืองภูเก็ต": "/sideline/model-80",
-  "หวาน-ตัวเมือง": "/sideline/model-80",
-  "หวาน-ตัวเมืองภูเก็ต": "/sideline/model-80",
-  "เปรี้ยว-เซ็นทรัลอุดร": "/location/udonthani",
-  "กิ๊ฟ-ในเมือง": "/sideline/model-30",
-  "ฟิล์ม-ในเมือง": "/location/udonthani",
   "พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai"
 };
 
@@ -398,16 +391,15 @@ export default async (req, context) => {
   }
 
   if (url.pathname === "/api/clear-profile-cache") {
-    let secret = req.headers.get("x-purge-secret") || "";
+    let secret = url.searchParams.get("secret") || req.headers.get("x-purge-secret") || "";
     if (!secret && req.method === "POST") {
       try {
         const body = await req.json();
         secret = String(body?.pin || body?.secret || "").trim();
       } catch (_) {}
     }
-    const adminPin = Deno.env.get("ADMIN_PIN") || "";
 
-    if (secret && ((CONFIG.PURGE_SECRET && secret === CONFIG.PURGE_SECRET) || (adminPin && secret === adminPin))) {
+    if (CONFIG.PURGE_SECRET && secret === CONFIG.PURGE_SECRET) {
       PROFILE_PAGE_CACHE.clear();
       GLOBAL_PROFILE_VERSION = `v_${Date.now()}`;
 
@@ -1140,12 +1132,12 @@ export default async (req, context) => {
 
         <main class="main-content">
             <article class="interactive-card fmh-bento-card">
-               <div class="hero-section" style="padding: 0; margin-bottom: 1rem;">
+               <section class="hero-section" style="padding: 0; margin-bottom: 1rem;">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
                     <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน${cleanProvince} โซน${escapeHTML(primaryZone)} ตรงปก 100% - FirstModelHub" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     ${galleryThumbnailsHtml}
-                </div>
+                </section>
 
                 <header class="profile-meta-header" style="text-align: center; margin: 1.25rem 0 1rem 0;">
                   <h1 style="font-size: 19px; font-weight: 900; color: #140F22; line-height: 1.4; margin: 0;">
@@ -1193,9 +1185,9 @@ export default async (req, context) => {
 
                 <section class="fmh-verification-box" style="margin-top: 1.25rem; background: #FFFFFF; border: 1.5px solid rgba(5, 150, 105, 0.22); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.04);">
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                   <h2 style="margin: 0; color: #065F46; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
-                    <span>🛡️ มาตรฐานการนัดพบ</span>
-                  </h2>
+                    <strong style="color: #065F46; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+                      <span>🛡️ มาตรฐานการนัดพบ</span>
+                    </strong>
                     <span style="background: rgba(5,150,105,0.1); color: #059669; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 100px;">20+ ปีเท่านั้น</span>
                   </div>
                   <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11.5px; color: #334155;">

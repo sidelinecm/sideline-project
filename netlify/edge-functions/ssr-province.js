@@ -1362,7 +1362,7 @@ export default async (req, context) => {
 
     const profilesQuery = supabase
       .from("profiles")
-      .select("id,slug,name,imagePath,image_url,imageUrl,galleryPaths,gallery_paths,gallery,provinceKey,province_key,province_slug,location,description,slogan,quote,rate,price,age,height,weight,stats,line_id,line,lineId,likes_count,likes,availability,isfeatured,is_featured,verified,isVerified,is_verified,style_tags,styleTags,tags,updated_at,created_at")
+      .select("*")
       .eq("active", true)
       .order("isfeatured", { ascending: false })
       .order("created_at", { ascending: false });
@@ -1445,9 +1445,6 @@ export default async (req, context) => {
         const pKey = (p.provinceKey || "").toLowerCase();
         return provinceKeyVariants.includes(pKey);
       });
-      if (provinceProfiles.length === 0) {
-        return Response.redirect(`${primaryDomain}/locations`, 302);
-      }
     }
 
     // 🟢 ระบบคำนวณคะแนนพิกัด: แยกตัวจริงประจำพื้นที่ (Primary = 3 คะแนน) ออกจากคนข้ามโซน (Secondary = 2 คะแนน)
@@ -2376,11 +2373,8 @@ const canonicalUrl = isEnglishHome
     finalHtml = finalHtml.replace(/<meta\s+property=["']og:image["'][^>]*>[\s\S]*?<meta\s+property=["']og:image:alt["'][^>]*>/i, cleanOgImageBlock);
     finalHtml = finalHtml.replace(/<meta\s+name=["']twitter:image["'][^>]*content=["'][^"']*["'][^>]*>/i, `<meta name="twitter:image" content="${heroImage}">`);
 
-    const hreflangEn = (isNational && !isProfilesDirectory && !isEnglishHome)
-      ? `\n  <link rel="alternate" hreflang="en" href="${primaryDomain}/index-en" />`
-      : "";
     const hreflangBlock = shouldIndex
-      ? `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />${hreflangEn}\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`
+      ? `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`
       : "";
 
     finalHtml = finalHtml.replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']*["'][^>]*>\s*/gi, "");
@@ -2501,8 +2495,8 @@ finalHtml = finalHtml.replace(
 
       finalHtml = finalHtml.replace(/<ol[^>]*>[\s\S]*?<\/ol>/i, `<ol style="display: flex; align-items: center; gap: 6px; list-style: none; padding: 0; margin: 0; font-size: 11.5px;"><li><a href="/" style="color: #64748B; text-decoration: none;">หน้าแรก</a></li><li style="color: #94A3B8;" aria-hidden="true">&raquo;</li>${bcHtml}</ol>`);
 
-      finalHtml = finalHtml.replace(/<div class="bento-header-center">[\s\S]*?(?=<div class="trust-protocol-bento")/i, "");
-      
+      // [แก้ไขเป็น] — เก็บ Editorial Digest (บทความ) และ Trust & Safety Reporting Center ไว้ในหน้าจังหวัด/โซนด้วย
+      finalHtml = finalHtml.replace(/<div class="bento-header-center">[\s\S]*?HOW IT WORKS[\s\S]*?<div class="steps-compact-grid">[\s\S]*?<\/div>\s*(?=<div class="trust-protocol-bento")/i, "");
       finalHtml = finalHtml.replace(/<!--\s*Lifestyle & Vibes Bento\s*-->[\s\S]*?<div class="vibes-bento-wrapper"[\s\S]*?(?=<div id=["']seo-drawer-wrapper["'])/i, "");
       finalHtml = finalHtml.replace(/<!--\s*Safety Protocol & Maps\s*-->\s*<section id="verification-process"[\s\S]*?<\/section>/i, "");
     }
@@ -2510,15 +2504,7 @@ finalHtml = finalHtml.replace(
     finalHtml = finalHtml.replace(/<strong\b[^>]*\bid=["']live-profile-count["'][^>]*>[\s\S]*?<\/strong>/i, `<strong class="stat-number" id="live-profile-count">${totalCount}</strong>`);
     finalHtml = finalHtml.replace(/<strong\b[^>]*\bid=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>/i, `<strong class="stat-number" id="live-province-count">${isNational ? activeProvincesCount : 1}</strong>`);
 
-    const seenStoryNames = new Set();
-    const topStoryProfiles = [];
-    for (const p of profilesList) {
-      const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-      if (!cleanN || seenStoryNames.has(cleanN)) continue;
-      seenStoryNames.add(cleanN);
-      topStoryProfiles.push(p);
-      if (topStoryProfiles.length >= 10) break;
-    }
+    const topStoryProfiles = profilesList.slice(0, 10);
     const renderStoryItem = (p, idx = 0) => {
       const sName = escapeHTML((p.name || "น้อง").trim().replace(/^(น้อง\s?)+/gi, ""));
       const sSlug = encodeURIComponent(getCanonicalProfileSlug(p));
@@ -2912,7 +2898,7 @@ finalHtml = finalHtml.replace(
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
     "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
-   "Netlify-Vary": isProfilesDirectory ? "query=page|refresh" : "query=refresh",
+    "Netlify-Vary": "query=page|refresh",
     "ETag": `"${GLOBAL_VERSION}"`,
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload"
   };
