@@ -318,9 +318,11 @@ function optimizeImg(imagePath, mode = "card") {
     transform = "f_auto,q_auto:eco,fl_lossy,w_120,h_120,c_thumb,g_face";
   } else if (mode === 300 || mode === "swiper") {
     transform = "f_auto,q_auto:eco,fl_lossy,w_300,h_420,c_fill,g_auto";
-  } else if (mode === "og" || mode === 600) {
-    transform = "f_auto,q_auto:good,fl_lossy,w_600,h_840,c_limit";
-  }
+  } else if (mode === "og") {
+  transform = "f_auto,q_auto:good,fl_lossy,w_1200,h_630,c_fill,g_face";
+} else if (mode === 600) {
+  transform = "f_auto,q_auto:good,fl_lossy,w_600,h_840,c_fill,g_auto";
+}
 
   const cldMarker = "/image/upload/";
   if (cleanPath.includes("res.cloudinary.com") && cleanPath.includes(cldMarker)) {
@@ -463,7 +465,7 @@ window.optimizeImg = optimizeImg;
     const rawAge = raw.a || raw.age || raw.profile_age;
     const cleanAge = rawAge && !["-", "0", "ไม่ระบุ"].includes(String(rawAge).trim()) ? String(rawAge).replace(/\D/g, "") : "";
     const resolvedAge = cleanAge;
-    const ageDisplay = cleanAge ? (isEN ? `${cleanAge} yrs` : `${cleanAge} ปี`) : "";
+    const ageDisplay = p.safeAgeDisplay || (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()) ? `${p.age} ปี` : (isEN ? "20+ yrs" : "20+ ปี"));
 
     const rawHeight = raw.height || raw.profile_height;
     const cleanHeight = rawHeight && !["-", "0", "ไม่ระบุ"].includes(String(rawHeight).trim()) ? String(rawHeight).replace(/\D/g, "") : "";
@@ -1561,7 +1563,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const cleanTags = rawTags
       .map(t => String(t).replace(/^#+/, "").trim())
       .map(t => (t === "ฟิลแฟน" || t === "ฟีลแฟน" || t === "ฟิวเเฟน" || t === "gfe") ? "ฟิวแฟน" : t)
-      .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 8)
+      .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 16)
       .map(t => {
         if (!isEN) return t;
         const tagMap = {
@@ -2746,9 +2748,11 @@ function initDockAutoHide() {
     domCache.featuredSection = document.getElementById("featured-profiles");
     domCache.featuredContainer = document.getElementById("featured-profiles-container");
     const initialQueryQ = new URLSearchParams(window.location.search).get("q");
-    if (domCache.searchInput && initialQueryQ) {
-      domCache.searchInput.value = initialQueryQ;
-    }
+if (domCache.searchInput && initialQueryQ) {
+  domCache.searchInput.value = initialQueryQ;
+  const clearBtn = document.getElementById("clear-search-btn");
+  if (clearBtn) clearBtn.style.display = "block";
+}
 
     const menuToggleBtn = document.getElementById("menu-toggle");
     const sidebarMenuEl = document.getElementById("sidebar-menu");
@@ -3136,6 +3140,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
                 `profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc,created_at.desc`
               );
               if (Array.isArray(data) && data.length > appState.rawList.length) {
+                window.__ssrSanitized = false;
                 const moreValid = filterValidProfiles(data);
                 appState.rawList = moreValid;
                 appState.rawProfileById.clear();
