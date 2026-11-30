@@ -1021,7 +1021,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
     const cleanTags = (Array.isArray(rawTags) ? rawTags : [])
     .map(t => sanitizeThaiText(String(t).replace(/^#+/, "").trim()))
-    .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 16)
+    .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 16);
 
   const vibeTagsHtml = cleanTags.length > 0
     ? cleanTags.slice(0, 2).map(t => `<span class="card-vibe-pill">#${escapeHTML(t)}</span>`).join("")
