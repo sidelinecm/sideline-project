@@ -89,8 +89,8 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
-  <link rel="modulepreload" href="/main.js?v=v_20261126_2">
-  <link rel="stylesheet" href="styles.css?v=v_20261126_2">
+  <link rel="modulepreload" href="/main.js?v=v_20261126_212">
+  <link rel="stylesheet" href="styles.css?v=v_20261126_212">
 
   <script type="speculationrules">
   {
@@ -525,7 +525,7 @@
           <div class="search-control" style="position: relative;">
             <input id="search-keyword" name="q" type="search" placeholder="🔍 ค้นชื่อ, สัดส่วน 34C, ย่าน, 1500..." class="search-input-field" aria-label="คำค้นหาชื่อหรือสัดส่วน">
             <button type="button" id="clear-search-btn" style="display: none;" aria-label="ล้างข้อความค้นหา"><i class="fas fa-times-circle"></i></button>
-            <div id="search-suggestions" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; z-index: 50;"></div>
+            <div id="search-suggestions" style="display: none; margin-top: 8px; max-height: 220px; overflow-y: auto; border-radius: 16px;"></div>
           </div>
           <div class="search-control">
             <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัดที่ต้องการค้นหา">
@@ -738,11 +738,11 @@
 
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
-  <script type="module" src="main.js?v=v_20261126_2"></script>
+  <script type="module" src="main.js?v=v_20261126_212"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261126_2';
+        const CURRENT_SW_VER = 'v_20261126_212';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {
@@ -762,296 +762,6 @@
       });
     }
   </script>
-  <!-- ===== FMH DEBUG X-RAY HUD (ลบออกได้เมื่อแก้เสร็จ) ===== -->
-<script id="fmh-debug-hud-script">
-(function () {
-  "use strict";
-  if (window.__fmhDebugLoaded) return;
-  window.__fmhDebugLoaded = true;
-
-  const logs = [];
-  const MAX_LOGS = 80;
-  let isOpen = false;
-  let hudRoot, logListEl, statusEl, toggleBtn;
-
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function nowTime() {
-    const d = new Date();
-    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  }
-
-  function describeEl(el) {
-    if (!el || el === document || el === window) return "document";
-    let s = (el.tagName || "").toLowerCase();
-    if (el.id) s += `#${el.id}`;
-    if (el.className && typeof el.className === "string") {
-      const cls = el.className.trim().split(/\s+/).slice(0, 2).join(".");
-      if (cls) s += `.${cls}`;
-    }
-    return s || "unknown";
-  }
-
-  function isBlockingOverlay(el) {
-    if (!el) return false;
-    const cs = getComputedStyle(el);
-    return cs.display !== "none" && cs.visibility !== "hidden" && cs.pointerEvents !== "none" && parseFloat(cs.opacity || "1") > 0;
-  }
-
-  function getActiveOverlays() {
-    const ids = [
-      "search-drawer-overlay",
-      "search-bottom-sheet",
-      "sidebar-overlay",
-      "sidebar-menu",
-      "search-suggestions",
-      "lightbox"
-    ];
-    const active = [];
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el && isBlockingOverlay(el)) {
-        const cs = getComputedStyle(el);
-        active.push(`${id}(z:${cs.zIndex})`);
-      }
-    });
-    return active;
-  }
-
-  function addLog(tag, msg, level = "info") {
-    const entry = `[${nowTime()}] [${tag}] ${msg}`;
-    logs.push({ entry, level });
-    if (logs.length > MAX_LOGS) logs.shift();
-    renderLogs();
-  }
-
-  function renderLogs() {
-    if (!logListEl) return;
-    const colors = { info: "#E2E8F0", ok: "#4ADE80", warn: "#FBBF24", err: "#FB7185" };
-    logListEl.innerHTML = logs.slice().reverse().map((item) => {
-      const c = colors[item.level] || "#E2E8F0";
-      const safe = item.entry.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      return `<div style="padding:5px 7px;border-bottom:1px solid rgba(255,255,255,0.08);color:${c};word-break:break-word;line-height:1.4;">${safe}</div>`;
-    }).join("");
-  }
-
-  function updateStatus() {
-    if (!statusEl) return;
-    const overlays = getActiveOverlays();
-    const rawCount = window.appState?.rawList?.length ?? (Array.isArray(window.profilesData) ? window.profilesData.length : 0);
-    const normCount = window.appState?.allProfiles?.length ?? 0;
-    const domCards = document.querySelectorAll("#profiles-display-area .profile-card-new").length;
-    const pill = window.appState?.activePillTag || "all";
-    const rid = window.appState?.renderId ?? 0;
-    statusEl.innerHTML = `
-      <div><b>URL:</b> ${location.pathname}${location.search}</div>
-      <div><b>Data:</b> raw=${rawCount} | norm=${normCount} | total=${window.totalProfilesCount ?? "?"} | cards=${domCards} | pill=${pill} | renderId=${rid}</div>
-      <div style="color:${overlays.length ? "#FBBF24" : "#4ADE80"}"><b>เปิด/บังอยู่:</b> ${overlays.length ? overlays.join(", ") : "ไม่มี (จอโล่ง)"}</div>
-    `;
-  }
-
-  // 1) ดัก JS Error & Promise Error
-  window.addEventListener("error", (e) => {
-    const src = e.filename ? `${e.filename.split("/").pop()}:${e.lineno}` : "";
-    addLog("JS ERR", `${e.message} ${src ? `(${src})` : ""}`, "err");
-  });
-  window.addEventListener("unhandledrejection", (e) => {
-    const msg = e.reason?.message || String(e.reason || "Promise rejected");
-    addLog("ASYNC ERR", msg, "err");
-  });
-
-  // 2) ดัก Network Fetch (ดูสถานะโหลดข้อมูล Supabase / API)
-  const origFetch = window.fetch;
-  if (origFetch) {
-    window.fetch = async function (...args) {
-      const urlStr = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
-      const track = urlStr.includes("supabase.co") || urlStr.includes("/api/");
-      const t0 = performance.now();
-      try {
-        const res = await origFetch.apply(this, args);
-        if (track) {
-          addLog("NET", `${res.status} ${urlStr.split("?")[0].split("/").slice(-2).join("/")} (${Math.round(performance.now() - t0)}ms)`, res.ok ? "ok" : "err");
-        }
-        return res;
-      } catch (err) {
-        if (track) addLog("NET ERR", `${urlStr} -> ${err.message}`, "err");
-        throw err;
-      }
-    };
-  }
-
-  // 3) X-Ray ดักทุกการแตะ/คลิกบนหน้าจอ (Capture Phase)
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("#fmh-debug-hud, #fmh-debug-toggle")) return;
-
-    const stack = (document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [e.target])
-      .slice(0, 4)
-      .map((el) => describeEl(el));
-    const overlays = getActiveOverlays();
-    const hitEl = describeEl(e.target);
-
-    // เช็กว่าโดนแผ่นบังอยู่ไหม
-    const hitOverlay = e.target.closest("#search-drawer-overlay, #search-bottom-sheet, #sidebar-overlay, #sidebar-menu, #search-suggestions");
-    const card = e.target.closest(".profile-card-new, .vip-card-item, .story-item-el, .interactive-card");
-    const pill = e.target.closest(".filter-pill-tab");
-
-    if (hitOverlay && !e.target.closest("#apply-filter-btn, #close-search-drawer-btn, #reset-search-btn, #close-menu-btn, input, select")) {
-      addLog("CLICK OVERLAY", `นิ้วโดน ${hitEl} | layers=[${stack.join(" > ")}]`, "warn");
-    } else if (pill) {
-      addLog("PILL", `กดแท็บ ${pill.dataset.tag || pill.textContent.trim()}`, "info");
-      setTimeout(() => {
-        const cnt = document.querySelectorAll("#profiles-display-area .profile-card-new").length;
-        addLog("AFTER PILL", `การ์ดบนจอ=${cnt} | raw=${window.appState?.rawList?.length ?? "?"} | norm=${window.appState?.allProfiles?.length ?? "?"}`, cnt > 0 ? "ok" : "warn");
-        updateStatus();
-      }, 350);
-    } else if (card) {
-      const pid = card.getAttribute("data-profile-id");
-      const pslug = card.getAttribute("data-profile-slug");
-      const hasById = pid && window.appState?.profileById?.has(String(pid));
-      const hasBySlug = pslug && window.appState?.profileBySlug?.has(String(pslug).toLowerCase());
-      const hasRaw = pid && window.appState?.rawProfileById?.has(String(pid));
-      addLog("CARD TAP", `id=${pid} slug=${pslug} | found(id:${hasById}, slug:${hasBySlug}, raw:${hasRaw}) | overlays=[${overlays.join(",")}]`, "info");
-
-      setTimeout(() => {
-        const lb = document.getElementById("lightbox");
-        const lbOpen = lb && isBlockingOverlay(lb);
-        const lbZ = lb ? getComputedStyle(lb).zIndex : "-";
-        const afterOverlays = getActiveOverlays();
-        if (lbOpen) {
-          addLog("LIGHTBOX", `เปิดสำเร็จ z=${lbZ} | overlays=[${afterOverlays.join(",")}]`, "ok");
-        } else {
-          addLog("LIGHTBOX FAIL", `ไม่เปิด! class=${lb?.className} disp=${lb ? getComputedStyle(lb).display : "?"} vis=${lb ? getComputedStyle(lb).visibility : "?"} | overlays=[${afterOverlays.join(",")}]`, "err");
-        }
-        updateStatus();
-      }, 150);
-    } else {
-      addLog("CLICK", `${hitEl} | top=[${stack.slice(0, 3).join(" > ")}]`, "info");
-    }
-
-    setTimeout(updateStatus, 60);
-  }, true);
-
-  // 4) ดักการเปลี่ยนค่าในฟอร์มค้นหา
-  document.addEventListener("change", (e) => {
-    const t = e.target;
-    if (!t || t.closest("#fmh-debug-hud")) return;
-    if (t.matches("#search-province, #search-availability, #search-featured, #sort-select")) {
-      addLog("FORM CHANGE", `${t.id} = "${t.value}"`, "info");
-      setTimeout(() => {
-        const cnt = document.querySelectorAll("#profiles-display-area .profile-card-new").length;
-        addLog("AFTER CHANGE", `cards=${cnt} | renderId=${window.appState?.renderId ?? "?"} | overlays=[${getActiveOverlays().join(",")}]`, "info");
-        updateStatus();
-      }, 250);
-    }
-  }, true);
-
-  document.addEventListener("input", (e) => {
-    if (e.target && e.target.id === "search-keyword") {
-      addLog("INPUT", `search-keyword = "${e.target.value}"`, "info");
-    }
-  }, true);
-
-  // 5) สร้างหน้าต่าง Debug UI
-  function mountHUD() {
-    if (!document.body || document.getElementById("fmh-debug-toggle")) return;
-
-    toggleBtn = document.createElement("button");
-    toggleBtn.id = "fmh-debug-toggle";
-    toggleBtn.type = "button";
-    toggleBtn.textContent = "🐞 DEBUG";
-    toggleBtn.style.cssText = "position:fixed;top:64px;right:8px;z-index:2147483647;background:#111827;color:#4ADE80;border:1.5px solid #4ADE80;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:900;font-family:monospace;box-shadow:0 4px 14px rgba(0,0,0,0.4);cursor:pointer;";
-
-    hudRoot = document.createElement("div");
-    hudRoot.id = "fmh-debug-hud";
-    hudRoot.style.cssText = "display:none;position:fixed;bottom:0;left:0;right:0;height:46vh;max-height:420px;z-index:2147483647;background:rgba(15,23,42,0.97);color:#F8FAFC;border-top:2px solid #7C3AED;font-family:monospace;font-size:11px;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,0.6);";
-
-    hudRoot.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#1E1B4B;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
-        <strong style="color:#C4B5FD;font-size:11.5px;">🐞 FMH X-Ray Debug</strong>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" id="fmh-dbg-unblock" style="background:#F59E0B;color:#111827;border:none;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">🔓 ปลดแผ่นบัง</button>
-          <button type="button" id="fmh-dbg-copy" style="background:#10B981;color:#FFFFFF;border:none;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">📋 คัดลอก Log</button>
-          <button type="button" id="fmh-dbg-clear" style="background:#475569;color:#FFFFFF;border:none;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">🧹 ล้าง</button>
-          <button type="button" id="fmh-dbg-close" style="background:#E11D48;color:#FFFFFF;border:none;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">✕</button>
-        </div>
-      </div>
-      <div id="fmh-dbg-status" style="padding:6px 10px;background:#0F172A;border-bottom:1px solid rgba(255,255,255,0.12);font-size:10.5px;line-height:1.45;flex-shrink:0;"></div>
-      <div id="fmh-dbg-logs" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 6px;"></div>
-    `;
-
-    document.body.appendChild(toggleBtn);
-    document.body.appendChild(hudRoot);
-
-    statusEl = document.getElementById("fmh-dbg-status");
-    logListEl = document.getElementById("fmh-dbg-logs");
-
-    const setOpen = (v) => {
-      isOpen = v;
-      hudRoot.style.display = isOpen ? "flex" : "none";
-      if (isOpen) updateStatus();
-    };
-
-    toggleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      setOpen(!isOpen);
-    });
-    document.getElementById("fmh-dbg-close").addEventListener("click", (e) => {
-      e.stopPropagation();
-      setOpen(false);
-    });
-    document.getElementById("fmh-dbg-clear").addEventListener("click", (e) => {
-      e.stopPropagation();
-      logs.length = 0;
-      renderLogs();
-      updateStatus();
-    });
-    document.getElementById("fmh-dbg-unblock").addEventListener("click", (e) => {
-      e.stopPropagation();
-      ["search-drawer-overlay", "search-bottom-sheet", "sidebar-overlay", "sidebar-menu", "search-suggestions"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.remove("active");
-          el.style.pointerEvents = "none";
-          el.style.visibility = "hidden";
-          if (id === "search-suggestions") el.style.display = "none";
-        }
-      });
-      addLog("UNBLOCK", "บังคับซ่อน Overlay ทั้งหมดแล้ว ลองกดรูปน้องดู!", "ok");
-      updateStatus();
-    });
-    document.getElementById("fmh-dbg-copy").addEventListener("click", async (e) => {
-      e.stopPropagation();
-      updateStatus();
-      const text = `=== STATUS ===\n${statusEl.innerText}\n\n=== LOGS ===\n${logs.map(l => l.entry).join("\n")}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        addLog("COPY", "คัดลอก Log แล้ว", "ok");
-      } catch (_) {
-        prompt("คัดลอก Log ด้านล่างนี้:", text);
-      }
-    });
-
-    addLog("BOOT", "Debug HUD พร้อมใช้งาน", "ok");
-    setInterval(() => { if (isOpen) updateStatus(); }, 800);
-  }
-
-  const dbgStart = performance.now();
-  if (document.body) {
-    mountHUD();
-  } else {
-    document.addEventListener("DOMContentLoaded", mountHUD);
-  }
-
-  addLog("BOOT", `readyState=${document.readyState} | appState=${Boolean(window.appState)}`, window.appState ? "ok" : "warn");
-
-  document.addEventListener("DOMContentLoaded", () => {
-    addLog("TIMING", `main.js + DCL พร้อมใช้งานใน ${Math.round(performance.now() - dbgStart)}ms | appState=${Boolean(window.appState)}`, "ok");
-    if (typeof updateStatus === "function") updateStatus();
-  });
-
-  window.addEventListener("load", () => {
-    addLog("TIMING", `โหลดหน้าสมบูรณ์ (รวมรูป) ${Math.round(performance.now() - dbgStart)}ms`, "info");
-  });
-})();
-</script>
+  
 </body>
 </html>

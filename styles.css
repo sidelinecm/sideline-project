@@ -1569,7 +1569,7 @@ a, button, input, select, .interactive-card, .story-item-el, .filter-pill-tab, .
   position: fixed !important;
   bottom: 0 !important;
   left: 50% !important;
-  transform: translate3d(-50%, 105%, 0) !important;
+  transform: translate3d(-50%, 105%, 0);
   width: 100% !important;
   max-width: 500px !important;
   background: #ffffff !important;
@@ -1590,7 +1590,7 @@ a, button, input, select, .interactive-card, .story-item-el, .filter-pill-tab, .
 }
 
 #search-bottom-sheet.active, .search-bottom-sheet.active {
-  transform: translate3d(-50%, 0, 0) !important;
+  transform: translate3d(-50%, 0, 0);
   visibility: visible !important;
   pointer-events: auto !important;
 }
@@ -2000,7 +2000,7 @@ body.is-profile-page .floating-app-dock,
     align-items: center !important;
     padding: 0 6px 0 10px !important;
     gap: 2px !important;
-    z-index: 99999 !important;
+    z-index: 100020 !important;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
     contain: layout style;
   }
@@ -2139,7 +2139,7 @@ body.is-profile-page .floating-app-dock,
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
-  z-index: 99999 !important;
+  z-index: 100020 !important;
   background: rgba(10, 6, 20, 0.94) !important;
   contain: layout style paint;
 }
