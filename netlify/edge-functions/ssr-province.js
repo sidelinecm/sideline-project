@@ -9,7 +9,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-let GLOBAL_VERSION = "v_20261126_2";
+let GLOBAL_VERSION = "v_20261126_212";
 const TEMPLATE_HTML_CACHE = new Map();
 
 const ONE_DAY_MS = 86400 * 1000; 
