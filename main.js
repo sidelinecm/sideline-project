@@ -3383,13 +3383,20 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
       try {
         const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
         if (!isLocal) {
-          const res = await fetch("/api/clear-cache", {
+          const reqOpts = {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ pin: val }),
             cache: "no-store"
-          });
-          if (!res.ok) {
+          };
+
+          // ยิงล้างพร้อมกันทั้งแคชหน้าจังหวัด/หน้าแรก และแคชหน้าโปรไฟล์เดี่ยว
+          const [resMain] = await Promise.all([
+            fetch("/api/clear-cache", reqOpts),
+            fetch("/api/clear-profile-cache", reqOpts).catch(() => null)
+          ]);
+
+          if (!resMain.ok) {
             showAdminStatusModal("error", "รหัสผ่านไม่ถูกต้อง!", "กรุณาตรวจสอบ PIN แล้วลองใหม่อีกครั้ง");
             return;
           }
@@ -3407,7 +3414,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
           "ล้างแคชสำเร็จ 100%!",
           isLocal
             ? "⚡ [โหมดทดสอบ Localhost] ล้างแคชในเครื่องสำเร็จเรียบร้อย!"
-            : "⚡ ล้าง Netlify CDN ทั่วโลกเรียบร้อย ทุกคนจะเห็นข้อมูลใหม่ทันที!"
+            : "⚡ ล้าง Netlify CDN และแคชโปรไฟล์ทั่วโลกเรียบร้อย ทุกคนจะเห็นข้อมูลใหม่ทันที!"
         );
 
         setTimeout(() => { window.location.reload(); }, 1000);

@@ -220,13 +220,7 @@
 
 [[redirects]]
   from = "/profiles.html"
-  to = "/"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/profiles"
-  to = "/"
+  to = "/profiles"
   status = 301
   force = true
 
