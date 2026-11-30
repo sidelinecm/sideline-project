@@ -9,7 +9,7 @@ import {
 
 const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
-let GLOBAL_PROFILE_VERSION = `v_20261126_23`;
+let GLOBAL_PROFILE_VERSION = `v_20261126_22`;
 const ONE_DAY_MS = 86400 * 1000;
 
 function setSafeProfileCache(key, data) {
@@ -382,8 +382,7 @@ export default async (req, context) => {
   const url = new URL(req.url);
 
   const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-  const rawProto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
-  const proto = rawProto.split(",")[0].trim().toLowerCase();
+  const proto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
 
   if (!isLocal) {
     if (proto !== "https" || url.hostname !== "firstmodelhub.com") {
@@ -608,12 +607,12 @@ export default async (req, context) => {
           ${relatedProfiles.map((rp) => {
             const rpName = `น้อง${escapeHTML((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`;
             const rpSlug = encodeURIComponent(getCanonicalProfileSlug(rp));
-            const rpImg = safeOptimizeImg(rp.imagePath || rp.image_url || "", "related");
+            const rpImg = safeOptimizeImg(rp.imagePath || rp.image_url || "", 400);
             const rpProvKey = detectAccurateProvinceKey(rp);
             const rpProvName = rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai;
             return `
               <a href="/sideline/${rpSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); display: block; text-align: center; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
-                <img src="${rpImg}" alt="${rpName} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="240" height="300" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
+                <img src="${rpImg}" alt="${rpName} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="120" height="150" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
                 <div style="padding: 6px 2px; font-size: 11px; font-weight: 800; color: #140F22;">${rpName}</div>
               </a>
             `;
@@ -656,7 +655,7 @@ export default async (req, context) => {
       <div class="profile-gallery-strip" id="profile-gallery-strip" style="display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch;">
         ${uniqueGallery.map((imgUrl, i) => `
           <button type="button" class="thumb-slot ${i === 0 ? "active" : ""}" data-full-src="${safeOptimizeImg(imgUrl, 600)}" style="padding: 0; width: 62px; height: 80px; border-radius: 10px; overflow: hidden; flex-shrink: 0; cursor: pointer; border: 2px solid ${i === 0 ? "#7C3AED" : "transparent"}; box-shadow: 0 2px 8px rgba(0,0,0,0.06); background: none;">
-            <img src="${safeOptimizeImg(imgUrl, "thumb")}" alt="${escapeHTML(displayName)} รูปที่ ${i + 1}" width="62" height="80" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy">
+            <img src="${safeOptimizeImg(imgUrl, "thumb")}" alt="รูปที่ ${i + 1}" width="62" height="80" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy">
           </button>
         `).join("")}
       </div>
@@ -1092,7 +1091,8 @@ export default async (req, context) => {
 <body class="fmh-app-page is-profile-page" style="background-color: #F8F6FC; color: #140F22;">
 <div class="container" style="max-width: 680px; margin: 0 auto; padding: 1rem 1rem 8.5rem 1rem;">
         <header id="page-header" style="position: relative; margin-bottom: 1rem; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;">
-        <div class="header-logo-container" style="flex-shrink: 0;"> <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
+          <div class="header-logo-container">
+            <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
                 <span class="luxe-star-crest" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
                     <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#fmh-gold-grad)"></path>
@@ -1109,10 +1109,11 @@ export default async (req, context) => {
                     <span class="txt-first">First</span><span class="txt-model">Model</span>
                 </span>
                 <span class="luxe-hub-badge">HUB</span>
-          </a> 
-          </div> 
-          <a href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;"> <i class="fas fa-arrow-left" style="flex-shrink: 0;"></i> <span style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? `โซน${escapeHTML(primaryZone)}` : `${escapeHTML(cleanProvince)}`}</span>
-           </a>
+            </a>
+          </div>
+          <a href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i> ย้อนกลับไป${hasValidZoneSlug ? `โซน${escapeHTML(primaryZone)}` : `ไซด์ไลน์${escapeHTML(cleanProvince)}`}
+          </a>
         </header>
 
         <nav aria-label="breadcrumb">
@@ -1226,7 +1227,7 @@ export default async (req, context) => {
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
-       <a href="${lineId}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="if(window.trackLineClick)window.trackLineClick('${profile.id}')">
+        <a href="${lineId}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #059669 0%, #10B981 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);" onclick="if(window.trackLineClick)window.trackLineClick('${profile.id}')">
           <i class="fab fa-line" style="font-size: 18px;"></i>
           <span>ทักแชตสอบถามคิว${escapeHTML(displayName)}</span>
           <span style="font-size: 10.5px; background: rgba(0,0,0,0.2); padding: 2px 7px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
@@ -1258,7 +1259,7 @@ ${lineId !== liveAdminLine ? `
       "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=refresh",
-      "ETag": `"${GLOBAL_PROFILE_VERSION}-${profile.id}-${new Date(isoUpdatedTime).getTime()}"`,
+      "ETag": `"${GLOBAL_PROFILE_VERSION}"`,
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
       "X-Content-Type-Options": "nosniff",
