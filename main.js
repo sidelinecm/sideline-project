@@ -159,7 +159,7 @@ async function fetchSupabaseRest(endpoint) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(shareTargetUrl);
-      alert(isEN ? `Copied profile link for ${name}!` : `คัดลอกลิงก์โปรไฟล์ ${name} เรียบร้อยแล้วค่ะ!`);
+      alert(`คัดลอกลิงก์โปรไฟล์ ${name} เรียบร้อยแล้วค่ะ!`);
       return;
     }
   } catch (_) {
@@ -714,7 +714,7 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
       <span class="vip-status-chip"><span aria-hidden="true">🟢</span> ${statusLabel}</span>
       <span class="hot-rank-badge">${rankBadge}</span>
       <img src="${imgSrc}" 
-           alt="${escapeHTML(p.displayName)} ${isEN ? "GFE" : "ฟิวแฟน"} ${escapeHTML(locationText)}" 
+           alt="${escapeHTML(p.displayName)} ฟิวแฟน${escapeHTML(locationText)}" 
            width="175" 
            height="245" 
            loading="${isPriorityLCP ? "eager" : "lazy"}"
@@ -1373,10 +1373,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     }
   }
 
-  async function showSearchSuggestions(inputVal) {
-    if (typeof window.__hydrateRemainingProfiles === "function") {
-      await window.__hydrateRemainingProfiles();
-    }
+  function showSearchSuggestions(inputVal) {
     ensureAllProfilesNormalized();
     const popover = document.getElementById("search-suggestions");
     const clearBtn = document.getElementById("clear-search-btn");
@@ -1546,21 +1543,21 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     if (isFiwFan) {
       rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> HOT</span>`;
     } else if (p.isVerified) {
-      rightBadgeHtml = `<span class="badge-verified-top"><span aria-hidden="true">✦</span> ${isEN ? "Verified" : "ตรงปก"}</span>`;
+      rightBadgeHtml = `<span class="badge-verified-top"><span aria-hidden="true">✦</span> ตรงปก</span>`;
     } else {
-      rightBadgeHtml = `<span class="badge-verified-top" style="background: rgba(124, 58, 237, 0.08); color: #7C3AED;"><span aria-hidden="true">✨</span> ${isEN ? "Featured" : "แนะนำ"}</span>`;
+      rightBadgeHtml = `<span class="badge-verified-top" style="background: rgba(124, 58, 237, 0.08); color: #7C3AED;"><span aria-hidden="true">✨</span> แนะนำ</span>`;
     }
 
     const viewProfileAria = isEN ? `View profile of ${modelName}` : `ดูโปรไฟล์ ${modelName}`;
   
-    const provLabel = isEN ? (PROVINCE_EN_MAP[pKey] || "Thailand") : (p.provinceNameThai || "เชียงใหม่");
-    const altZone = (locName && locName !== provLabel) ? (isEN ? ` ${locName}` : ` โซน${locName}`) : "";
+    const provLabel = p.provinceNameThai || "เชียงใหม่";
+    const altZone = (locName && locName !== provLabel) ? ` โซน${locName}` : "";
     const richAltText = `${modelName}${altZone} ${provLabel} - FirstModelHub`;
 
     const rawLikes = p.likes_count || p.likes || 0;
-    const likesText = rawLikes >= 5 ? (rawLikes + " 💗") : (isEN ? "Featured 💗" : "แนะนำ 💗");
+    const likesText = rawLikes >= 5 ? (rawLikes + " 💗") : "แนะนำ 💗";
 
-    const article = document.createElement("div");
+    const article = document.createElement("article");
     article.className = "profile-card-new interactive-card";
     article.setAttribute("data-profile-id", p.id);
     article.setAttribute("data-profile-slug", p.slug || p.id);
@@ -1958,7 +1955,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const wasAlreadyOpen = isLightboxCurrentlyOpen;
     isLightboxCurrentlyOpen = true;
 
-    lightboxEl.style.removeProperty("display");
     lightboxEl.style.transition = "opacity 0.18s ease";
     lightboxEl.style.visibility = "visible";
     lightboxEl.style.pointerEvents = "auto";
@@ -2267,7 +2263,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         setTimeout(() => {
           if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
           runDeferredStep2();
-        }, 60);
+        }, 16);
       }, 0);
     });
   };
@@ -2304,7 +2300,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     clearTimeout(window.__lightboxCloseTimer);
     window.__lightboxCloseTimer = setTimeout(() => {
       lightboxEl.style.visibility = "hidden";
-      lightboxEl.style.display = "none";
       lightboxEl.classList.remove("active");
       lightboxEl.style.pointerEvents = "none";
       lightboxEl.setAttribute("aria-hidden", "true");
@@ -3158,9 +3153,9 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
     if (!profiles || !Array.isArray(profiles) || profiles.length === 0) return;
 
     
-    const validProfiles = deduplicateProfilesByName(
-      profiles.filter(p => p && (p.imagePath || p.image_url || (p.images && p.images.length > 0)))
-    ).slice(0, 10);
+    const validProfiles = profiles
+      .filter(p => p && (p.imagePath || p.image_url || (p.images && p.images.length > 0)))
+      .slice(0, 10);
 
     if (validProfiles.length === 0) return;
 
@@ -3191,7 +3186,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
            class="story-item-el interactive-card" 
            data-profile-id="${escapeHTML(String(profileId))}" 
            data-profile-slug="${slug}" 
-           aria-label="${isAriaHidden ? '' : (isEN ? `View profile of ${escapeHTML(fullName)}` : `ดูโปรไฟล์ ${escapeHTML(fullName)}`)}" 
+           aria-label="${isAriaHidden ? '' : `ดูโปรไฟล์ ${escapeHTML(fullName)}`}" 
            ${hiddenAttr}>
           <div class="story-ring-wrap">
             <div class="story-ring-glow">
@@ -3388,20 +3383,12 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
       try {
         const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
         if (!isLocal) {
-          const [res] = await Promise.all([
-            fetch("/api/clear-cache", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ pin: val }),
-              cache: "no-store"
-            }),
-            fetch("/api/clear-profile-cache", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ pin: val }),
-              cache: "no-store"
-            })
-          ]);
+          const res = await fetch("/api/clear-cache", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: val }),
+            cache: "no-store"
+          });
           if (!res.ok) {
             showAdminStatusModal("error", "รหัสผ่านไม่ถูกต้อง!", "กรุณาตรวจสอบ PIN แล้วลองใหม่อีกครั้ง");
             return;
