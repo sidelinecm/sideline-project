@@ -329,7 +329,20 @@ function optimizeImg(imagePath, mode = "card") {
     if (rest) {
       const parts = rest.split("/");
       const verIdx = parts.findIndex((seg) => /^v\d+$/.test(seg));
-      let tailParts = verIdx !== -1 ? parts.slice(verIdx + 1) : parts.slice(1);
+      let tailParts = [];
+      if (verIdx !== -1) {
+        tailParts = parts.slice(verIdx + 1);
+      } else {
+        const isTransformSeg = (seg) =>
+          seg.includes(",") ||
+          seg.includes(":") ||
+          /^(?:f|q|w|h|c|g|e|l|fl|ar|bo|dpr|t)_/i.test(seg);
+        let startIdx = 0;
+        while (startIdx < parts.length - 1 && isTransformSeg(parts[startIdx])) {
+          startIdx++;
+        }
+        tailParts = parts.slice(startIdx);
+      }
       if (tailParts.length > 0) {
         return `https://res.cloudinary.com/dduxw7k4/image/upload/${transform}/${tailParts.join("/")}`;
       }
@@ -397,8 +410,15 @@ window.optimizeImg = optimizeImg;
     }
 
     let pKey = (raw.pk || raw.provinceKey || raw.province_slug || raw.province_key || raw.province || "").toString().toLowerCase().trim();
-    if (pKey === "chiang_mai" || pKey === "chiang-mai") pKey = "chiangmai";
-    if (pKey === "khonkaen" || pKey === "khon_kaen") pKey = "khon-kaen";
+    const provAliasMap = {
+      "chiang_mai": "chiangmai", "chiang-mai": "chiangmai",
+      "khonkaen": "khon-kaen", "khon_kaen": "khon-kaen",
+      "phra-nakhon-si-ayutthaya": "ayutthaya",
+      "nakhon-ratchasima": "korat", "nakhonratchasima": "korat",
+      "hat-yai": "songkhla", "hatyai": "songkhla",
+      "samui": "suratthani", "surat-thani": "suratthani"
+    };
+    pKey = provAliasMap[pKey] || pKey;
 
     const INVALID_KEYS = ["", "no_province", "other", "undefined", "null", "none"];
     if (!pKey || INVALID_KEYS.includes(pKey)) {
@@ -886,11 +906,27 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       });
     }
 
-    // 2. 🟢 กรองตามโซนย่อยอย่างแม่นยำ (เช็กทั้ง location, description และ tags)
+    // 2. 🟢 กรองตามโซนย่อยอย่างแม่นยำ (รองรับ Alias คำพ้องเดียวกับ shared-config.js)
+    const ZONE_MATCH_ALIASES = {
+      "นิมมาน": ["นิมมาน", "nimman", "นิมมานเหมินท์", "ศิริมังคลาจารย์"],
+      "เจ็ดยอด": ["เจ็ดยอด", "โพธาราม"],
+      "หลัง มช.": ["หลัง มช", "หลังมอ", "หลัง มช.", "สุเทพ", "วัดอุโมงค์"],
+      "หน้า มช.": ["หน้า มช", "หน้ามอ", "หน้า มช.", "กาดมาลิน"],
+      "คูเมือง": ["คูเมือง", "ในเมืองเชียงใหม่", "ตัวเมืองเชียงใหม่", "ในตัวเมืองเชียงใหม่", "ในเมือง", "ตัวเมือง", "ในตัวเมือง"],
+      "ตัวเมืองเชียงราย": ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองเชียงราย", "ในเมืองเชียงราย", "ในตัวเมืองเชียงราย"],
+      "หน้า มฟล.": ["หน้า มฟล", "หน้า มฟล.", "มฟล", "มฟล.", "แม่ฟ้าหลวง", "ม.แม่ฟ้าหลวง"],
+      "ในตัวเมืองขอนแก่น": ["ในตัวเมือง", "ในเมือง", "ตัวเมือง", "ตัวเมืองขอนแก่น", "ในเมืองขอนแก่น", "ในตัวเมืองขอนแก่น"],
+      "หลัง มข.": ["หลัง มข", "หลัง มข.", "หลังมอ", "มข."],
+      "ตัวเมืองภูเก็ต": ["ตัวเมืองภูเก็ต", "เมืองภูเก็ต", "ในเมือง", "ตัวเมือง", "ในตัวเมือง", "ในเมืองภูเก็ต", "ในตัวเมืองภูเก็ต"],
+      "ตัวเมืองอุดร": ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองอุดร", "ตัวเมืองอุดรธานี", "ในเมืองอุดรธานี", "ในตัวเมืองอุดรธานี"],
+      "ตัวเมืองลำปาง": ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองลำปาง", "ในเมืองลำปาง", "ในตัวเมืองลำปาง"]
+    };
+
     if (currentCriteria.zone && currentCriteria.zone !== "ทั้งหมด") {
       const targetZ = currentCriteria.zone;
       const zoneWithSpace = targetZ.replace(/-/g, " ");
       const zoneWithoutDash = targetZ.replace(/-/g, "");
+      const aliasList = ZONE_MATCH_ALIASES[matchedZoneThai] || ZONE_MATCH_ALIASES[targetZ] || [];
 
       results = results.filter(p => {
         const loc = (p.location || "").toLowerCase();
@@ -899,9 +935,10 @@ if (activeProvince !== "all" && activeProvince !== "national") {
         const tags = rawTags.join(" ").toLowerCase();
         const combined = `${loc} ${desc} ${tags}`;
 
-        return combined.includes(targetZ) || 
-               combined.includes(zoneWithSpace) || 
-               combined.includes(zoneWithoutDash);
+        return combined.includes(targetZ) ||
+               combined.includes(zoneWithSpace) ||
+               combined.includes(zoneWithoutDash) ||
+               aliasList.some(alias => combined.includes(alias.toLowerCase()));
       });
     }
 
@@ -916,7 +953,7 @@ if (activeProvince !== "all" && activeProvince !== "national") {
         const combined = `${tagStr} ${descStr} ${sloganStr} ${locStr}`;
 
         if (filterTag === "ตรงปก") return p.isVerified || combined.includes("ตรงปก");
-        if (filterTag === "เอ็นเตอร์เทน") return combined.includes("เอ็น") || /\ben\b/i.test(combined) || combined.includes("ชงเหล้า") || combined.includes("ปาร์ตี้");
+        if (filterTag === "เอ็นเตอร์เทน") return combined.includes("เอ็นเตอร์เทน") || combined.includes("เด็กเอ็น") || combined.includes("เอ็นฯ") || /\ben\b/i.test(combined) || combined.includes("ชงเหล้า") || combined.includes("ปาร์ตี้");
         if (filterTag === "ค้างคืน") return combined.includes("ค้างคืน") || combined.includes("overnight") || combined.includes("เหมาคืน");
         if (filterTag === "ฟิวแฟน") return combined.includes("ฟิวแฟน") || combined.includes("gfe") || combined.includes("แฟน");
         
@@ -1168,8 +1205,14 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView) {
       if (!a.isfeatured && b.isfeatured) return 1;
       return 0;
     });
-    const feedProfiles = deduplicateProfilesByName(sortedProfiles);
-
+    const featuredIds = new Set(
+      Array.from(document.querySelectorAll("#featured-profiles-container .profile-card-new"))
+        .map(el => String(el.getAttribute("data-profile-id") || ""))
+        .filter(Boolean)
+    );
+    const feedProfiles = deduplicateProfilesByName(
+      sortedProfiles.filter(p => !featuredIds.has(String(p.id)))
+    );
     const sourceForCounts = (appState.allProfiles && appState.allProfiles.length > 0) ? appState.allProfiles : profiles;
     const provCounts = {};
     sourceForCounts.forEach(pr => {
@@ -3169,7 +3212,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
       
       const rawImg = p.imagePath || p.image_url || (p.images && p.images[0] ? p.images[0].src : "") || fallbackImg;
       // 🟢 บีบอัดรูปวงกลม Story ให้เหลือ 120x120px โฟกัสใบหน้า (ขนาดไฟล์เหลือเพียง 3-5KB คมชัดระดับ Retina)
-      const storyImg = typeof optimizeImg === "function" ? optimizeImg(rawImg, 120, 120) : rawImg;
+      const storyImg = typeof optimizeImg === "function" ? optimizeImg(rawImg, "thumb") : rawImg;
       
       const slug = encodeURIComponent(p.slug || p.id || cleanName);
       const profileId = p.id || "";
