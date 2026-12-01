@@ -26,6 +26,9 @@
   --fmh-surface-card: #FFFFFF;
   --fmh-surface-subtle: #F8F6FC;
   --fmh-border-subtle: rgba(124, 58, 237, 0.12);
+--violet-main: #7C3AED;
+  --text-sub: #475569;
+  --text-gray: #1E293B;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -1929,11 +1932,29 @@ footer.fmh-footer {
   gap: 16px !important;
 }
 
+.footer-directory-grid ul {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  list-style: none !important;
+}
+
+.footer-directory-grid ul li a {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 28px !important;
+  padding: 4px 8px !important;
+  line-height: 1.4 !important;
+}
+
 .footer-legal-links a {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 28px !important;
+  padding: 2px 6px !important;
   color: #334155 !important;
   text-decoration: none !important;
 }
-
 /* Line CTAs */
 .sidebar-line-btn, .btn-concierge-line {
   background: #057a38 !important;
@@ -2160,18 +2181,17 @@ body.is-profile-page .floating-app-dock,
   contain: layout style;
 }
 
-.sheet-drag-pill-bar, #lightboxThumbnailStrip {
-  display: none !important;
-}
-
-.lightbox-top-brand {
+.sheet-drag-pill-bar {
+  width: 44px !important;
+  height: 5px !important;
+  border-radius: 100px !important;
+  background: rgba(255, 255, 255, 0.75) !important;
   position: absolute !important;
-  top: 12px !important;
-  left: 12px !important;
-  z-index: 60 !important;
-  width: fit-content !important;
+  top: 8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 65 !important;
 }
-
 #closeLightboxBtn, .lightbox-close-circle-btn {
   position: absolute !important;
   top: calc(14px + env(safe-area-inset-top, 0px)) !important;
@@ -2308,12 +2328,13 @@ body.is-profile-page .floating-app-dock,
   display: flex !important;
   justify-content: center !important;
 }
-
 .lightbox-line-cta {
-  width: 100% !important;
-  max-width: 360px !important; /* จำกัดความกว้างไม่ให้ยืดเต็มจอจนดูน่าเกลียด */
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 360px !important;
   height: 48px !important;
-  background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  
   color: #ffffff !important;
   font-size: 14px !important;
   font-weight: 900 !important;
