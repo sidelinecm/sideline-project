@@ -630,6 +630,38 @@ window.optimizeImg = optimizeImg;
     }
   }
 
+// 🟢 ดึงโซนย่อยตามจังหวัดที่เลือกมาใส่ในดรอปดาวน์ #search-zone อัตโนมัติ
+  function populateZoneSelect() {
+    const zoneSelect = document.getElementById("search-zone");
+    const provSelect = document.getElementById("search-province");
+    if (!zoneSelect) return;
+
+    const currentProv = (provSelect?.value || window.currentProvinceSlug || "chiangmai").toLowerCase();
+    const provZones = (typeof MASTER_ZONES !== "undefined" && MASTER_ZONES[currentProv]) 
+      ? MASTER_ZONES[currentProv].map(z => z.thai)
+      : (SEO_PROVINCES_DATA[currentProv]?.zones || []);
+
+    const activeZone = (window.currentZoneSlug || "").trim();
+    zoneSelect.innerHTML = '<option value="">📍 ทุกโซน / ทุกย่าน</option>';
+
+    provZones.forEach(zName => {
+      const opt = document.createElement("option");
+      opt.value = zName;
+      opt.textContent = `📍 โซน${zName}`;
+      if (activeZone && (activeZone === zName || zName.includes(activeZone))) {
+        opt.selected = true;
+      }
+      zoneSelect.appendChild(opt);
+    });
+  }
+
+  // เมื่อผู้ใช้เปลี่ยนจังหวัดในดรอปดาวน์ -> สลับรายชื่อโซนตามทันที
+  if (domCache.provinceSelect) {
+    domCache.provinceSelect.addEventListener("change", () => {
+      populateZoneSelect();
+    });
+  }
+  
   function populateInitialComponents() {
     populateProvinceSelect();
     
@@ -888,6 +920,16 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
       featured: domCache.featuredSelect?.value === "true",
       sort: domCache.sortSelect?.value || "featured"
     };
+    
+    const selectedZoneVal = document.getElementById("search-zone")?.value || "";
+    const selectedStyleVal = document.getElementById("search-style")?.value || "";
+
+    if (selectedZoneVal) {
+      currentCriteria.zone = sanitizeThaiText(selectedZoneVal).replace(/^(โซน|ย่าน)/, "").trim().toLowerCase();
+    }
+    if (selectedStyleVal) {
+      appState.activePillTag = selectedStyleVal;
+    }
 
     let results = [...appState.allProfiles];
 
@@ -2794,13 +2836,31 @@ if (domCache.searchInput && initialQueryQ) {
     const searchBottomSheetEl = document.getElementById("search-bottom-sheet");
     const searchDrawerOverlayEl = document.getElementById("search-drawer-overlay");
 
+    // 🟢 แก้ไขฟังก์ชัน toggleSearchDrawer ใน main.js
     const toggleSearchDrawer = (isOpen) => {
+      const floatingDock = document.querySelector(".floating-app-dock");
+
       if (isOpen) {
         populateProvinceSelect();
+        populateZoneSelect(); // ดึงโซนของจังหวัดที่เลือกมาแสดง
         if (typeof window.__hydrateRemainingProfiles === "function") window.__hydrateRemainingProfiles();
         if (!appState.isNormalizedAll) setTimeout(ensureAllProfilesNormalized, 50);
+
+        // ⚡ สั่งซ่อนเมนูลอยล่างสุดทันทีที่เปิดฟอร์มค้นหา ไม่ให้มาบังปุ่ม!
+        if (floatingDock) {
+          floatingDock.classList.add("is-lightbox-hidden");
+          floatingDock.style.pointerEvents = "none";
+        }
+        document.body.style.overflow = "hidden"; // ล็อกไม่ให้หน้าข้างหลังเลื่อน
+      } else {
+        // ⚡ คืนค่าเมนูลอยกลับมาเมื่อปิดฟอร์มค้นหา
+        if (floatingDock) {
+          floatingDock.classList.remove("is-lightbox-hidden");
+          floatingDock.style.pointerEvents = "";
+        }
+        document.body.style.overflow = "";
       }
-      
+
       if (searchBottomSheetEl) {
         searchBottomSheetEl.classList.toggle("active", isOpen);
         searchBottomSheetEl.style.pointerEvents = isOpen ? "auto" : "none";
@@ -2854,8 +2914,10 @@ if (domCache.searchInput && initialQueryQ) {
       };
     }
 
-    if (domCache.provinceSelect) {
-      domCache.provinceSelect.addEventListener("change", () => {});
+ if (domCache.provinceSelect) {
+      domCache.provinceSelect.addEventListener("change", () => {
+        populateZoneSelect(); // ⚡ พอเปลี่ยนจังหวัด ให้เปลี่ยนรายชื่อโซนตามทันที
+      });
     }
 
     function scrollToProfilesArea() {
@@ -3210,9 +3272,11 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
     if (!profiles || !Array.isArray(profiles) || profiles.length === 0) return;
 
     
-    const validProfiles = profiles
-      .filter(p => p && (p.imagePath || p.image_url || (p.images && p.images.length > 0)))
-      .slice(0, 10);
+    
+const uniqueStoryProfiles = deduplicateProfilesByName(profiles);
+const validProfiles = uniqueStoryProfiles
+  .filter(p => p && (p.imagePath || p.image_url || (p.images && p.images.length > 0)))
+  .slice(0, 10);
 
     if (validProfiles.length === 0) return;
 

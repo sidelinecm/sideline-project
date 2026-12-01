@@ -89,8 +89,8 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
-  <link rel="modulepreload" href="/main.js?v=v_20261126_222">
-  <link rel="stylesheet" href="styles.css?v=v_20261126_222">
+  <link rel="modulepreload" href="/main.js?v=v_20261126_212">
+  <link rel="stylesheet" href="styles.css?v=v_20261126_212">
 
   <script type="speculationrules">
   {
@@ -522,31 +522,52 @@
     <div class="sheet-body-content">
       <form id="search-form" autocomplete="off" onsubmit="return false;" role="search" aria-label="ค้นหาและคัดกรองโปรไฟล์น้องๆ">
         <div class="search-inputs-row">
+          <!-- 1. ค้นหาคีย์เวิร์ด -->
           <div class="search-control" style="position: relative;">
-            <input id="search-keyword" name="q" type="search" placeholder="🔍 ค้นชื่อ, สัดส่วน 34C, ย่าน, 1500..." class="search-input-field" aria-label="คำค้นหาชื่อหรือสัดส่วน">
-            <button type="button" id="clear-search-btn" style="display: none;" aria-label="ล้างข้อความค้นหา"><i class="fas fa-times-circle"></i></button>
-            <div id="search-suggestions" style="display: none; margin-top: 8px; max-height: 220px; overflow-y: auto; border-radius: 16px;"></div>
+            <input id="search-keyword" name="q" type="search" placeholder="🔍 ค้นชื่อ, สัดส่วน 34C, 1500..." class="search-input-field" aria-label="คำค้นหา">
+            <button type="button" id="clear-search-btn" style="display: none;" aria-label="ล้างข้อความ"><i class="fas fa-times-circle"></i></button>
+            <div id="search-suggestions" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; z-index: 50;"></div>
           </div>
+
+          <!-- 2. เลือกจังหวัด -->
           <div class="search-control">
-            <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัดที่ต้องการค้นหา">
+            <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัด">
               <option value="">🗺️ เลือกจังหวัด (ทั้งหมด)</option>
             </select>
           </div>
+
+          <!-- 🟢 3. เพิ่มใหม่: เลือกโซน/ย่าน (เปลี่ยนตามจังหวัดที่เลือกอัตโนมัติ) -->
           <div class="search-control">
-            <select id="search-availability" name="availability" class="search-select-field" aria-label="เลือกสถานะความพร้อมรับงาน">
+            <select id="search-zone" name="zone" class="search-select-field" aria-label="เลือกโซน">
+              <option value="">📍 ทุกโซน / ทุกย่าน</option>
+            </select>
+          </div>
+
+          <!-- 🟢 4. เพิ่มใหม่: เลือกสไตล์การดูแล -->
+          <div class="search-control">
+            <select id="search-style" name="style" class="search-select-field" aria-label="เลือกสไตล์">
+              <option value="">💖 ทุกสไตล์ (#ฟิวแฟน, #เด็กเอ็น)</option>
+              <option value="ฟิวแฟน">💖 สไตล์ฟิวแฟน (GFE)</option>
+              <option value="ตรงปก">✦ การันตีตรงปก 100%</option>
+              <option value="เอ็นเตอร์เทน">🥂 เด็กเอ็นปาร์ตี้ (EN VIP)</option>
+              <option value="ตัวเล็ก">🎀 สเปกตัวเล็ก น่ารัก</option>
+              <option value="ผิวขาว">✨ สเปกผิวขาว ออร่า</option>
+              <option value="ค้างคืน">🌙 ดูแลค้างคืน (Overnight)</option>
+            </select>
+          </div>
+
+          <!-- 5. สถานะรับงาน -->
+          <div class="search-control">
+            <select id="search-availability" name="availability" class="search-select-field" aria-label="สถานะรับงาน">
               <option value="">✅ สถานะรับงาน (ทั้งหมด)</option>
               <option value="รับงาน">🟢 พร้อมรับงานทันที</option>
               <option value="สอบถามคิว">🔴 สอบถามคิวล่วงหน้า</option>
             </select>
           </div>
+
+          <!-- 6. จัดเรียง -->
           <div class="search-control">
-            <select id="search-featured" name="featured" class="search-select-field" aria-label="เลือกหมวดหมู่โปรไฟล์แนะนำ">
-              <option value="">⭐ โปรไฟล์ทั้งหมด</option>
-              <option value="true">⭐ เฉพาะโปรไฟล์ แนะนำ</option>
-            </select>
-          </div>
-          <div class="search-control">
-            <select id="sort-select" name="sort" class="search-select-field" aria-label="เลือกรูปแบบการเรียงลำดับ">
+            <select id="sort-select" name="sort" class="search-select-field" aria-label="เรียงลำดับ">
               <option value="featured">🔥 เรียงตามความนิยม</option>
               <option value="name_asc">🔤 เรียงตามชื่อ (ก - ฮ)</option>
               <option value="rating">❤️ เรตติ้งสูงสุด</option>
@@ -738,11 +759,11 @@
 
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
-  <script type="module" src="main.js?v=v_20261126_222"></script>
+  <script type="module" src="main.js?v=v_20261126_212"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261126_222';
+        const CURRENT_SW_VER = 'v_20261126_212';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

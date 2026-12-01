@@ -2562,3 +2562,147 @@ i.fab, i.far, i.fas {
 .footer-brand-desc {
   color: #2d263b !important; /* เปลี่ยนจากสีเทาอ่อน เป็นสีม่วงเข้มเกือบดำเพื่อให้อ่านง่ายและผ่านเกณฑ์คอนทราสต์ */
 }
+
+/* ยก z-index ของฟอร์มค้นหาให้อยู่เหนือทุกสิ่ง และเว้นระยะปุ่มล่างสำหรับจอมือถือ */
+#search-drawer-overlay {
+  z-index: 99998 !important;
+}
+
+#search-bottom-sheet {
+  z-index: 99999 !important;
+  max-height: 85vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#search-bottom-sheet .sheet-body-content {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 20px !important;
+}
+
+#search-bottom-sheet .sheet-action-footer {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+  background: #FFFFFF !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 10 !important;
+}
+
+
+/* ========================================================
+   ✨ PEARL LUXURY: LIGHTBOX & BOTTOM CONTENT ELEVATION
+   ======================================================== */
+
+/* --------------------------------------------------------
+   1. ส่วนใน LIGHTBOX MODAL (รูปที่ 1)
+   -------------------------------------------------------- */
+
+/* ปรับแผ่นหลัง Lightbox ทั้งหมดให้เป็นสีขาวมุกนุ่มนวล */
+#lightbox-content-wrapper-el {
+  background: #FFFFFF !important;
+  border-top-left-radius: 28px !important;
+  border-top-right-radius: 28px !important;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ป้ายตราโลโก้หัวภาพใน Lightbox (เปลี่ยนจากแถบดำ เป็นกระจกใสคริสตัล) */
+#lightbox .lightbox-top-brand .brand-luxe-logo {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  border: 1px solid rgba(124, 58, 237, 0.18) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08) !important;
+}
+
+#lightbox .lightbox-top-brand .brand-luxe-logo span[style*="color: #FFFFFF"] {
+  color: #140F22 !important;
+}
+
+/* ปุ่มปิดกากบาท (X) ขาวมินิมอล */
+#closeLightboxBtn {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #140F22 !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* 3 กล่องสเปก (อายุ / สัดส่วน / ส่วนสูง) ใน Lightbox */
+#lightbox .bento-stat-tile {
+  background: #F8F6FC !important;
+  border: 1px solid rgba(124, 58, 237, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.03) !important;
+}
+
+/* แถบค่าขนม & พิกัดงาน */
+#lightboxDetailsCompact div[style*="background: #F0ECF8"] {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.14) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.04) !important;
+}
+
+/* ตารางเรทราคา 1 ชม. / 2 ชม. / ค้างคืน */
+#lightboxRatesSection {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.14) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.04) !important;
+}
+
+#lightboxRatesGrid > div {
+  background: #FAF8FD !important;
+  border: 1px solid rgba(124, 58, 237, 0.1) !important;
+  border-radius: 14px !important;
+}
+
+/* กล่องคำพูดน้อง (Persona Quote Box) */
+#lightboxDescriptionContent > div {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.14) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.04) !important;
+}
+
+#lightboxDescriptionContent div[style*="background: #F8F6FC"] {
+  background: #FAF8FD !important;
+  border-left: 3px solid #7C3AED !important;
+}
+
+/* ปุ่ม LINE สีเขียวมรกตอัญมณีแบบพรีเมียม */
+.lightbox-line-cta,
+.fmh-btn-line-cta {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3) !important;
+  border: none !important;
+}
+
+
+
+/* 6. แถบเมนูลอยล่างสุด ขาวใส สบายตา */
+.floating-app-dock {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(124, 58, 237, 0.12) !important;
+  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.06) !important;
+}
+
+.dock-item .dock-label {
+  color: #64748B !important;
+  font-weight: 700 !important;
+}
+
+.dock-item.active .dock-label {
+  color: #7C3AED !important;
+  font-weight: 800 !important;
+}
+
+.dock-item.active .dock-icon-box {
+  color: #7C3AED !important;
+}
+
+.dock-divider {
+  background: rgba(124, 58, 237, 0.12) !important;
+}
