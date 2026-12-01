@@ -9,7 +9,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-let GLOBAL_VERSION = "v_20261126_212";
+let GLOBAL_VERSION = "v_20261126_33";
 const TEMPLATE_HTML_CACHE = new Map();
 
 const ONE_DAY_MS = 86400 * 1000; 
@@ -771,7 +771,12 @@ function getDynamicIntro(provinceName, zones, provinceSlug = "chiangmai", zoneSl
     }
   };
 
-  const customZone = (zoneSlug && ZONE_CUSTOM_DETAILS[zoneSlug]) ? ZONE_CUSTOM_DETAILS[zoneSlug] : null;
+  const zoneKeyNormalized = zoneSlug ? String(zoneSlug).replace(/\./g, "").trim() : "";
+  const customZone = zoneSlug
+    ? (ZONE_CUSTOM_DETAILS[zoneSlug] ||
+       Object.entries(ZONE_CUSTOM_DETAILS).find(([k]) => k.replace(/\./g, "").trim() === zoneKeyNormalized)?.[1] ||
+       null)
+    : null;
 
   const LOCAL_CONTEXT = {
     national: {
@@ -1011,10 +1016,15 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
       try { gallery = JSON.parse(gallery); } catch (_) { gallery = gallery.split(",").map(s => s.trim()); }
     }
     const validFromGallery = Array.isArray(gallery) ? gallery.find(g => g && !g.includes("firstmodelhub.webp")) : null;
-    rawImg = validFromGallery || "https://res.cloudinary.com/dduxw7k4/image/upload/e_blur:1500,w_400,h_560,c_fill/v1790435086/images/tdzubsqfcfdfmfqvuog0.png";
+    rawImg = validFromGallery || CONFIG.DEFAULT_OG_IMAGE;
   }
 
   const cardImg = optimizeImg(rawImg, "card");
+  const cardImg240 = cardImg.replace(/w_\d+,h_\d+/g, "w_240,h_336");
+  const cardImg480 = cardImg.replace(/w_\d+,h_\d+/g, "w_480,h_672");
+  const cardSrcSetAttr = cardImg.includes("res.cloudinary.com")
+    ? `srcset="${cardImg240} 240w, ${cardImg} 320w, ${cardImg480} 480w" sizes="(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 240px"`
+    : "";
 
   let rawTags = p.style_tags || p.styleTags || p.tags || [];
   if (typeof rawTags === "string") rawTags = rawTags.split(",").map(s => s.trim());
@@ -1042,9 +1052,9 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
     rightBadgeHtml = `<span class="badge-verified-top" style="background: rgba(124, 58, 237, 0.08); color: #7C3AED;"><span aria-hidden="true">✨</span> แนะนำ</span>`;
   }
 
-  const rawLikes = p.likes_count || p.likes || 0; const likesText = rawLikes >= 5 ? `${rawLikes} 💗` : `แนะนำ 💗`; const altText = generateNaturalAlt(cleanName, provinceName, displayLoc); return ` <div class="profile-card-new-container"> <article class="profile-card-new interactive-card" data-profile-id="${p.id}" data-profile-slug="${escapeHTML(canonicalProfileSlug)}"> <img src="${cardImg}" alt="${escapeHTML(altText)}"
-             width="400"
-             height="560"
+  const rawLikes = p.likes_count || p.likes || 0; const likesText = rawLikes >= 5 ? `${rawLikes} 💗` : `แนะนำ 💗`; const altText = generateNaturalAlt(cleanName, provinceName, displayLoc); return ` <div class="profile-card-new-container"> <article class="profile-card-new interactive-card" data-profile-id="${p.id}" data-profile-slug="${escapeHTML(canonicalProfileSlug)}"> <img src="${cardImg}" ${cardSrcSetAttr} alt="${escapeHTML(altText)}"
+             width="320"
+             height="448"
              class="profile-card-img"
              loading="${isPriorityLCP ? "eager" : "lazy"}"
              fetchpriority="${isPriorityLCP ? "high" : "low"}"
@@ -1272,9 +1282,20 @@ export default async (req, context) => {
       }
     }
 
-    // 🟢 6. เส้นทาง Static
+    // 🟢 6. เส้นทาง Static & ป้องกัน Soft-404
     const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations"];
     if (BYPASS_ROUTES.some(p => cleanPath === p || cleanPath.startsWith(p + "/"))) {
+      return await context.next();
+    }
+
+    const isAllowedRoute =
+      cleanPath === "/" ||
+      cleanPath === "" ||
+      cleanPath === "/index-en" ||
+      cleanPath === "/profiles" ||
+      (segments[0] === "location" && Boolean(segments[1]));
+
+    if (!isAllowedRoute) {
       return await context.next();
     }
 
@@ -1326,7 +1347,8 @@ export default async (req, context) => {
       { key: "udonthani", keywords: ["อุดรธานี", "อุดร", "ud town", "ยูดี", "หนองประจักษ์", "บ้านจาน", "โพศรี", "ทุ่งศรีเมือง", "เซ็นทรัลอุดร", "รังษิณา", "ไฮเทค"] },
       { key: "chiangrai", keywords: ["เชียงราย", "บ้านดู่", "มฟล", "แม่ฟ้าหลวง", "แม่สาย", "รอบเวียง", "หอนาฬิกา", "ริมกก", "เด่นห้า"] },
       { key: "lampang", keywords: ["ลำปาง", "สวนดอก", "สบตุ๋ย", "ม.ราชภัฏลำปาง", "ราชภัฏลำปาง", "เกาะคา", "อัศวิน", "กาดกองต้า"] },
-      { key: "lamphun", keywords: ["ลำพูน", "นิคมลำพูน", "เวียงยอง", "ป่าซาง", "เหมืองง่า", "บ้านกลาง"] },
+     { key: "lamphun", name: "ไซด์ไลน์ลำพูน", zones: ["โซนนิคมลำพูน", "โซนตัวเมืองลำพูน"] },
+          { key: "phitsanulok", name: "ไซด์ไลน์พิษณุโลก", zones: ["โซนรอบ มน.", "โซนตัวเมืองพิษณุโลก"] },
       { key: "korat", keywords: ["โคราช", "นครราชสีมา", "มทส", "ปากช่อง", "เขาใหญ่", "จอหอ"] },
       { key: "songkhla", keywords: ["หาดใหญ่", "สงขลา", "ม.อ.", "ลีการ์เดนส์", "ด่านนอก", "คอหงส์"] },
       { key: "suratthani", keywords: ["สุราษฎร์", "สมุย", "เกาะสมุย", "เฉวง", "ละไม", "บ่อผุด", "พะงัน"] },
@@ -1702,7 +1724,7 @@ const canonicalUrl = isEnglishHome
       ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์สาวรับงาน <span class="t-chunk">ไซด์ไลน์ทั้งหมด${pageSuffix}</span></span>
                    <span class="h1-line-2">คัดรูปจริงตรงปก ${liveTotalProfiles} โปรไฟล์ จ่ายหน้างาน ไม่มีมัดจำ</span>`;
       dynamicSubheadline = `สารบัญโปรไฟล์ทั้งหมด ${liveTotalProfiles} คนทั่วไทย`;
-    } else if (isNational) { 
+    } else if (isNational && !isEnglishHome) {
       metaTitle = `รับงาน ไซด์ไลน์ ทั่วไทย ฟิวแฟน รูปจริง ตรงปก ไม่มีมัดจำ`;
       ssrH1Html = `<span class="h1-line-1">รับงาน ไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
                    <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`; 
@@ -2147,10 +2169,16 @@ const canonicalUrl = isEnglishHome
       ]
     };
 
-    // 🟢 ระบบดึงคำถาม: เจาะจงตามย่านจริง หากเป็นหน้าจังหวัดหลักหรือย่านทั่วไปจะแสดงคำถามระดับจังหวัด
-    const cleanLookupZone = zoneSlug ? String(zoneSlug).trim().replace(/\.+$/, "") : "";
-    const activeFaqs = (cleanLookupZone && (ZONE_LOCAL_ENTITY_FAQS[cleanLookupZone] || ZONE_LOCAL_ENTITY_FAQS[cleanLookupZone.replace(/\./g, "")]))
-      ? (ZONE_LOCAL_ENTITY_FAQS[cleanLookupZone] || ZONE_LOCAL_ENTITY_FAQS[cleanLookupZone.replace(/\./g, "")])
+    const rawLookupZone = zoneSlug ? String(zoneSlug).trim() : "";
+    const normalizedFaqMap = Object.fromEntries(
+      Object.entries(ZONE_LOCAL_ENTITY_FAQS).map(([k, v]) => [k.replace(/\./g, "").trim().toLowerCase(), v])
+    );
+    const matchedZoneFaqs =
+      ZONE_LOCAL_ENTITY_FAQS[rawLookupZone] ||
+      normalizedFaqMap[rawLookupZone.replace(/\./g, "").trim().toLowerCase()];
+
+    const activeFaqs = matchedZoneFaqs
+      ? matchedZoneFaqs
       : (zoneSlug ? [
           {
             q: `การนัดพบน้องๆ ในย่าน${zoneSlug} (${provinceNameThai}) มีขั้นตอนอย่างไร?`,
@@ -2273,7 +2301,7 @@ const canonicalUrl = isEnglishHome
         if (isNational) {
           return `
             <li style="margin-bottom: 6px;">
-              <a href="/location/${p.key}" style="color: var(--text-gray); text-decoration: none; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: space-between; width: 100%; padding: 2px 0;">
+              <a href="/location/${p.key}" style="color: #1E293B; text-decoration: none; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: space-between; width: 100%; min-height: 28px; padding: 4px 6px;">
                 <span>• ${escapeHTML(p.name)}</span>
                 <span style="color: #7C3AED; font-size: 11px; font-weight: 800; background: rgba(124, 58, 237, 0.08); padding: 1px 8px; border-radius: 100px;">${count} คน</span>
               </a>
@@ -2313,14 +2341,14 @@ const canonicalUrl = isEnglishHome
 
         return `
           <li style="padding-left: 10px;">
-            <a href="${zoneHref}" style="color: var(--text-muted); text-decoration: none; font-size: 11px;">• ${escapeHTML(z)}</a>
+            <a href="${zoneHref}" style="color: #475569; text-decoration: none; font-size: 12px; min-height: 28px; display: flex; align-items: center;">• ${escapeHTML(z)}</a>
           </li>
         `;
       }).join("");
 
         return `
-          <li style="margin-bottom: 6px;">
-            <a href="/location/${p.key}" style="color: var(--text-gray); text-decoration: none; font-weight: 800;">
+        <li style="margin-bottom: 6px;">
+            <a href="/location/${p.key}" style="color: #1E293B; text-decoration: none; font-weight: 800; font-size: 12.5px; min-height: 28px; display: flex; align-items: center;">
               ${escapeHTML(p.name)} (${count} คน)
             </a>
             <ul style="list-style: none; padding: 0; margin: 0;">${zonesHtml}</ul>
@@ -2686,8 +2714,8 @@ finalHtml = finalHtml.replace(
 
     
     finalHtml = finalHtml.replace(
-      /<div id="profiles-display-area"[^>]*>[\s\S]*?(?=\s*<div id="seo-drawer-wrapper"|\s*<div\s+id=["']faq-wrapper-block["']|\s*<\/main>)/i,
-      () => `<div id="profiles-display-area" role="region" aria-label="โปรไฟล์สาวรับงานและไซด์ไลน์${escapeHTML(provinceNameThai)}">${displayAreaHtml}</div>\n\n        `
+      /<div id="profiles-display-area"[^>]*><\/div>/i,
+      () => `<div id="profiles-display-area" role="region" aria-label="โปรไฟล์สาวรับงานและไซด์ไลน์${escapeHTML(provinceNameThai)}">${displayAreaHtml}</div>`
     );
 
     const schemaJsonStr = JSON.stringify({ "@context": "https://schema.org", "@graph": schemaGraph }).replace(/</g, "\\u003c");
@@ -2763,8 +2791,8 @@ finalHtml = finalHtml.replace(
     
     if (faqsHtml) {
       finalHtml = finalHtml.replace(
-        /<div id="faq-container-list"[^>]*>[\s\S]*?(?=\s*<\/div>\s*<\/section>|\s*<footer)/i,
-        () => `<div id="faq-container-list" class="faq-list-wrapper">${faqsHtml}</div>\n      `
+        /<!--SSR:FAQ_START-->[\s\S]*?<!--SSR:FAQ_END-->/i,
+        () => `<div id="faq-container-list" class="faq-list-wrapper">${faqsHtml}</div>`
       );
     }
 
@@ -2790,25 +2818,10 @@ finalHtml = finalHtml.replace(
       const rawImgPath = p.imagePath || p.image_url || "";
     const sanitizedImgPath = optimizeImg(forceAdjucgga(rawImgPath), 600);
     const sanitizedGallery = (Array.isArray(rawGal) ? rawGal : []).map(g => optimizeImg(forceAdjucgga(g), 600)).filter(Boolean);
-    
-    const cleanModelSlug = (function(existingSlug, id) {
-      if (!existingSlug) return `model-${id}`;
-      const slugStr = String(existingSlug).trim().toLowerCase();
-      
-      
-      const isGarbageOrThai = /[\u0E00-\u0E7F]/.test(slugStr) || 
-                              /^(aekhth|ediyr|aikhejiyw|aetngom|aetngkwa|eoingeoy|emsa|hmiw)/.test(slugStr);
-      
-      if (isGarbageOrThai || !slugStr) {
-        return `model-${id}`; // เช่น model-16, model-142 อัตโนมัติ ปลอดภัย 100%
-      }
-      
-      return slugStr;
-    })(p.slug, p.id);
 
     return {
       id: p.id,
-      slug: cleanModelSlug, // 👈 ใช้ค่าออโต้ตรงนี้
+      slug: getCanonicalProfileSlug(p), // ✅ ใช้ตัวเดียวกับฝั่ง SSR HTML และหน้าโปรไฟล์เดี่ยว
       name: (p.name || "น้อง").replace(/^(น้อง\s?)+/gi, "").trim(),
       imagePath: sanitizedImgPath,
       galleryPaths: sanitizedGallery,
@@ -2827,8 +2840,7 @@ finalHtml = finalHtml.replace(
         if (!trimmed || trimmed === "-" || trimmed.includes("null") || trimmed.includes("undefined")) {
           return fallbackAdminLine;
         }
-        if (/ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(trimmed))
-        {
+        if (/ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(trimmed)) {
           return fallbackAdminLine;
         }
         if (/^https?:\/\//i.test(trimmed)) {
@@ -2850,10 +2862,14 @@ finalHtml = finalHtml.replace(
     };
   });
 
-  // วางทับด้วยอันนี้:
+  // ✅ แพ็กข้อมูลเริ่มต้นให้ครบทุกการ์ดที่แสดงบนหน้าจอ (รวมถึง Hot Swiper บนหน้า /profiles?page=2)
   let initialClientProfiles;
   if (isProfilesDirectory) {
-    initialClientProfiles = clientProfilesData.slice((pageNumForProfiles - 1) * dirPerPage, pageNumForProfiles * dirPerPage);
+    const dirSlice = clientProfilesData.slice((pageNumForProfiles - 1) * dirPerPage, pageNumForProfiles * dirPerPage);
+    const dirSliceIds = new Set(dirSlice.map(p => String(p.id)));
+    const hotIdSet = new Set(hotProfiles.map(p => String(p.id)));
+    const extraHotForModal = clientProfilesData.filter(p => hotIdSet.has(String(p.id)) && !dirSliceIds.has(String(p.id)));
+    initialClientProfiles = [...dirSlice, ...extraHotForModal];
   } else if (isNational) {
     const visibleIdSet = new Set([...hotProfiles.map(p => String(p.id)), ...Array.from(featuredIdSet), ...actualVisibleProfiles.map(p => String(p.id))]);
     initialClientProfiles = [...clientProfilesData.filter(p => visibleIdSet.has(String(p.id))), ...clientProfilesData.filter(p => !visibleIdSet.has(String(p.id)))].slice(0, 45);
@@ -2877,6 +2893,7 @@ finalHtml = finalHtml.replace(
     window.currentProvinceSlug = ${JSON.stringify(provinceSlug)};
     window.currentProvinceName = ${JSON.stringify(provinceNameThai)};
     window.currentZoneSlug = ${JSON.stringify(zoneSlug || "")};
+    window.currentZoneKey = ${JSON.stringify(safeZoneSlugPart || "")};
     window.currentZoneLocationParen = ${JSON.stringify(zoneLocationParen || "")};
   </script>
 `;
@@ -2908,14 +2925,19 @@ finalHtml = finalHtml.replace(
     const rawLcpImg = lcpTargetProfile.imagePath || lcpTargetProfile.image_url || "";
     if (rawLcpImg) {
       const lcpExactUrl = optimizeImg(rawLcpImg, hasHot ? 300 : "card");
-      const preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" fetchpriority="high">\n</head>`;
+      let preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" fetchpriority="high">\n</head>`;
+      if (!hasHot && lcpExactUrl.includes("res.cloudinary.com")) {
+        const lcp240 = lcpExactUrl.replace(/w_\d+,h_\d+/g, "w_240,h_336");
+        const lcp480 = lcpExactUrl.replace(/w_\d+,h_\d+/g, "w_480,h_672");
+        preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" imagesrcset="${lcp240} 240w, ${lcpExactUrl} 320w, ${lcp480} 480w" imagesizes="(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 240px" fetchpriority="high">\n</head>`;
+      }
       finalHtml = finalHtml.replace(/<\/head>/i, preloadTag);
     }
   }
 
   finalHtml = replaceGlobal(finalHtml, "https://line.me/ti/p/u8Bz9HsaY8", liveAdminLine);
   finalHtml = finalHtml.replace(/(href=["'])\/?styles\.css\?v=[^"'\s>]+/g, `$1/styles.css?v=${GLOBAL_VERSION}`);
-  finalHtml = finalHtml.replace(/(src=["'])\/?main\.js\?v=[^"'\s>]+/g, `$1/main.js?v=${GLOBAL_VERSION}`);
+  finalHtml = finalHtml.replace(/((?:src|href)=["'])\/?main\.js\?v=[^"'\s>]+/g, `$1/main.js?v=${GLOBAL_VERSION}`);
 
   if (!finalHtml.includes('<meta charset="utf-8">') && !finalHtml.includes('<meta charset="utf-8" />')) {
     finalHtml = finalHtml.replace(/<head>/i, '<head>\n  <meta charset="utf-8">');

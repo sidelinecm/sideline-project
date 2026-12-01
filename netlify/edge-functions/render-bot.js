@@ -9,7 +9,7 @@ import {
 
 const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
-let GLOBAL_PROFILE_VERSION = `v_20261126_222`;
+let GLOBAL_PROFILE_VERSION = `v_20261126_33`;
 const ONE_DAY_MS = 86400 * 1000;
 
 function setSafeProfileCache(key, data) {
@@ -226,7 +226,7 @@ function sanitizeThaiText(text) {
     .replace(/ฟรีแตกบนตัว!?/gi, "")
     .replace(/จู๋\s*ทำ\s*(\+\s*\d+)?(\.-)?/gi, "")
     .replace(/(69|➏➒|อมสด|ดูดสด|เอาร่องนม|จูบแลกลิ้น|แตกใน)/gi, "")
-    .replace(/(พร้อม|มี)?อาบน้ำด้วยกัน/gi, "")
+    .replace(/(พร้อม|มี)?(อาบน้ำด้วยกัน|อาบน้ำ)/gi, "")
     .replace(/(มีอารมร่วม|มีอารมณ์?ร่วม)/gi, "ดูแลเป็นกันเอง")
     .replace(/[\d๑-๙]+\s*น้ำ(?!หนัก|มัน|หอม|ตก|ใส|ดื่ม|แข็ง|ตาล|พริก)(\s*\/?\s*[\d๑-๙]+\s*ชม\.?)?/gi, "1 ชม.")
     .replace(/\/\s*1\s*ชม\.?/gi, " (1 ชม.)")
@@ -555,12 +555,12 @@ export default async (req, context) => {
 
       const { data: allActiveCandidates, error: relErr } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, name, slug, imagePath, image_url, provinceKey, province_slug, province_key, province, provinceThai, location, description, isfeatured, created_at")
         .eq("active", true)
         .neq("id", profile.id)
         .order("isfeatured", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(120);
+        .limit(60);
 
       if (relErr) console.warn("Related profiles query error:", relErr);
 
@@ -784,10 +784,10 @@ export default async (req, context) => {
           <span class="fmh-spec-tile-label">อายุ</span>
           <strong class="fmh-spec-tile-val">${escapeHTML(ageDisplay)}</strong>
       </div>` : ""}
-      <div class="fmh-spec-tile">
+     <div class="fmh-spec-tile">
           <span class="fmh-spec-tile-label">พิกัดบริการ</span>
           <a href="${zoneHubUrl}" style="color: #7C3AED; font-weight: 800; font-size: 11.5px; text-decoration: none;">
-            ${escapeHTML(cleanProvince)} (${escapeHTML(primaryZone)}) &rarr;
+            ${hasDistinctZone ? `${escapeHTML(cleanProvince)} (${escapeHTML(primaryZone)})` : escapeHTML(cleanProvince)} &rarr;
           </a>
       </div>
     `;
@@ -1133,7 +1133,7 @@ export default async (req, context) => {
             <article class="interactive-card fmh-bento-card">
                <section class="hero-section" style="padding: 0; margin-bottom: 1rem;">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
-                    <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน${cleanProvince} โซน${escapeHTML(primaryZone)} ตรงปก 100% - FirstModelHub" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" style="width: 100%; height: 100%; object-fit: cover;">
+                   <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="..." loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.src='${CONFIG.DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     ${galleryThumbnailsHtml}
                 </section>
@@ -1237,7 +1237,7 @@ export default async (req, context) => {
       </div>
 
 ${lineId !== liveAdminLine ? `
-      <a href="${liveAdminLine}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; padding: 6px 0; display: block;">
+      <a href="${liveAdminLine}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 28px; display: flex; align-items: center; justify-content: center;">
         <i class="fas fa-headset" style="color: #7C3AED; margin-right: 4px;"></i> ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span>
       </a>` : ""}
     </div>
