@@ -59,7 +59,7 @@ const LEGACY_PROFILE_REDIRECTS = {
   "พะแพง-นิมมาน": "/sideline/model-36",
   "จ๊ะจ๋า-ในเมือง": "/sideline/model-29",
   "ข้าวปุ้น-นิมมาน": "/sideline/model-37",
-  "ส้มโอ-ในเมือง": "/sideline/model-32",
+  "ส้มโอ-ในเมือง": "/locations",
   "แบมแบม-นิมมาน": "/sideline/model-55",
   "น้ำหวาน-ในเมือง": "/sideline/model-64",
   "ขนม-ในเมือง": "/sideline/model-21",
@@ -81,7 +81,7 @@ const LEGACY_PROFILE_REDIRECTS = {
   "ไข่เจียว-ในเมือง": "/sideline/model-49",
   "แตงกวา-ในเมือง": "/sideline/model-66",
   "ลูกน้ำ-นิมมาน": "/sideline/model-16",
-  "กุ้กไก่-ในเมือง": "/sideline/model-24",
+  "กุ้กไก่-ในเมือง": "/location/khon-kaen/buengkaennakhon",
   "ข้าวปุ้น-ในรุ่น": "/sideline/model-19",
   "ข้าวปุ้น-ในตัวเมืองใกล้เคียง": "/sideline/model-19",
   "ข้าวฟ่าง-นิมมาน": "/sideline/model-35",
@@ -97,15 +97,15 @@ const LEGACY_PROFILE_REDIRECTS = {
   "มะนาว-นิมมาน": "/sideline/model-69",
   "ออย": "/sideline/model-6",
   "ออมสิน-เซ็นทรัลขอนแก่น": "/sideline/model-31",
-  "เปรี้ยว-เซ็นทรัลอุดร": "/sideline/model-27",
+  "เปรี้ยว-เซ็นทรัลอุดร": "/location/udonthani/mueang-udon",
   "กิ๊ฟ-ในเมือง": "/sideline/model-30",
-  "ฟิล์ม-ในเมือง": "/sideline/model-28",
+  "ฟิล์ม-ในเมือง": "/location/udonthani/mueang-udon",
   "การ์ตูน-ในเมือง": "/sideline/model-41",
   "เฟย์-ในเมือง": "/sideline/model-47",
   "โดนัท-นิมมาน": "/sideline/model-53",
   "โมอยล์-ในมือ": "/sideline/model-23",
   "โมอาร์-ในเมือง": "/sideline/model-23",
-  "กุ้กไก่-สันติธรรม": "/sideline/model-38",
+  "กุ้กไก่-สันติธรรม": "/location/chiangmai/santitham",
   "มะนาว-เมืองภูเก็ต": "/sideline/model-75",
   "ของขวัญ-มาฟล": "/sideline/model-26",
   "ของขวัญ-ในเมือง": "/sideline/model-26",
@@ -113,7 +113,12 @@ const LEGACY_PROFILE_REDIRECTS = {
   "บีบี-ในเมือง": "/sideline/model-54",
   "หวาน-ตัวมือ": "/sideline/model-80",
   "หวาน-เมืองภูเก็ต": "/sideline/model-80",
-  "พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai"
+  "พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai",
+  "model-24": "/location/khon-kaen/buengkaennakhon",
+  "model-27": "/location/udonthani/mueang-udon",
+  "model-28": "/location/udonthani/mueang-udon",
+  "model-32": "/locations",
+  "model-38": "/location/chiangmai/santitham"
 };
 
 const PROVINCE_NAME_MAP = {
@@ -518,6 +523,31 @@ export default async (req, context) => {
     }
 
     if (!profile) {
+      let inactiveProfile = null;
+      const bySlug = await supabase
+        .from("profiles")
+        .select("id, provinceKey, province_slug, province_key, province, location, description, name")
+        .eq("slug", rawSlug)
+        .maybeSingle();
+      inactiveProfile = bySlug?.data || null;
+
+      if (!inactiveProfile) {
+        const numericIdMatch = rawSlug.match(/-(\d+)$/) || (/^\d+$/.test(rawSlug) && [null, rawSlug]);
+        if (numericIdMatch && numericIdMatch[1]) {
+          const byId = await supabase
+            .from("profiles")
+            .select("id, provinceKey, province_slug, province_key, province, location, description, name")
+            .eq("id", numericIdMatch[1])
+            .maybeSingle();
+          inactiveProfile = byId?.data || null;
+        }
+      }
+
+      if (inactiveProfile) {
+        const fallbackProvKey = detectAccurateProvinceKey(inactiveProfile);
+        return Response.redirect(`${CONFIG.DOMAIN}/location/${fallbackProvKey}`, 302);
+      }
+
       return new Response("404 Not Found", {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
@@ -1133,7 +1163,7 @@ export default async (req, context) => {
             <article class="interactive-card fmh-bento-card">
                <section class="hero-section" style="padding: 0; margin-bottom: 1rem;">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
-                   <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="..." loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.src='${CONFIG.DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
+                   <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน ${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.src='${CONFIG.DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     ${galleryThumbnailsHtml}
                 </section>
