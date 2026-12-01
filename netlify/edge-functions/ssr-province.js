@@ -9,7 +9,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-let GLOBAL_VERSION = "v_20261126_212";
+let GLOBAL_VERSION = "v_20261126_222";
 const TEMPLATE_HTML_CACHE = new Map();
 
 const ONE_DAY_MS = 86400 * 1000; 
@@ -1401,8 +1401,10 @@ export default async (req, context) => {
       }
     }
 
+    
     const rawProfiles = profilesRes.data || [];
     const seenImageKeys = new Set();
+    const seenProfileIds = new Set();
     const seenNameKeys = new Set();
     const deduplicatedProfiles = [];
 
@@ -1423,14 +1425,14 @@ export default async (req, context) => {
       p.provinceKey = realProvince;
       p.province_slug = realProvince;
 
-            const uniqueProfileId = String(p.id || "");
-      if (uniqueProfileId && seenNameKeys.has(uniqueProfileId)) continue;
+      const uniqueProfileId = String(p.id || "");
+      if (uniqueProfileId && seenProfileIds.has(uniqueProfileId)) continue;
       if (imgSig && seenImageKeys.has(imgSig)) continue;
 
       if (imgSig) seenImageKeys.add(imgSig);
-      if (uniqueProfileId) seenNameKeys.add(uniqueProfileId);
+      if (uniqueProfileId) seenProfileIds.add(uniqueProfileId);
+      seenNameKeys.add(cleanName);
       deduplicatedProfiles.push(p);
-
     }
 
     // 🟢 2. แยกโปรไฟล์: เก็บรายชื่อคนทั้งจังหวัดไว้ก่อน (สำหรับทำ Hot Swiper ของจังหวัด)
@@ -1645,7 +1647,9 @@ export default async (req, context) => {
     const actualVisibleProfiles = isProfilesDirectory
       ? nationalFeedProfiles.slice((pageNumForProfiles - 1) * dirPerPage, pageNumForProfiles * dirPerPage)
       : (isNational ? feedWithoutFeatured.slice(0, 24) : profilesList);
-  const totalCount = isNational ? liveTotalProfiles : actualVisibleProfiles.length;
+    const totalCount = isProfilesDirectory
+      ? liveTotalProfiles
+      : (isNational ? liveTotalProfiles : actualVisibleProfiles.length);
     const activeProvincesCount = new Set(deduplicatedProfiles.map(p => p.provinceKey).filter(Boolean)).size || 1;
     const provinceNameThai = isNational ? "ทั่วไทย" : (provinceData?.nameThai || "เชียงใหม่");
     const seoData = isNational ? PROVINCE_SEO_DATA.default : (PROVINCE_SEO_DATA[cleanProvinceSlug] || PROVINCE_SEO_DATA.default);
@@ -2371,6 +2375,7 @@ const canonicalUrl = isEnglishHome
     finalHtml = finalHtml.replace(/<meta\s+property=["']og:image["'][^>]*>[\s\S]*?<meta\s+property=["']og:image:alt["'][^>]*>/i, cleanOgImageBlock);
     finalHtml = finalHtml.replace(/<meta\s+name=["']twitter:image["'][^>]*content=["'][^"']*["'][^>]*>/i, `<meta name="twitter:image" content="${heroImage}">`);
 
+    
     let hreflangBlock = "";
     if (shouldIndex) {
       if (isEnglishHome) {
@@ -2380,8 +2385,11 @@ const canonicalUrl = isEnglishHome
       } else {
         hreflangBlock = `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`;
       }
+    } else {
+      finalHtml = finalHtml.replace(/<link\s+rel=["']canonical["'][^>]*>/gi, "");
+      finalHtml = finalHtml.replace(/<meta\s+property=["']og:url["'][^>]*>/gi, "");
     }
-
+    
     finalHtml = finalHtml.replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']*["'][^>]*>\s*/gi, "");
     if (hreflangBlock) {
       finalHtml = finalHtml.replace(/<\/head>/i, `  ${hreflangBlock}\n</head>`);
@@ -2676,9 +2684,10 @@ finalHtml = finalHtml.replace(
       `;
     }
 
+    
     finalHtml = finalHtml.replace(
-      /<div id="profiles-display-area"[^>]*>[\s\S]*?<\/div>/i,
-      () => `<div id="profiles-display-area" role="region" aria-label="โปรไฟล์สาวรับงานและไซด์ไลน์${provinceNameThai}">${displayAreaHtml}</div>`
+      /<div id="profiles-display-area"[^>]*>[\s\S]*?(?=\s*<div id="seo-drawer-wrapper"|\s*<div\s+id=["']faq-wrapper-block["']|\s*<\/main>)/i,
+      () => `<div id="profiles-display-area" role="region" aria-label="โปรไฟล์สาวรับงานและไซด์ไลน์${escapeHTML(provinceNameThai)}">${displayAreaHtml}</div>\n\n        `
     );
 
     const schemaJsonStr = JSON.stringify({ "@context": "https://schema.org", "@graph": schemaGraph }).replace(/</g, "\\u003c");
@@ -2751,7 +2760,13 @@ finalHtml = finalHtml.replace(
        </div>\n\n        `
     );
 
-    if (faqsHtml) finalHtml = finalHtml.replace(/<div id="faq-container-list"[^>]*>[\s\S]*?<\/div>/i, `<div id="faq-container-list" class="faq-list-wrapper">${faqsHtml}</div>`);
+    
+    if (faqsHtml) {
+      finalHtml = finalHtml.replace(
+        /<div id="faq-container-list"[^>]*>[\s\S]*?(?=\s*<\/div>\s*<\/section>|\s*<footer)/i,
+        () => `<div id="faq-container-list" class="faq-list-wrapper">${faqsHtml}</div>\n      `
+      );
+    }
 
     if (popularLocationsFooter) {
       finalHtml = finalHtml.replace(/<div class="footer-locations-block">[\s\S]*?<\/div>\s*(?=<div class="footer-bottom-bar">)/i, `<div class="footer-locations-block">${popularLocationsFooter}</div>`);
