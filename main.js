@@ -1491,10 +1491,10 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
           <div class="suggestion-item" data-action="suggestion" data-slug="${encodeURIComponent(p.slug || p.id)}" data-is-profile="true" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.04); transition: background 0.2s;" onmouseover="this.style.background='#EFE9F8'" onmouseout="this.style.background='transparent'">
               <img src="${avatar}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(124,58,237,0.15);">
               <div style="flex: 1; min-width: 0; text-align: left;">
-                  <div style="font-size: 13px; font-weight: 800; color: #0D081B;">${p.displayName || p.name}</div>
-                  <div style="font-size: 11px; color: #716486;">📍 ${p.location || p.provinceNameThai}</div>
+                  <div style="font-size: 13px; font-weight: 800; color: #0D081B;">${escapeHTML(p.displayName || p.name)}</div>
+                  <div style="font-size: 11px; color: #716486;">📍 ${escapeHTML(p.location || p.provinceNameThai)}</div>
               </div>
-              <span style="color: #059669; font-weight: 800; font-size: 13px;">${p.displayPrice}</span>
+              <span style="color: #059669; font-weight: 800; font-size: 13px;">${escapeHTML(p.displayPrice)}</span>
           </div>
         `;
       });
@@ -1615,7 +1615,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
        class="profile-card-img" 
        sizes="(max-width: 600px) 48vw, (max-width: 1024px) 33vw, 300px"
            style="width: 100%; height: 100%; object-fit: cover; aspect-ratio: 400/560;" 
-           loading="${index < 4 ? "eager" : "lazy"}" 
+           loading="${index < 2 ? "eager" : "lazy"}"
            fetchpriority="auto"
            decoding="async" 
           onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" />
@@ -1906,8 +1906,13 @@ async function renderProfilesBatch(containerEl, profilesList, renderId) {
       }
     }, { passive: true });
     
+    let lastTouchTime = 0;
+    heroContainer.addEventListener("touchend", () => {
+      lastTouchTime = Date.now();
+    }, { passive: true });
+
     heroContainer.addEventListener("click", (e) => {
-      if (e.pointerType === "touch") return; // ข้ามถ้ารับสัมผัสมาจากทัชสกรีนแล้ว
+      if (Date.now() - lastTouchTime < 450) return;
       if (e.target.closest(".lightbox-dots-wrapper, .lightbox-top-brand, .lightbox-close-circle-btn, .sheet-drag-pill-bar")) {
         return;
       }
@@ -2582,7 +2587,7 @@ function initDockAutoHide() {
     }, { passive: true });
   }
   
-  if (typeof initDockAutoHide === 'function') initDockAutoHide();
+ 
 
   // ==============================================================================
   // 🧭 URL ROUTING & NAVIGATION HANDLER
@@ -3454,8 +3459,16 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
           }
         }
 
-        if (window.sessionStorage) sessionStorage.clear();
-        if (window.localStorage) localStorage.clear();
+        if (window.sessionStorage) {
+          Object.keys(sessionStorage).forEach(k => {
+            if (k.startsWith("fmh_") || k.startsWith("ssr_")) sessionStorage.removeItem(k);
+          });
+        }
+        if (window.localStorage) {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith("fmh_") || k.startsWith("ssr_")) localStorage.removeItem(k);
+          });
+        }
         if ("caches" in window) {
           const cacheKeys = await caches.keys();
           await Promise.all(cacheKeys.map(k => caches.delete(k)));
