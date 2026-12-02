@@ -123,7 +123,11 @@ const LEGACY_PROFILE_REDIRECTS = {
   "aebmbi-170": "/sideline/bambi-170",
   "aebmbi-168": "/sideline/bambi-168",
   "emrisa-167": "/sideline/merisa-167",
-  "emrisa-156": "/sideline/merisa-156"
+  "emrisa-156": "/sideline/merisa-156",
+  "ephlng-191": "/sideline/pleng-191",
+  "ejiyr-183": "/sideline/jia-183",
+  "efy-efy-172": "/sideline/feyfey-172"
+  
 };
 
 const PROVINCE_NAME_MAP = {
