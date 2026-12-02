@@ -89,22 +89,21 @@ async function fetchSupabaseRest(endpoint) {
     national: "Nationwide (Thailand)"
   };
 
-  // 🟢 ลดขนาดไฟล์ JS ลง 20KB: ใช้เฉพาะรายการโซนย่อสำหรับช่องค้นหา ส่วนเนื้อหา SEO ปล่อยให้ Server SSR แสดงผล
+  // 🟢 รายชื่อโซนสำหรับตัวกรองค้นหาให้ครบตรงกับฐานข้อมูล
   const SEO_PROVINCES_DATA = {
-    bangkok: { zones: ["สุขุมวิท", "รัชดา", "ห้วยขวาง", "ลาดพร้าว", "ทองหล่อ"] },
+    bangkok: { zones: ["สุขุมวิท", "รัชดา", "ห้วยขวาง", "ลาดพร้าว", "ทองหล่อ", "เอกมัย", "สาทร", "พระราม 9"] },
     chonburi: { zones: ["พัทยา", "หาดจอมเทียน", "บางแสน", "ศรีราชา"] },
-    chiangmai: { zones: ["นิมมาน", "สันติธรรม", "เจ็ดยอด", "หลัง มช.", "ช้างเผือก"] },
-    chiangrai: { zones: ["บ้านดู่", "หน้า มฟล.", "หอนาฬิกา"] },
-    lampang: { zones: ["สวนดอก", "ม.ราชภัฏลำปาง", "สบตุ๋ย"] },
-    "khon-kaen": { zones: ["กังสดาล", "หลัง มข.", "เซ็นทรัลขอนแก่น"] },
-    khonkaen: { zones: ["กังสดาล", "หลัง มข.", "เซ็นทรัลขอนแก่น"] },
-    phuket: { zones: ["ป่าตอง", "ตัวเมืองภูเก็ต", "กะทู้", "บางเทา"] },
-    udonthani: { zones: ["UD Town", "หนองประจักษ์", "เซ็นทรัลอุดร"] },
-    national: { zones: ["เชียงใหม่", "ขอนแก่น", "ภูเก็ต", "อุดรธานี"] }
+    chiangmai: { zones: ["นิมมาน", "เจ็ดยอด", "สันติธรรม", "ช้างเผือก", "หลัง มช.", "หน้า มช.", "คูเมือง", "แม่โจ้", "ห้วยแก้ว", "สันทราย"] },
+    chiangrai: { zones: ["ตัวเมืองเชียงราย", "บ้านดู่", "หน้า มฟล.", "หอนาฬิกา", "แม่สาย"] },
+    lampang: { zones: ["ตัวเมืองลำปาง", "สวนดอก", "ม.ราชภัฏลำปาง", "สบตุ๋ย", "อัศวิน"] },
+    lamphun: { zones: ["ตัวเมืองลำพูน", "นิคมลำพูน"] },
+    phitsanulok: { zones: ["ตัวเมืองพิษณุโลก", "รอบ มน.", "ท่าโพธิ์"] },
+    "khon-kaen": { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร"] },
+    khonkaen: { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร"] },
+    phuket: { zones: ["ตัวเมืองภูเก็ต", "ป่าตอง", "กะทู้", "ฉลอง", "บางเทา", "ราไวย์"] },
+    udonthani: { zones: ["ตัวเมืองอุดร", "UD Town", "หนองประจักษ์", "เซ็นทรัลอุดร", "ตลาดรังษิณา"] },
+    national: { zones: ["เชียงใหม่", "ขอนแก่น", "ภูเก็ต", "อุดรธานี", "เชียงราย", "ลำปาง"] }
   };
-
-  
- 
 
   const appState = {
     rawList: [],
@@ -178,28 +177,37 @@ async function fetchSupabaseRest(endpoint) {
     }
   } catch (_) {}
 
-  setTimeout(() => {
-    try {
-      const idNum = parseInt(profileId, 10);
-      if (isNaN(idNum)) return;
+  try {
+    const idNum = Number(profileId);
+    if (!Number.isInteger(idNum) || idNum <= 0) return;
 
-      const storageKey = `tracked_line_${idNum}`;
-      if (localStorage.getItem(storageKey)) return; 
-      localStorage.setItem(storageKey, "true");
+    // 1) ยิงเข้า Supabase ทันทีตอนกด (ไม่หน่วง setTimeout และไม่ล็อก localStorage เพื่อให้นับทุกๆ ครั้งที่กด)
+    fetch(`${SUPABASE_REST_URL}/rpc/increment_likes`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ profile_id_to_update: idNum }),
+      keepalive: true
+    }).catch(() => {});
 
-      // ✅ ยิงตรงผ่าน REST API ของ Supabase แบบ Native Fetch ขนาด 0 KB ไม่ต้องโหลดไลบรารี!
-      fetch("https://zxetzqwjaiumqhrpumln.supabase.co/rest/v1/rpc/increment_likes", {
-        method: "POST",
-        headers: {
-          "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4",
-          "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ profile_id_to_update: idNum }),
-        keepalive: true
-      }).catch(() => {});
-    } catch (_) {}
-  }, 100);
+    // 2) อัปเดตตัวเลขบนการ์ดหน้าเว็บทันทีแบบ Real-time
+    const prof = (appState?.profileById && appState.profileById.get(String(idNum))) ||
+                 (appState?.rawProfileById && appState.rawProfileById.get(String(idNum)));
+    const baseCount = Number(prof?.likes_count) || Number(prof?.likes) || 0;
+    const nextCount = baseCount + 1;
+
+    if (prof) {
+      prof.likes_count = nextCount;
+      prof.likes = nextCount;
+    }
+
+    document.querySelectorAll(`[data-profile-id="${idNum}"] .social-badge-likes span`).forEach((el) => {
+      el.textContent = nextCount >= 5 ? `${nextCount} 💗` : "แนะนำ 💗";
+    });
+  } catch (_) {}
 };
 
   // 🟢 [ย้ายมาไว้ตรงนี้] ฟังก์ชันกดจองคิว LINE
@@ -636,11 +644,19 @@ window.optimizeImg = optimizeImg;
     const provSelect = document.getElementById("search-province");
     if (!zoneSelect) return;
 
-    const currentProv = (provSelect?.value || window.currentProvinceSlug || "chiangmai").toLowerCase();
-    const provZones = (typeof MASTER_ZONES !== "undefined" && MASTER_ZONES[currentProv]) 
-      ? MASTER_ZONES[currentProv].map(z => z.thai)
-      : (SEO_PROVINCES_DATA[currentProv]?.zones || []);
+    const selectedProv = (provSelect?.value || "").toLowerCase();
+    const fallbackProv = (window.currentProvinceSlug && window.currentProvinceSlug !== "national")
+      ? window.currentProvinceSlug.toLowerCase()
+      : "";
+    const currentProv = selectedProv || fallbackProv;
 
+    if (!currentProv || currentProv === "national" || currentProv === "all") {
+      zoneSelect.innerHTML = '<option value="">📍 ทุกโซน (เลือกจังหวัดก่อนเพื่อเจาะจงย่าน)</option>';
+      zoneSelect.value = "";
+      return;
+    }
+
+    const provZones = SEO_PROVINCES_DATA[currentProv]?.zones || [];
     const activeZone = (window.currentZoneSlug || "").trim();
     zoneSelect.innerHTML = '<option value="">📍 ทุกโซน / ทุกย่าน</option>';
 
@@ -654,7 +670,6 @@ window.optimizeImg = optimizeImg;
       zoneSelect.appendChild(opt);
     });
   }
-
   // เมื่อผู้ใช้เปลี่ยนจังหวัดในดรอปดาวน์ -> สลับรายชื่อโซนตามทันที
   if (domCache.provinceSelect) {
     domCache.provinceSelect.addEventListener("change", () => {
@@ -922,13 +937,8 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
     };
     
     const selectedZoneVal = document.getElementById("search-zone")?.value || "";
-    const selectedStyleVal = document.getElementById("search-style")?.value || "";
-
     if (selectedZoneVal) {
       currentCriteria.zone = sanitizeThaiText(selectedZoneVal).replace(/^(โซน|ย่าน)/, "").trim().toLowerCase();
-    }
-    if (selectedStyleVal) {
-      appState.activePillTag = selectedStyleVal;
     }
 
     let results = [...appState.allProfiles];
@@ -1641,7 +1651,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const richAltText = `${modelName}${altZone} ${provLabel} - FirstModelHub`;
 
     const rawLikes = p.likes_count || p.likes || 0;
-    const likesText = rawLikes >= 5 ? (rawLikes + " 💗") : "แนะนำ 💗";
+    const likesText = rawLikes >= 1 ? (rawLikes + " 💗") : "แนะนำ 💗";
 
     const article = document.createElement("article");
     article.className = "profile-card-new interactive-card";
@@ -2192,13 +2202,21 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       `;
     }
 
-    // ⚡ 7. ปุ่มติดต่อ LINE ติดขอบล่าง (พร้อมใช้ทันที)
+    
     const rawLine = String(profile.line_id || profile.lineId || profile.line || "").trim();
+    const isInvalidLine =
+      !rawLine ||
+      ["-", "null", "undefined", "ไม่ระบุ"].includes(rawLine.toLowerCase()) ||
+      /ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(rawLine);
+
     let lineUrl = "https://line.me/ti/p/u8Bz9HsaY8";
-    if (rawLine) {
-      if (rawLine.startsWith("http")) lineUrl = rawLine;
+    if (!isInvalidLine) {
+      if (/^https?:\/\//i.test(rawLine)) lineUrl = rawLine;
       else if (rawLine.startsWith("@")) lineUrl = `https://page.line.me/${rawLine.replace(/^@+/, "")}`;
-      else lineUrl = `https://line.me/ti/p/~${rawLine.replace(/[^a-zA-Z0-9_\-\.]/g, "")}`;
+      else {
+        const cleanId = rawLine.replace(/[^a-zA-Z0-9_\-\.]/g, "");
+        if (cleanId) lineUrl = `https://line.me/ti/p/~${cleanId}`;
+      }
     }
 
     const lineWrapper = document.getElementById("line-btn-sticky-wrapper");
@@ -2885,16 +2903,34 @@ if (domCache.searchInput && initialQueryQ) {
     if (searchDrawerOverlayEl) searchDrawerOverlayEl.onclick = () => toggleSearchDrawer(false);
     
     
+    const styleSelectEl = document.getElementById("search-style");
+    if (styleSelectEl) {
+      styleSelectEl.addEventListener("change", () => {
+        appState.activePillTag = styleSelectEl.value || "all";
+        document.querySelectorAll(".filter-pill-tab").forEach(p => {
+          p.classList.toggle("active", (p.getAttribute("data-tag") || "") === appState.activePillTag);
+        });
+      });
+    }
+
     if (applyFilterBtn) {
-      applyFilterBtn.onclick = () => {
+      applyFilterBtn.onclick = async () => {
+        if (typeof window.__hydrateRemainingProfiles === "function") {
+          await window.__hydrateRemainingProfiles();
+        }
         const selectedProv = domCache.provinceSelect?.value || "";
+        const selectedZone = document.getElementById("search-zone")?.value || "";
         const currentProv = (window.currentProvinceSlug || "national").toLowerCase();
         const searchKeyword = (domCache.searchInput?.value || "").trim();
-        const queryParam = searchKeyword ? ("?q=" + encodeURIComponent(searchKeyword)) : "";
+
+        const params = new URLSearchParams();
+        if (searchKeyword) params.set("q", searchKeyword);
+        const queryParam = params.toString() ? `?${params.toString()}` : "";
 
         if (selectedProv && selectedProv !== "all" && selectedProv !== "national") {
           if (selectedProv.toLowerCase() !== currentProv) {
-            window.location.href = "/location/" + selectedProv + queryParam;
+            const zoneParam = (!searchKeyword && selectedZone) ? `?zone=${encodeURIComponent(selectedZone)}` : queryParam;
+            window.location.href = "/location/" + selectedProv + zoneParam;
             return;
           }
         } else if (currentProv !== "national" && currentProv !== "all") {
@@ -2914,9 +2950,9 @@ if (domCache.searchInput && initialQueryQ) {
       };
     }
 
- if (domCache.provinceSelect) {
+    if (domCache.provinceSelect) {
       domCache.provinceSelect.addEventListener("change", () => {
-        populateZoneSelect(); // ⚡ พอเปลี่ยนจังหวัด ให้เปลี่ยนรายชื่อโซนตามทันที
+        populateZoneSelect();
       });
     }
 
@@ -2980,15 +3016,20 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
     e.preventDefault();
     if (this.classList.contains("active")) return;
 
-    // 1. สลับคลาส active ทันที
+    // 1. สลับคลาส active ทันที + ซิงค์เข้า dropdown สไตล์
     document.querySelectorAll(".filter-pill-tab").forEach(p => p.classList.remove("active"));
     this.classList.add("active");
     appState.activePillTag = this.getAttribute("data-tag") || "all";
+    const styleDropdown = document.getElementById("search-style");
+    if (styleDropdown) {
+      const hasMatchOpt = Array.from(styleDropdown.options).some(o => o.value === appState.activePillTag);
+      styleDropdown.value = (appState.activePillTag === "all" || !hasMatchOpt) ? "" : appState.activePillTag;
+    }
 
-    // 2. รอให้เบราว์เซอร์วาดสีปุ่มขึ้นหน้าจอจริงก่อน 100%
+    
     await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
-    // 3. โหลดข้อมูลส่วนที่เหลือ (ถ้ายังโหลดไม่ครบ) แล้วค่อยกรองการ์ด
+    
     if (typeof window.__hydrateRemainingProfiles === "function") {
       await window.__hydrateRemainingProfiles();
     }
@@ -2996,7 +3037,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
   });
 });
   
-    // 🟢 Global Click Delegation (จัดลำดับเช็กปุ่มเฉพาะเจาะจงก่อนการ์ด + รองรับ .story-item-el)
+    
     if (!window.__fmhBodyClickBound) {
       window.__fmhBodyClickBound = true;
       document.body.addEventListener("click", (e) => {
@@ -3216,6 +3257,8 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
                 appState.rawList = moreValid;
                 appState.rawProfileById.clear();
                 appState.rawProfileBySlug.clear();
+                appState.profileById.clear();
+                appState.profileBySlug.clear();
                 appState.allProfiles = [];
                 appState.normalizedCount = 0;
                 appState.isNormalizedAll = false;
@@ -3645,6 +3688,11 @@ const validProfiles = uniqueStoryProfiles
           overlayEl.style.pointerEvents = "none";
           overlayEl.style.visibility = "hidden";
         }
+        const floatingDock = document.querySelector(".floating-app-dock");
+        if (floatingDock) {
+          floatingDock.classList.remove("is-lightbox-hidden");
+          floatingDock.style.pointerEvents = "";
+        }
         document.body.style.overflow = "";
       } else {
         sheetEl.style.transform = "";
@@ -3666,11 +3714,14 @@ const validProfiles = uniqueStoryProfiles
         const provSelect = document.getElementById("search-province");
         if (provSelect) provSelect.value = "";
 
+        const zoneSelect = document.getElementById("search-zone");
+        if (zoneSelect) zoneSelect.value = "";
+
+        const styleSelect = document.getElementById("search-style");
+        if (styleSelect) styleSelect.value = "";
+
         const availSelect = document.getElementById("search-availability");
         if (availSelect) availSelect.value = "";
-
-        const featSelect = document.getElementById("search-featured");
-        if (featSelect) featSelect.value = "";
 
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) sortSelect.value = "featured";

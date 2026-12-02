@@ -1539,7 +1539,7 @@ a, button, input, select, .interactive-card, .story-item-el, .filter-pill-tab, .
   margin: 24px auto 32px !important;
   border-radius: 22px !important;
   border: 1.5px solid var(--border-glass) !important;
-  height: 220px !important;
+  height: 350px !important;
   overflow: hidden !important;
   box-shadow: var(--shadow-luxe-md) !important;
 }
@@ -2564,15 +2564,17 @@ i.fab, i.far, i.fas {
   border-radius: 6px !important;
 }
 
-/* ป้ายสถานะรับงานทั่วไปในการ์ดโปรไฟล์และ Modal */
-.badge-status, .status-online {
-  color: #046c4e !important;
+/* ป้ายสถานะรับงานและราคาบนการ์ดพื้นหลังสีเข้ม ใช้สีเขียวมิ้นท์สว่างเพื่อให้ Contrast ชัดเจน */
+.profile-card-new .badge-status.status-online,
+.profile-card-new .profile-card-price {
+  color: #34d399 !important;
   font-weight: 900 !important;
 }
 
-/* ป้ายราคาและตัวเลขสำคัญบนการ์ด */
-.profile-card-price {
-  color: #065f46 !important;
+/* ป้ายสถานะบนพื้นหลังสีขาว/สว่าง คงสีเขียวเข้มเพื่อให้ผ่านเกณฑ์ WCAG */
+.live-status-safe-badge,
+#lightbox .status-online {
+  color: #046c4e !important;
   font-weight: 900 !important;
 }
 
@@ -2581,21 +2583,20 @@ i.fab, i.far, i.fas {
 .review-comment-body,
 .hero-subtitle-p,
 .footer-brand-desc {
-  color: #2d263b !important; /* เปลี่ยนจากสีเทาอ่อน เป็นสีม่วงเข้มเกือบดำเพื่อให้อ่านง่ายและผ่านเกณฑ์คอนทราสต์ */
+  color: #2d263b !important;
 }
 
-/* ยก z-index ของฟอร์มค้นหาให้อยู่เหนือทุกสิ่ง และเว้นระยะปุ่มล่างสำหรับจอมือถือ */
+/* ยก z-index ของฟอร์มค้นหาให้อยู่เหนือ .floating-app-dock (100020) และเว้นระยะปุ่มล่างสำหรับจอมือถือ */
 #search-drawer-overlay {
-  z-index: 99998 !important;
+  z-index: 100025 !important;
 }
 
 #search-bottom-sheet {
-  z-index: 99999 !important;
+  z-index: 100030 !important;
   max-height: 85vh !important;
   display: flex !important;
   flex-direction: column !important;
 }
-
 #search-bottom-sheet .sheet-body-content {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
@@ -2701,15 +2702,18 @@ i.fab, i.far, i.fas {
 
 
 
-/* 6. แถบเมนูลอยล่างสุด ขาวใส สบายตา */
 .floating-app-dock {
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  background: rgba(255, 255, 255, 0.97) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(124, 58, 237, 0.12) !important;
   box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.06) !important;
 }
 
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 .dock-item .dock-label {
   color: #64748B !important;
   font-weight: 700 !important;
