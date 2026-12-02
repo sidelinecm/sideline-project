@@ -10,7 +10,7 @@ import {
 const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
 let GLOBAL_PROFILE_VERSION = `v_20261126_33`;
-const ONE_DAY_MS = 86400 * 1000;
+const ONE_DAY_MS = 60 * 1000;
 
 function setSafeProfileCache(key, data) {
   if (PROFILE_PAGE_CACHE.size >= MAX_CACHE_ENTRIES) {
@@ -119,6 +119,11 @@ const LEGACY_PROFILE_REDIRECTS = {
   "model-28": "/location/udonthani/mueang-udon",
   "model-32": "/locations",
   "model-38": "/location/chiangmai/santitham"
+  "obnas-179": "/sideline/bonus-179",
+  "aebmbi-170": "/sideline/bambi-170",
+  "aebmbi-168": "/sideline/bambi-168",
+  "emrisa-167": "/sideline/merisa-167",
+  "emrisa-156": "/sideline/merisa-156",
 };
 
 const PROVINCE_NAME_MAP = {
@@ -526,7 +531,7 @@ export default async (req, context) => {
       let inactiveProfile = null;
       const bySlug = await supabase
         .from("profiles")
-        .select("id, provinceKey, province_slug, province_key, province, location, description, name")
+        .select("id, provinceKey, provinceThai, location, description, name")
         .eq("slug", rawSlug)
         .maybeSingle();
       inactiveProfile = bySlug?.data || null;
@@ -536,7 +541,7 @@ export default async (req, context) => {
         if (numericIdMatch && numericIdMatch[1]) {
           const byId = await supabase
             .from("profiles")
-            .select("id, provinceKey, province_slug, province_key, province, location, description, name")
+            .select("id, provinceKey, provinceThai, location, description, name")
             .eq("id", numericIdMatch[1])
             .maybeSingle();
           inactiveProfile = byId?.data || null;
@@ -590,7 +595,7 @@ export default async (req, context) => {
         .neq("id", profile.id)
         .order("isfeatured", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(60);
+        .limit(250);
 
       if (relErr) console.warn("Related profiles query error:", relErr);
 
@@ -1252,11 +1257,41 @@ export default async (req, context) => {
         </footer>
     </div>
 
+    <<script>
+      window.__fmhTrackLine = function(pid) {
+        if (typeof window.trackLineClick === "function") {
+          window.trackLineClick(pid);
+          return;
+        }
+        try {
+          if (typeof window.__ensureGtmLoaded === "function") window.__ensureGtmLoaded();
+          if (typeof window.gtag === "function") {
+            window.gtag("event", "line_booking_click", {
+              profile_id: String(pid),
+              page_path: window.location.pathname
+            });
+          }
+          var idNum = Number(pid);
+          if (Number.isInteger(idNum) && idNum > 0) {
+            fetch("https://zxetzqwjaiumqhrpumln.supabase.co/rest/v1/rpc/increment_likes", {
+              method: "POST",
+              headers: {
+                "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4",
+                "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4",
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ profile_id_to_update: idNum }),
+              keepalive: true
+            }).catch(function(){});
+          }
+        } catch (_) {}
+      };
+    </script>
     <script type="module" src="/main.js?v=${GLOBAL_PROFILE_VERSION}"></script>
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
-       <a href="${lineId}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="if(window.trackLineClick)window.trackLineClick('${profile.id}')">
+       <a href="${lineId}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
           <i class="fab fa-line" style="font-size: 18px;"></i>
           <span>ทักแชตสอบถามคิว${escapeHTML(displayName)}</span>
           <span style="font-size: 10.5px; background: rgba(0,0,0,0.2); padding: 2px 7px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
