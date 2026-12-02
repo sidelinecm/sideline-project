@@ -118,12 +118,12 @@ const LEGACY_PROFILE_REDIRECTS = {
   "model-27": "/location/udonthani/mueang-udon",
   "model-28": "/location/udonthani/mueang-udon",
   "model-32": "/locations",
-  "model-38": "/location/chiangmai/santitham"
+  "model-38": "/location/chiangmai/santitham",
   "obnas-179": "/sideline/bonus-179",
   "aebmbi-170": "/sideline/bambi-170",
   "aebmbi-168": "/sideline/bambi-168",
   "emrisa-167": "/sideline/merisa-167",
-  "emrisa-156": "/sideline/merisa-156",
+  "emrisa-156": "/sideline/merisa-156"
 };
 
 const PROVINCE_NAME_MAP = {
@@ -590,7 +590,7 @@ export default async (req, context) => {
 
       const { data: allActiveCandidates, error: relErr } = await supabase
         .from("profiles")
-        .select("id, name, slug, imagePath, image_url, provinceKey, province_slug, province_key, province, provinceThai, location, description, isfeatured, created_at")
+        .select("id, name, slug, imagePath, provinceKey, provinceThai, location, description, isfeatured, created_at")
         .eq("active", true)
         .neq("id", profile.id)
         .order("isfeatured", { ascending: false })
@@ -1257,7 +1257,7 @@ export default async (req, context) => {
         </footer>
     </div>
 
-    <<script>
+    <script>
       window.__fmhTrackLine = function(pid) {
         if (typeof window.trackLineClick === "function") {
           window.trackLineClick(pid);
