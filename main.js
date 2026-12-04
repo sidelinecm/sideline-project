@@ -89,20 +89,25 @@ async function fetchSupabaseRest(endpoint) {
     national: "Nationwide (Thailand)"
   };
 
-  // 🟢 รายชื่อโซนสำหรับตัวกรองค้นหาให้ครบตรงกับฐานข้อมูล
+  // 🟢 รายชื่อโซนสำหรับตัวกรองค้นหาให้ครบตรงกับโซนที่เปิดจริง
+  // 🟢 รายชื่อโซนสำหรับตัวกรองค้นหา ครบ 14 จังหวัดและตัดโซนที่ยุบแล้วออก
   const SEO_PROVINCES_DATA = {
-    bangkok: { zones: ["สุขุมวิท", "รัชดา", "ห้วยขวาง", "ลาดพร้าว", "ทองหล่อ", "เอกมัย", "สาทร", "พระราม 9"] },
-    chonburi: { zones: ["พัทยา", "หาดจอมเทียน", "บางแสน", "ศรีราชา"] },
-    chiangmai: { zones: ["นิมมาน", "เจ็ดยอด", "สันติธรรม", "ช้างเผือก", "หลัง มช.", "หน้า มช.", "คูเมือง", "แม่โจ้", "ห้วยแก้ว", "สันทราย"] },
-    chiangrai: { zones: ["ตัวเมืองเชียงราย", "บ้านดู่", "หน้า มฟล.", "หอนาฬิกา", "แม่สาย"] },
-    lampang: { zones: ["ตัวเมืองลำปาง", "สวนดอก", "ม.ราชภัฏลำปาง", "สบตุ๋ย", "อัศวิน"] },
-    lamphun: { zones: ["ตัวเมืองลำพูน", "นิคมลำพูน"] },
-    phitsanulok: { zones: ["ตัวเมืองพิษณุโลก", "รอบ มน.", "ท่าโพธิ์"] },
-    "khon-kaen": { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร"] },
-    khonkaen: { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร"] },
-    phuket: { zones: ["ตัวเมืองภูเก็ต", "ป่าตอง", "กะทู้", "ฉลอง", "บางเทา", "ราไวย์"] },
-    udonthani: { zones: ["ตัวเมืองอุดร", "UD Town", "หนองประจักษ์", "เซ็นทรัลอุดร", "ตลาดรังษิณา"] },
-    national: { zones: ["เชียงใหม่", "ขอนแก่น", "ภูเก็ต", "อุดรธานี", "เชียงราย", "ลำปาง"] }
+    chiangmai: { zones: ["นิมมาน", "เจ็ดยอด", "สันติธรรม", "ช้างเผือก", "หลัง มช.", "หน้า มช.", "คูเมือง", "แม่โจ้", "พายัพ", "เซ็นทรัลเฟส", "สนามบินเชียงใหม่", "แม่ริม", "หางดง", "สันกำแพง", "สารภี", "ดอยสะเก็ด"] },
+    bangkok: { zones: ["สุขุมวิท", "รัชดา", "ห้วยขวาง", "ลาดพร้าว", "ทองหล่อ", "เอกมัย", "สาทร", "สีลม", "บางนา", "รามอินทรา", "พระราม 9", "อารีย์"] },
+    chonburi: { zones: ["พัทยา", "พัทยากลาง", "พัทยาใต้", "หาดจอมเทียน", "บางแสน", "ศรีราชา", "ตัวเมืองชลบุรี", "อมตะนคร", "แหลมฉบัง", "บ่อวิน"] },
+    phuket: { zones: ["ตัวเมืองภูเก็ต", "ป่าตอง", "กะทู้", "ฉลอง", "กะรน", "กะตะ", "บางเทา", "ราไวย์", "เชิงทะเล", "กมลา", "สนามบินภูเก็ต"] },
+    "khon-kaen": { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "โนนม่วง", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร", "ม.ภาค", "ถนนมิตรภาพ", "ศิลา"] },
+    khonkaen: { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "โนนม่วง", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร", "ม.ภาค", "ถนนมิตรภาพ", "ศิลา"] },
+    chiangrai: { zones: ["ตัวเมืองเชียงราย", "บ้านดู่", "หน้า มฟล.", "ริมกก", "แม่สาย", "เด่นห้า", "รอบเวียง", "สนามบินเชียงราย"] },
+    udonthani: { zones: ["ตัวเมืองอุดร", "UD Town", "หนองประจักษ์", "เซ็นทรัลอุดร", "บ้านจั่น", "โพศรี", "ทุ่งศรีเมือง", "หนองสิม", "ตลาดรังษิณา", "สี่แยกไฮเทค"] },
+    lampang: { zones: ["ตัวเมืองลำปาง", "สบตุ๋ย", "อัศวิน", "เกาะคา", "รอบเวียง", "เซ็นทรัลลำปาง", "กาดกองต้า"] },
+    lamphun: { zones: ["ตัวเมืองลำพูน", "นิคมลำพูน", "เวียงยอง", "ป่าซาง", "เหมืองง่า", "บ้านกลาง"] },
+    phitsanulok: { zones: ["ตัวเมืองพิษณุโลก", "รอบ มน.", "ท่าโพธิ์", "สมอแข", "ท็อปแลนด์", "เซ็นทรัลพิษณุโลก"] },
+    ayutthaya: { zones: ["โรจนะ", "ตัวเมืองอยุธยา", "บางปะอิน", "ประตูชัย", "เสนา"] },
+    korat: { zones: ["ในเมืองโคราช", "เซ็นทรัลโคราช", "เดอะมอลล์โคราช", "มทส.", "จอหอ", "ปากช่อง", "เขาใหญ่"] },
+    songkhla: { zones: ["ตัวเมืองหาดใหญ่", "คอหงส์", "ม.อ.หาดใหญ่", "ลีการ์เดนส์", "ด่านนอก", "ตัวเมืองสงขลา"] },
+    suratthani: { zones: ["ตัวเมืองสุราษฎร์", "เกาะสมุย", "เฉวง", "ละไม", "บ่อผุด", "เกาะพะงัน"] },
+    national: { zones: ["เชียงใหม่", "กรุงเทพฯ", "ชลบุรี", "ภูเก็ต", "ขอนแก่น", "อุดรธานี", "เชียงราย", "ลำปาง"] }
   };
 
   const appState = {
@@ -126,13 +131,13 @@ async function fetchSupabaseRest(endpoint) {
   const domCache = {};
   
   function triggerHaptic(type = "light") {
-  // รันแบบ Asynchronous ไม่ให้ขวางจังหวะประมวลผลการคลิก
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
     requestAnimationFrame(() => {
       try {
         if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         if (type === "light") navigator.vibrate(10);
         else if (type === "medium") navigator.vibrate(15);
+        else if (type === "success") navigator.vibrate([10, 40, 15]);
       } catch (_) {}
     });
   }
@@ -922,29 +927,33 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
     let matchedZoneThai = ZONE_SLUG_MAP[rawTargetZone.toLowerCase()] || rawTargetZone;
     matchedZoneThai = sanitizeThaiText(matchedZoneThai).replace(/^(โซน|ย่าน)/, "").trim().toLowerCase();
 
+    const zoneDropdownEl = document.getElementById("search-zone");
+    let targetZoneCriteria = matchedZoneThai;
+
+    // ถ้าผู้ใช้เลือกดรอปดาวน์โซนเอง ให้ยึดค่าตามดรอปดาวน์ (ถ้าเลือก "ทุกโซน" ค่าว่าง ให้ล้างโซนออกได้จริง)
+    if (zoneDropdownEl) {
+      const chosen = (zoneDropdownEl.value || "").trim();
+      targetZoneCriteria = chosen ? sanitizeThaiText(chosen).replace(/^(โซน|ย่าน)/, "").trim().toLowerCase() : "";
+    }
+
     const currentCriteria = {
       text: (domCache.searchInput?.value || "").trim(),
       province: activeProvince,
-      zone: matchedZoneThai,
-      avail: domCache.availabilitySelect?.value || "all",
+      zone: targetZoneCriteria,
+      avail: (domCache.availabilitySelect?.value || "all").trim(),
       featured: domCache.featuredSelect?.value === "true",
       sort: domCache.sortSelect?.value || "featured"
     };
-    
-    const selectedZoneVal = document.getElementById("search-zone")?.value || "";
-    if (selectedZoneVal) {
-      currentCriteria.zone = sanitizeThaiText(selectedZoneVal).replace(/^(โซน|ย่าน)/, "").trim().toLowerCase();
-    }
 
     let results = [...appState.allProfiles];
 
-    // 🟢 ถ้าผู้ใช้กดเลือกหมวดหมู่แท็บ (เช่น #ฟิวแฟน) ให้แสดงคนทั้งหมด ห้ามตัด Hot Profiles ทิ้ง
+    // 🟢 ตัดคนใน HOT ออกเฉพาะตอนอยู่ "หน้าแรกทั่วไทย" เพื่อไม่ให้ซ้ำกับ Swiper (ถ้าอยู่หน้ารายจังหวัด ให้คงไว้ตามเดิมเหมือน SSR)
     const isPillFiltered = appState.activePillTag && appState.activePillTag !== "all";
+    const isNationHome = activeProvince === "all" || activeProvince === "national";
 
-    if (window.__hotProfileIds && window.__hotProfileIds.size > 0 && !currentCriteria.text && (!currentCriteria.zone || currentCriteria.zone === "ทั้งหมด") && !isPillFiltered) {
+    if (isNationHome && window.__hotProfileIds && window.__hotProfileIds.size > 0 && !currentCriteria.text && (!currentCriteria.zone || currentCriteria.zone === "ทั้งหมด") && !isPillFiltered) {
       results = results.filter(p => !window.__hotProfileIds.has(String(p.id)));
     }
-
 // 1. กรองตามจังหวัด
 if (activeProvince !== "all" && activeProvince !== "national") {
       const cleanActive = activeProvince.toLowerCase().replace(/[-_]/g, "");
@@ -1045,14 +1054,15 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       });
     }
 
-    // 5. กรองสถานะรับงาน
+    // 5. กรองสถานะรับงาน (แปลงตัวพิมพ์เล็กเพื่อความแม่นยำ)
     if (currentCriteria.avail && currentCriteria.avail !== "all") {
+      const targetAvail = currentCriteria.avail.toLowerCase();
       results = results.filter(p => {
         const status = (p.availability || "").toLowerCase();
-        if (currentCriteria.avail === "รับงาน") {
+        if (targetAvail === "รับงาน" || targetAvail === "available") {
           return status.includes("รับงาน") || status.includes("ว่าง") || status.includes("available") || status.includes("online");
         }
-        return status.includes(currentCriteria.avail);
+        return status.includes(targetAvail);
       });
     }
 
@@ -1060,6 +1070,8 @@ if (activeProvince !== "all" && activeProvince !== "national") {
     if (currentCriteria.featured) {
       results = results.filter(p => Boolean(p.isfeatured || p.is_featured));
     }
+
+    const totalMatchingCount = results.length;
 
     
 
@@ -1085,10 +1097,11 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       ? (PROVINCE_EN_MAP[resolvedSlug] || "Thailand") 
       : (isAllOrNational ? "ทั่วไทย" : appState.provincesMap.get(resolvedSlug) || "ทั่วไทย");
 
-    renderDisplayArea(results, activeProvince !== "all" || Boolean(currentCriteria.text) || Boolean(currentCriteria.zone) || appState.activePillTag !== "all");
+    renderDisplayArea(results, activeProvince !== "all" || Boolean(currentCriteria.text) || Boolean(currentCriteria.zone) || appState.activePillTag !== "all", totalMatchingCount);
     appState.currentFilters = currentCriteria;
     appState.filteredProfiles = results;
-    replaceDomPlaceholders(provinceDisplayName, results.length, activeProvince);
+    replaceDomPlaceholders(provinceDisplayName, totalMatchingCount, activeProvince);
+    
   } catch (err) {
     console.error("Filter error:", err);
   }
@@ -1127,7 +1140,7 @@ window.executeFilterAndRender = executeFilterAndRender;
     }, { capture: true });
   }
 
-async function renderDisplayArea(profiles, isFilteredOrLocationView) {
+async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountOverride = null) {
   if (!domCache.profilesDisplayArea) return;
 
   const hasExistingSSR = domCache.profilesDisplayArea.querySelector(".profile-card-new");
@@ -1224,7 +1237,7 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView) {
       sectionTitle = `✨ หมวดหมู่: <span class="province-name-highlight">#${escapeHTML(appState.activePillTag)}</span>`;
     }
 
-    const countBadgeText = `${profiles.length} โปรไฟล์`;
+    const countBadgeText = `${typeof totalCountOverride === "number" ? totalCountOverride : profiles.length} โปรไฟล์`;
     const wrapper = document.createElement("div");
     wrapper.className = "section-content-wrapper";
     wrapper.style.cssText = "margin-top: 24px; margin-bottom: 14px; width: 100%; box-sizing: border-box;";
@@ -1838,6 +1851,7 @@ async function renderProfilesBatch(containerEl, profilesList, renderId) {
     if (idx >= currentActivePhotoList.length) idx = 0;
 
     currentActivePhotoIdx = idx;
+    const targetIdx = idx; // 🔒 ล็อกลำดับรูป ป้องกันรูปก่อนหน้าโหลดเสร็จทีหลังแล้วมาทับรูปปัจจุบัน
     const heroImg = document.getElementById("lightboxHeroImage");
     if (!heroImg) return;
 
@@ -1851,12 +1865,13 @@ async function renderProfilesBatch(containerEl, profilesList, renderId) {
 
     const preloader = new Image();
     preloader.onload = () => {
+      if (currentActivePhotoIdx !== targetIdx) return; // ข้ามถ้านิ้วปัดไปรูปอื่นแล้ว
       heroImg.src = nextSrc;
       heroImg.style.opacity = "1";
       heroImg.style.transform = "scale(1)";
     };
     preloader.onerror = () => {
-      // ถ้ารูปนี้ 404 และยังมีรูปอื่นเหลือ ให้ลบรูปนี้ออกแล้วข้ามไปรูปถัดไปแทน (ไม่แสดงโลโก้ FX!)
+      if (currentActivePhotoIdx !== targetIdx) return;
       if (currentActivePhotoList.length > 1) {
         const pos = currentActivePhotoList.indexOf(photoObj);
         if (pos !== -1) currentActivePhotoList.splice(pos, 1);
@@ -2133,14 +2148,20 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const heroImg = document.getElementById("lightboxHeroImage");
     if (heroImg) {
-      heroImg.style.opacity = "1";
-      heroImg.style.transform = "scale(1)";
-     const firstPhoto = currentActivePhotoList[0] || {};
+      heroImg.style.opacity = "0.3"; // ซ่อนรูปคนก่อนหน้าทันที ไม่ให้เกิดจังหวะภาพแวบ
+      heroImg.style.transform = "scale(0.98)";
+      const firstPhoto = currentActivePhotoList[0] || {};
       const optimizedModalSrc = firstPhoto.fullSrc || firstPhoto.cardSrc || firstPhoto.src || fallbackImg;
 
+      heroImg.onload = function() {
+        this.style.opacity = "1";
+        this.style.transform = "scale(1)";
+      };
       heroImg.onerror = function() {
         this.onerror = null;
         this.src = firstPhoto.src || fallbackImg;
+        this.style.opacity = "1";
+        this.style.transform = "scale(1)";
       };
       heroImg.src = optimizedModalSrc;
       heroImg.alt = `${displayName} เพื่อนเที่ยวฟิวแฟน${pProvText} โซน${primaryZone} ตรงปก 100% - FirstModelHub`;
@@ -2217,9 +2238,10 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const lineWrapper = document.getElementById("line-btn-sticky-wrapper");
     if (lineWrapper) {
       const lineBtnText = isEn ? `Book ${displayName}` : `ทัก LINE จองคิวน้อง${cleanName}`;
+      const safeLineHref = escapeHTML(lineUrl);
       lineWrapper.innerHTML = `
         <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
-          <a href="${lineUrl}" target="_blank" rel="noopener nofollow" onclick="window.trackLineClick('${profile.id}')" class="lightbox-line-cta" style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; padding: 12px 14px;">
+          <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" onclick="window.trackLineClick('${profile.id}')" class="lightbox-line-cta" style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; padding: 12px 14px;">
               <i class="fab fa-line" style="font-size: 18px; flex-shrink: 0;"></i>
               <span style="font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${lineBtnText}</span>
               <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">จ่ายหน้างาน</span>
@@ -2977,13 +2999,19 @@ if (domCache.searchInput && initialQueryQ) {
         const queryText = e.target.value;
         const clearBtn = document.getElementById("clear-search-btn");
         if (clearBtn) clearBtn.style.display = queryText ? "block" : "none";
-        window.searchTimeout = setTimeout(() => {
+        window.searchTimeout = setTimeout(async () => {
+          if (typeof window.__hydrateRemainingProfiles === "function") {
+            await window.__hydrateRemainingProfiles();
+          }
           executeFilterAndRender(true);
           showSearchSuggestions(queryText);
         }, 200);
       });
 
       domCache.searchInput.addEventListener("focus", () => {
+        if (typeof window.__hydrateRemainingProfiles === "function") {
+          window.__hydrateRemainingProfiles();
+        }
         showSearchSuggestions(domCache.searchInput.value);
       });
     }
@@ -3149,9 +3177,31 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
       if (appState.isFetching) return false;
       appState.isFetching = true;
 
+      const CLIENT_PROV_RULES = [
+        { key: "chiangmai", kw: ["เชียงใหม่", "นิมมาน", "เจ็ดยอด", "สันติธรรม", "ช้างเผือก", "หลัง มช", "หน้า มช", "มช.", "ห้วยแก้ว", "สันทราย", "รวมโชค", "พายัพ", "แม่โจ้", "แม่ริม", "หางดง", "ท่าแพ", "คูเมือง", "เซ็นทรัลเฟส"] },
+        { key: "khon-kaen", kw: ["ขอนแก่น", "กังสดาล", "หลัง มข", "หน้า มข", "ม.ขอนแก่น", "บึงแก่นนคร", "โนนม่วง", "ม.ภาค", "เซ็นทรัลขอนแก่น", "ศิลา"] },
+        { key: "udonthani", kw: ["อุดรธานี", "อุดร", "ud town", "ยูดี", "หนองประจักษ์", "บ้านจาน", "โพศรี", "ทุ่งศรีเมือง", "เซ็นทรัลอุดร", "รังษิณา", "ไฮเทค"] },
+        { key: "chiangrai", kw: ["เชียงราย", "บ้านดู่", "มฟล", "แม่ฟ้าหลวง", "แม่สาย", "รอบเวียง", "หอนาฬิกา", "ริมกก", "เด่นห้า"] },
+        { key: "lampang", kw: ["ลำปาง", "สวนดอก", "สบตุ๋ย", "ม.ราชภัฏลำปาง", "ราชภัฏลำปาง", "เกาะคา", "อัศวิน", "กาดกองต้า"] },
+        { key: "phuket", kw: ["ภูเก็ต", "ป่าตอง", "กะทู้", "ฉลอง", "กะรน", "กะตะ", "บางเทา", "ราไวย์", "เชิงทะเล", "กมลา"] }
+      ];
+
+      function detectClientProvince(raw) {
+        let k = (raw.provinceKey || raw.province_key || raw.province_slug || "").toString().toLowerCase().trim();
+        if (k === "chiang_mai" || k === "chiang-mai") return "chiangmai";
+        if (k === "khonkaen" || k === "khon_kaen") return "khon-kaen";
+        if (k && !["no_province", "other", "undefined", "null", "none"].includes(k)) return k;
+        const full = `${raw.location || ""} ${raw.description || ""} ${raw.name || ""}`.toLowerCase();
+        for (const r of CLIENT_PROV_RULES) {
+          if (r.kw.some(w => full.includes(w))) return r.key;
+        }
+        return "chiangmai";
+      }
+
       function filterValidProfiles(list) {
         if (!list || !Array.isArray(list)) return [];
         const seenIds = new Set();
+        const seenImgProv = new Set();
         const validProfiles = [];
 
         for (const raw of list) {
@@ -3171,7 +3221,17 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
           if (!raw.id) continue;
           const uniqueId = String(raw.id);
           if (seenIds.has(uniqueId)) continue;
+
+          const realProv = detectClientProvince(raw);
+          const imgParts = rawImg.split("?")[0].split("/");
+          const imgSig = imgParts[imgParts.length - 1].replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
+          const imgProvKey = imgSig ? `${imgSig}::${realProv}` : "";
+          if (imgProvKey && seenImgProv.has(imgProvKey)) continue;
+
+          raw.provinceKey = realProv;
+          raw.province_slug = realProv;
           seenIds.add(uniqueId);
+          if (imgProvKey) seenImgProv.add(imgProvKey);
 
           validProfiles.push(raw);
         }
@@ -3238,33 +3298,37 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
             populateInitialComponents();
           }
 
-          // โหลดโปรไฟล์ที่เหลือเฉพาะตอนคนกดเปิดตัวกรองหรือกดแท็บหมวดหมู่
+          // โหลดโปรไฟล์ทั้งหมดให้ครบเมื่อมีการค้นหา พร้อมระบบดึงซ้ำอัตโนมัติหากเน็ตกระตุก
           window.__hydrateRemainingProfiles = async () => {
             if (window.__hydrateDone || !window.totalProfilesCount || appState.rawList.length >= window.totalProfilesCount) return;
             if (window.__hydratePromise) return window.__hydratePromise;
             window.__hydratePromise = (async () => {
-              const data = await fetchSupabaseRest(
-                `profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc,created_at.desc`
-              );
-              if (Array.isArray(data) && data.length > appState.rawList.length) {
-                window.__ssrSanitized = false;
-                const moreValid = filterValidProfiles(data);
-                appState.rawList = moreValid;
-                appState.rawProfileById.clear();
-                appState.rawProfileBySlug.clear();
-                appState.profileById.clear();
-                appState.profileBySlug.clear();
-                appState.allProfiles = [];
-                appState.normalizedCount = 0;
-                appState.isNormalizedAll = false;
-                for (let i = 0; i < moreValid.length; i++) {
-                  const r = moreValid[i];
-                  if (r.id != null) appState.rawProfileById.set(String(r.id), r);
-                  if (r.slug) appState.rawProfileBySlug.set(String(r.slug).toLowerCase(), r);
+              try {
+                const data = await fetchSupabaseRest(
+                  `profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc,created_at.desc`
+                );
+                if (Array.isArray(data) && data.length > 0) {
+                  window.__ssrSanitized = false;
+                  const moreValid = filterValidProfiles(data);
+                  appState.rawList = moreValid;
+                  appState.rawProfileById.clear();
+                  appState.rawProfileBySlug.clear();
+                  appState.profileById.clear();
+                  appState.profileBySlug.clear();
+                  appState.allProfiles = [];
+                  appState.normalizedCount = 0;
+                  appState.isNormalizedAll = false;
+                  for (let i = 0; i < moreValid.length; i++) {
+                    const r = moreValid[i];
+                    if (r.id != null) appState.rawProfileById.set(String(r.id), r);
+                    if (r.slug) appState.rawProfileBySlug.set(String(r.slug).toLowerCase(), r);
+                  }
+                  ensureAllProfilesNormalized();
+                  window.__hydrateDone = true;
                 }
-                ensureAllProfilesNormalized();
+              } catch (_) {
+                window.__hydratePromise = null; // ปลดล็อกให้ลองดึงใหม่ได้เมื่อผู้ใช้พิมพ์ค้นหาอีกครั้ง
               }
-              window.__hydrateDone = true;
             })();
             return window.__hydratePromise;
           };
@@ -3541,24 +3605,36 @@ const validProfiles = uniqueStoryProfiles
 
       try {
         const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-        if (!isLocal) {
-          const reqOpts = {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ pin: val }),
-            cache: "no-store"
-          };
+        let cdnPurged = false;
 
-          // ยิงล้างพร้อมกันทั้งแคชหน้าจังหวัด/หน้าแรก และแคชหน้าโปรไฟล์เดี่ยว
+        if (!isLocal) {
+          // ยิง /api/clear-cache ล้างทั้ง CDN และหน้าจังหวัด/หน้าแรก ส่วน /api/clear-profile-cache ให้ล้างเฉพาะ RAM Edge
           const [resMain] = await Promise.all([
-            fetch("/api/clear-cache", reqOpts),
-            fetch("/api/clear-profile-cache", reqOpts).catch(() => null)
+            fetch("/api/clear-cache", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pin: val }),
+              cache: "no-store"
+            }),
+            fetch("/api/clear-profile-cache", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pin: val, skipCdn: true }),
+              cache: "no-store"
+            }).catch(() => null)
           ]);
 
-          if (!resMain.ok) {
+          if (resMain.status === 401) {
             showAdminStatusModal("error", "รหัสผ่านไม่ถูกต้อง!", "กรุณาตรวจสอบ PIN แล้วลองใหม่อีกครั้ง");
             return;
           }
+          if (!resMain.ok) {
+            showAdminStatusModal("error", "ล้างแคชไม่สำเร็จ", `เซิร์ฟเวอร์ตอบกลับสถานะ ${resMain.status}`);
+            return;
+          }
+
+          const resData = await resMain.json().catch(() => ({}));
+          cdnPurged = Boolean(resData?.cdnPurged);
         }
 
         if (window.sessionStorage) {
@@ -3576,15 +3652,14 @@ const validProfiles = uniqueStoryProfiles
           await Promise.all(cacheKeys.map(k => caches.delete(k)));
         }
 
-        showAdminStatusModal(
-          "success",
-          "ล้างแคชสำเร็จ 100%!",
-          isLocal
-            ? "⚡ [โหมดทดสอบ Localhost] ล้างแคชในเครื่องสำเร็จเรียบร้อย!"
-            : "⚡ ล้าง Netlify CDN และแคชโปรไฟล์ทั่วโลกเรียบร้อย ทุกคนจะเห็นข้อมูลใหม่ทันที!"
-        );
+        const successDesc = isLocal
+          ? "⚡ [โหมดทดสอบ Localhost] ล้างแคชในเครื่องสำเร็จเรียบร้อย!"
+          : (cdnPurged
+              ? "⚡ ล้าง Netlify CDN และแคชโปรไฟล์ทั่วโลกเรียบร้อย ทุกคนจะเห็นข้อมูลใหม่ทันที!"
+              : "⚡ ล้างแคช Edge/Browser สำเร็จ (คำเตือน: ยังไม่ได้ตั้งค่า NETLIFY_AUTH_TOKEN หรือ NETLIFY_SITE_ID บน Netlify CDN)");
 
-        setTimeout(() => { window.location.reload(); }, 1000);
+        showAdminStatusModal("success", "ล้างแคชสำเร็จ!", successDesc);
+        setTimeout(() => { window.location.reload(); }, 1500);
       } catch (err) {
         showAdminStatusModal("error", "เกิดข้อผิดพลาด", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
       }
@@ -3710,13 +3785,19 @@ const validProfiles = uniqueStoryProfiles
         if (provSelect) provSelect.value = "";
 
         const zoneSelect = document.getElementById("search-zone");
-        if (zoneSelect) zoneSelect.value = "";
+        if (zoneSelect) {
+          zoneSelect.innerHTML = '<option value="">📍 ทุกโซน (เลือกจังหวัดก่อนเพื่อเจาะจงย่าน)</option>';
+          zoneSelect.value = "";
+        }
 
         const styleSelect = document.getElementById("search-style");
         if (styleSelect) styleSelect.value = "";
 
         const availSelect = document.getElementById("search-availability");
-        if (availSelect) availSelect.value = "";
+        if (availSelect) availSelect.value = "all";
+
+        const featSelect = document.getElementById("search-featured");
+        if (featSelect) featSelect.value = "all";
 
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) sortSelect.value = "featured";
@@ -3725,11 +3806,14 @@ const validProfiles = uniqueStoryProfiles
         const allPill = document.querySelector('.filter-pill-tab[data-tag="all"]');
         if (allPill) allPill.classList.add("active");
 
-const zonePathMatch = window.location.pathname.match(/^\/(?:location|province)\/([^/]+)\/([^/]+)/i);
-if (zonePathMatch && zonePathMatch[1]) {
-  window.location.href = `/location/${zonePathMatch[1]}`;
-  return;
-}
+        const zonePathMatch = window.location.pathname.match(/^\/(?:location|province)\/([^/]+)\/([^/]+)/i);
+        if (zonePathMatch && zonePathMatch[1]) {
+          window.location.href = `/location/${zonePathMatch[1]}`;
+          return;
+        }
+
+        appState.activePillTag = "all";
+        window.currentZoneSlug = "";
         if (typeof window.__resetAllFilters === "function") {
           window.__resetAllFilters();
         } else if (typeof window.executeFilterAndRender === "function") {
@@ -3737,7 +3821,7 @@ if (zonePathMatch && zonePathMatch[1]) {
         }
       });
     }
-  }
+    }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", setupSheetGestures);

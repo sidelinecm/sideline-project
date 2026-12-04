@@ -5,7 +5,7 @@
 
 const swUrl = new URL(self.location);
 const CURRENT_SW_VER = 'v_20261126_33';
-const CACHE_NAME = `firstmodelhub-cache-${CURRENT_VERSION}`;
+const CACHE_NAME = `firstmodelhub-cache-${CURRENT_SW_VER}`;
 
 const STATIC_ASSETS = [
   '/manifest.webmanifest',
