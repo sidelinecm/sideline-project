@@ -670,12 +670,7 @@ window.optimizeImg = optimizeImg;
       zoneSelect.appendChild(opt);
     });
   }
-  // เมื่อผู้ใช้เปลี่ยนจังหวัดในดรอปดาวน์ -> สลับรายชื่อโซนตามทันที
-  if (domCache.provinceSelect) {
-    domCache.provinceSelect.addEventListener("change", () => {
-      populateZoneSelect();
-    });
-  }
+  
   
   function populateInitialComponents() {
     populateProvinceSelect();
