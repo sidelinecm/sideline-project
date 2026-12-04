@@ -43,6 +43,8 @@ export function normalizeProvKey(raw) {
   const k = String(raw || "").trim().toLowerCase();
   const alias = {
     "chiang_mai": "chiangmai", "chiang-mai": "chiangmai",
+    "chiang_rai": "chiangrai", "chiang-rai": "chiangrai",
+    "udon_thani": "udonthani", "udon-thani": "udonthani",
     "khonkaen": "khon-kaen", "khon_kaen": "khon-kaen",
     "phra-nakhon-si-ayutthaya": "ayutthaya",
     "nakhon-ratchasima": "korat", "nakhonratchasima": "korat",
@@ -54,34 +56,38 @@ export function normalizeProvKey(raw) {
 
 export const MASTER_ZONES = {
   chiangmai: [
-    { slug: "nimman", thai: "นิมมาน", match: ["นิมมาน", "nimman", "นิมมานเหมินท์", "ศิริมังคลาจารย์"] },
-    { slug: "jedyod", thai: "เจ็ดยอด", match: ["เจ็ดยอด", "โพธาราม"] },
+    { slug: "nimman", thai: "นิมมาน", match: ["นิมมาน", "nimman", "นิมมานเหมินท์", "ศิริมังคลาจารย์"], legacySlugs: ["nimmanhaemin"] },
+    { slug: "jedyod", thai: "เจ็ดยอด", match: ["เจ็ดยอด", "โพธาราม"], legacySlugs: ["jed-yod"] },
     { slug: "santitham", thai: "สันติธรรม", match: ["สันติธรรม"] },
-    { slug: "changphueak", thai: "ช้างเผือก", match: ["ช้างเผือก", "โชตนา"] },
-    { slug: "cmu", thai: "หลัง มช.", match: ["หลัง มช", "หลังมอ", "หลัง มช.", "สุเทพ", "วัดอุโมงค์"] },
-    { slug: "front-cmu", thai: "หน้า มช.", match: ["หน้า มช", "หน้ามอ", "หน้า มช.", "กาดมาลิน"], legacySlugs: ["namor"] },
-    { slug: "kumueang", thai: "คูเมือง", match: ["คูเมือง", "ในเมืองเชียงใหม่", "ตัวเมืองเชียงใหม่", "ในตัวเมืองเชียงใหม่", "ในเมือง", "ตัวเมือง", "ในตัวเมือง"] },
-    { slug: "thapae", thai: "ท่าแพ", match: ["ท่าแพ", "ช้างคลาน", "ไนท์บาซาร์"] },
-    { slug: "huaykaew", thai: "ห้วยแก้ว", match: ["ห้วยแก้ว", "เมญ่า", "แยกรินคำ"] },
-    { slug: "ruamchok", thai: "รวมโชค", match: ["รวมโชค", "มีโชค"] },
-    { slug: "sansai", thai: "สันทราย", match: ["สันทราย"] },
-    { slug: "maejo", thai: "แม่โจ้", match: ["แม่โจ้"] },
+    { slug: "changphueak", thai: "ช้างเผือก", match: ["ช้างเผือก", "โชตนา"], legacySlugs: ["changphuak"] },
+    { slug: "cmu", thai: "หลัง มช.", match: ["หลัง มช", "หลังมอ", "หลัง มช.", "สุเทพ", "วัดอุโมงค์"], legacySlugs: ["langmor", "lang-mor"] },
+    { slug: "front-cmu", thai: "หน้า มช.", match: ["หน้า มช", "หน้ามอ", "หน้า มช.", "กาดมาลิน"], legacySlugs: ["namor", "na-mor"] },
+    { slug: "kumueang", thai: "คูเมือง", match: ["คูเมือง", "ในเมืองเชียงใหม่", "ตัวเมืองเชียงใหม่", "ในตัวเมืองเชียงใหม่", "ในเมือง", "ตัวเมือง", "ในตัวเมือง"], legacySlugs: ["ku-mueang"] },
+    { slug: "maejo", thai: "แม่โจ้", match: ["แม่โจ้"], legacySlugs: ["mae-jo"] },
     { slug: "payap", thai: "พายัพ", match: ["พายัพ"] },
-    { slug: "centralfest", thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"] },
-    { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"] },
-    { slug: "maerim", thai: "แม่ริม", match: ["แม่ริม"] },
-    { slug: "hangdong", thai: "หางดง", match: ["หางดง", "กาดฝรั่ง"] }
+    { slug: "centralfest", thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"], legacySlugs: ["centralfestival"] },
+    { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"] },
+    { slug: "maerim", thai: "แม่ริม", match: ["แม่ริม"], legacySlugs: ["mae-rim"] },
+    { slug: "hangdong", thai: "หางดง", match: ["หางดง", "กาดฝรั่ง"], legacySlugs: ["hang-dong"] },
+
+    // โซนที่ยุบออกจาก Sitemap แล้ว -> สั่ง 301 กลับหน้าจังหวัดเชียงใหม่
+    { slug: "thapae", thai: "ท่าแพ", match: ["ท่าแพ", "ช้างคลาน", "ไนท์บาซาร์"], legacySlugs: ["thaphae", "tha-phae"], deprecated: true },
+    { slug: "huaykaew", thai: "ห้วยแก้ว", match: ["ห้วยแก้ว", "เมญ่า", "แยกรินคำ"], legacySlugs: ["huay-kaew"], deprecated: true },
+    { slug: "ruamchok", thai: "รวมโชค", match: ["รวมโชค", "มีโชค"], legacySlugs: ["ruam-chok"], deprecated: true },
+    { slug: "sansai", thai: "สันทราย", match: ["สันทราย"], legacySlugs: ["san-sai"], deprecated: true }
   ],
+
   "khon-kaen": [
     { slug: "kangsadan", thai: "กังสดาล", match: ["กังสดาล", "บึงหนองแวง"] },
-    { slug: "kku", thai: "หลัง มข.", match: ["หลัง มข", "หลัง มข.", "หลังมอ", "มข. (หลังมอ)", "มข."] },
+    { slug: "kku", thai: "หลัง มข.", match: ["หลัง มข", "หลัง มข.", "หลังมอ", "มข. (หลังมอ)"], legacySlugs: ["langmor-kku", "lang-mor-kku"] },
     { slug: "kku-front", thai: "หน้า มข.", match: ["หน้า มข", "หน้า มข.", "หน้ามอ"], legacySlugs: ["namor-kku"] },
-    { slug: "nonmuang", thai: "โนนม่วง", match: ["โนนม่วง"] },
+    { slug: "nonmuang", thai: "โนนม่วง", match: ["โนนม่วง"], legacySlugs: ["non-muang"] },
     { slug: "central-khonkaen", thai: "เซ็นทรัลขอนแก่น", match: ["เซ็นทรัลขอนแก่น", "เซ็นทรัล"] },
     { slug: "buengkaennakhon", thai: "บึงแก่นนคร", match: ["บึงแก่นนคร"] },
     { slug: "mueang-khonkaen", thai: "ในตัวเมืองขอนแก่น", match: ["ในตัวเมือง", "ในเมือง", "ตัวเมือง", "ตัวเมืองขอนแก่น", "ในเมืองขอนแก่น", "ในตัวเมืองขอนแก่น"] },
     { slug: "m-phak", thai: "ม.ภาค", match: ["ม.ภาค", "บ้านกอก"], legacySlugs: ["m-phak-area"] }
   ],
+
   phuket: [
     { slug: "patong", thai: "ป่าตอง", match: ["ป่าตอง", "บางลา"] },
     { slug: "mueang-phuket", thai: "ตัวเมืองภูเก็ต", match: ["ตัวเมืองภูเก็ต", "เมืองภูเก็ต", "ในเมือง", "ตัวเมือง", "ในตัวเมือง", "ในเมืองภูเก็ต", "ในตัวเมืองภูเก็ต"] },
@@ -89,35 +95,42 @@ export const MASTER_ZONES = {
     { slug: "chalong", thai: "ฉลอง", match: ["ฉลอง"] },
     { slug: "karon", thai: "กะรน", match: ["กะรน"] },
     { slug: "kata", thai: "กะตะ", match: ["กะตะ"] },
-    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"] },
+    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"] },
     { slug: "rawai", thai: "ราไวย์", match: ["ราไวย์"] },
-    { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"] },
+    { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"], legacySlugs: ["choeng-thale"] },
     { slug: "kamala", thai: "กมลา", match: ["กมลา"] }
   ],
+
   chiangrai: [
-    { slug: "baandu", thai: "บ้านดู่", match: ["บ้านดู่"] },
-    { slug: "mfu", thai: "หน้า มฟล.", match: ["หน้า มฟล", "หน้า มฟล.", "มฟล", "มฟล.", "แม่ฟ้าหลวง", "ม.แม่ฟ้าหลวง", "มฟล. (แม่ฟ้าหลวง)"], legacySlugs: ["mae-fah-luang"] },
+    { slug: "baandu", thai: "บ้านดู่", match: ["บ้านดู่"], legacySlugs: ["ban-du"] },
+    { slug: "mfu", thai: "หน้า มฟล.", match: ["หน้า มฟล", "หน้า มฟล.", "มฟล", "มฟล.", "แม่ฟ้าหลวง", "ม.แม่ฟ้าหลวง", "มฟล. (แม่ฟ้าหลวง)"], legacySlugs: ["mae-fah-luang", "na-mfu"] },
     { slug: "mueang-chiangrai", thai: "ตัวเมืองเชียงราย", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองเชียงราย", "ในเมืองเชียงราย", "ในตัวเมืองเชียงราย"] },
-    { slug: "clock-tower", thai: "หอนาฬิกา", match: ["หอนาฬิกา", "ไนท์บาซาร์"] },
     { slug: "rim-kok", thai: "ริมกก", match: ["ริมกก"] },
-    { slug: "maesai", thai: "แม่สาย", match: ["แม่สาย"] }
+    { slug: "maesai", thai: "แม่สาย", match: ["แม่สาย"], legacySlugs: ["mae-sai"] },
+
+    // โซนเก่าที่ยุบรวมเข้าตัวเมืองเชียงราย
+    { slug: "clock-tower", thai: "หอนาฬิกา", match: ["หอนาฬิกา", "ไนท์บาซาร์"], legacySlugs: ["hor-nalika", "night-bazaar"], deprecated: true, redirectTo: "mueang-chiangrai" }
   ],
+
   udonthani: [
-    { slug: "udtown", thai: "UD Town", match: ["ud town", "ยูดีทาวน์", "udtown", "ud-town"] },
-    { slug: "nongprajak", thai: "หนองประจักษ์", match: ["หนองประจักษ์"] },
+    { slug: "udtown", thai: "UD Town", match: ["ud town", "ยูดีทาวน์", "udtown", "ud-town"], legacySlugs: ["ud-town"] },
+    { slug: "nongprajak", thai: "หนองประจักษ์", match: ["หนองประจักษ์"], legacySlugs: ["nong-prajak"] },
     { slug: "central-udon", thai: "เซ็นทรัลอุดร", match: ["เซ็นทรัลอุดร", "เซ็นทรัล"] },
     { slug: "mueang-udon", thai: "ตัวเมืองอุดร", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองอุดร", "ตัวเมืองอุดรธานี", "ในเมืองอุดร", "ในเมืองอุดรธานี", "ในตัวเมืองอุดร", "ในตัวเมืองอุดรธานี"] },
     { slug: "ban-chan", thai: "บ้านจั่น", match: ["บ้านจาน", "บ้านจั่น"] },
     { slug: "pho-si", thai: "โพศรี", match: ["โพศรี"] },
     { slug: "rangsina", thai: "ตลาดรังษิณา", match: ["รังษิณา", "ตลาดรังษิณา"] }
   ],
+
   lampang: [
-    { slug: "mueang-lampang", thai: "ตัวเมืองลำปาง", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองลำปาง", "ในเมืองลำปาง", "ในตัวเมืองลำปาง"] },
-    { slug: "suan-dok", thai: "สวนดอก", match: ["สวนดอก"] },
-    { slug: "lpru", thai: "ม.ราชภัฏลำปาง", match: ["ราชภัฏลำปาง", "ม.ราชภัฏ", "ม.ราชภัฏลำปาง"] },
-    { slug: "sob-tui", thai: "สบตุ๋ย", match: ["สบตุ๋ย"] },
+    { slug: "mueang-lampang", thai: "ตัวเมืองลำปาง", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองลำปาง", "ในเมืองลำปาง", "ในตัวเมืองลำปาง"], legacySlugs: ["in-mueang", "mueang"] },
+    { slug: "sob-tui", thai: "สบตุ๋ย", match: ["สบตุ๋ย"], legacySlugs: ["sobtui"] },
     { slug: "atsavin", thai: "อัศวิน", match: ["อัศวิน"] },
-    { slug: "ko-kha", thai: "เกาะคา", match: ["เกาะคา"] }
+    { slug: "ko-kha", thai: "เกาะคา", match: ["เกาะคา"] },
+
+    // โซนเก่าที่ยุบรวมเข้าตัวเมืองลำปาง
+    { slug: "suan-dok", thai: "สวนดอก", match: ["สวนดอก"], deprecated: true, redirectTo: "mueang-lampang" },
+    { slug: "lpru", thai: "ม.ราชภัฏลำปาง", match: ["ราชภัฏลำปาง", "ม.ราชภัฏ", "ม.ราชภัฏลำปาง"], legacySlugs: ["rajabhat-lampang"], deprecated: true, redirectTo: "mueang-lampang" }
   ]
 };
 

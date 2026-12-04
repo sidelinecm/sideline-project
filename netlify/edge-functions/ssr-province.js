@@ -13,7 +13,7 @@ let GLOBAL_VERSION = "v_20261126_33";
 const TEMPLATE_HTML_CACHE = new Map();
 
 
-const ONE_DAY_MS = 60 * 1000;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 function setSafePageCache(key, data) {
   if (PAGE_CACHE.size >= MAX_PAGE_CACHE_ENTRIES) {
@@ -1264,17 +1264,21 @@ export default async (req, context) => {
       return Response.redirect(`${primaryDomain}${targetPath}`, 301);
     }
 
-    // 5.4 ถ้าเข้า URL /location/จังหวัด/โซน ที่เป็นภาษาไทย, Legacy Slug (namor/m-phak/mae-fah-luang) หรือจังหวัดสะกดผิด -> 301
+    // 5.4 จัดการ URL /location/จังหวัด/โซน (โซนที่ยุบแล้ว -> 301, โซนเก่า -> 301, โซนมั่ว -> 404)
     if (segments[0] === "location" && segments[1]) {
       const rawProv = segments[1];
       const normProv = normalizeProvKey(rawProv);
       if (segments[2]) {
         const cleanZoneRaw = segments[2].replace(/^โซน/g, "").trim();
         const { zone, isLegacy } = resolveZone(normProv, cleanZoneRaw);
+        if (zone && zone.deprecated) {
+          const dest = zone.redirectTo ? `/location/${normProv}/${zone.redirectTo}` : `/location/${normProv}`;
+          return Response.redirect(`${primaryDomain}${dest}`, 301);
+        }
         if (zone && (isLegacy || normProv !== rawProv)) {
           return Response.redirect(`${primaryDomain}/location/${normProv}/${zone.slug}`, 301);
         }
-      if (!zone) {
+        if (!zone) {
           return new Response("404 Not Found", {
             status: 404,
             headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
@@ -1286,6 +1290,10 @@ export default async (req, context) => {
     }
 
     // 🟢 6. เส้นทาง Static & ป้องกัน Soft-404
+    if (cleanPath === "/index.html") {
+      return Response.redirect(`${primaryDomain}/`, 301);
+    }
+
     const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations"];
     if (BYPASS_ROUTES.some(p => cleanPath === p || cleanPath.startsWith(p + "/"))) {
       return await context.next();
@@ -1296,9 +1304,15 @@ export default async (req, context) => {
       cleanPath === "" ||
       cleanPath === "/index-en" ||
       cleanPath === "/profiles" ||
-      (segments[0] === "location" && Boolean(segments[1]));
+      (segments[0] === "location" && (segments.length === 2 || segments.length === 3));
 
     if (!isAllowedRoute) {
+      if (segments[0] === "location" && segments.length > 3) {
+        return new Response("404 Not Found", {
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
+        });
+      }
       return await context.next();
     }
 
@@ -1478,6 +1492,9 @@ export default async (req, context) => {
         const pKey = (p.provinceKey || "").toLowerCase();
         return provinceKeyVariants.includes(pKey);
       });
+      if (provinceProfiles.length === 0) {
+        return Response.redirect(`${primaryDomain}/locations`, 302);
+      }
     }
 
     // 🟢 ระบบคำนวณคะแนนพิกัด: แยกตัวจริงประจำพื้นที่ (Primary = 3 คะแนน) ออกจากคนข้ามโซน (Secondary = 2 คะแนน)
@@ -1537,8 +1554,9 @@ export default async (req, context) => {
     const baseProvProfiles = provinceProfiles;
     const provMasterZones = MASTER_ZONES[normalizeProvKey(provinceSlug)] || [];
     const activeZonesForPills = (!isNational && provMasterZones.length > 0)
-      ? provMasterZones
-          .map(z => {
+  ? provMasterZones
+      .filter(z => !z.deprecated)
+      .map(z => {
             const count = baseProvProfiles.filter(p => {
               const rawTags = p.styleTags || p.style_tags;
               const tagsStr = Array.isArray(rawTags) ? rawTags.join(" ") : String(rawTags || "");
@@ -3045,4 +3063,8 @@ finalHtml = finalHtml.replace(
     console.error("SSR Edge Function Error:", err);
     return await context.next();
   }
+};
+
+export const config = {
+  cache: "manual"
 };
