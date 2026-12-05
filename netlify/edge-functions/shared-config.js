@@ -20,6 +20,7 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
+  ASSET_VERSION: "v_20261205_01",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam",
@@ -36,9 +37,14 @@ export const BRAND_CONFIG = {
   DEFAULT_LINE_URL: CONFIG.DEFAULT_LINE_URL,
   DEFAULT_TELEPHONE: CONFIG.DEFAULT_TELEPHONE,
   CLOUDINARY_BASE_URL: CONFIG.CLOUDINARY_BASE_URL,
+  ASSET_VERSION: CONFIG.ASSET_VERSION,
   SOCIAL_LINKS: CONFIG.SOCIAL_LINKS
 };
 
+export function isLocalOrPreviewHost(hostname) {
+  const h = String(hostname || "").toLowerCase();
+  return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".netlify.app");
+}
 export const PROVINCE_NAME_MAP = {
   chiangmai: "เชียงใหม่",
   chiangrai: "เชียงราย",
@@ -104,96 +110,110 @@ export function detectAccurateProvince(p) {
 
 export const MASTER_ZONES = {
   chiangmai: [
+    // โซนหลักที่มีน้องพร้อมรับงานใน Sitemap (8 โซน)
     { slug: "nimman", thai: "นิมมาน", match: ["นิมมาน", "nimman", "นิมมานเหมินท์", "ศิริมังคลาจารย์"], legacySlugs: ["nimmanhaemin"] },
     { slug: "jedyod", thai: "เจ็ดยอด", match: ["เจ็ดยอด", "โพธาราม"], legacySlugs: ["jed-yod"] },
     { slug: "santitham", thai: "สันติธรรม", match: ["สันติธรรม"] },
     { slug: "changphueak", thai: "ช้างเผือก", match: ["ช้างเผือก", "โชตนา"], legacySlugs: ["changphuak"] },
     { slug: "cmu", thai: "หลัง มช.", match: ["หลัง มช", "หลังมอ", "หลัง มช.", "หลังมช", "สุเทพ", "วัดอุโมงค์"], legacySlugs: ["langmor", "lang-mor"] },
-    { slug: "front-cmu", thai: "หน้า มช.", match: ["หน้า มช", "หน้ามอ", "หน้า มช.", "หน้ามช", "กาดมาลิน", "มาลินพลาซ่า"], legacySlugs: ["namor", "na-mor"] },
     { slug: "kumueang", thai: "คูเมือง", match: ["คูเมือง", "ในเมืองเชียงใหม่", "ตัวเมืองเชียงใหม่", "ในตัวเมืองเชียงใหม่", "ในเมือง", "ตัวเมือง", "ในตัวเมือง"], legacySlugs: ["ku-mueang"] },
     { slug: "maejo", thai: "แม่โจ้", match: ["แม่โจ้"], legacySlugs: ["mae-jo"] },
     { slug: "payap", thai: "พายัพ", match: ["พายัพ"] },
+
+    // โซนรอบนอกที่มีคนค้นใน Google (เปิดไว้รองรับเมื่อมีน้องลงครบ 2+ คน)
     { slug: "centralfest", thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"], legacySlugs: ["centralfestival"] },
     { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"] },
     { slug: "maerim", thai: "แม่ริม", match: ["แม่ริม"], legacySlugs: ["mae-rim"] },
     { slug: "hangdong", thai: "หางดง", match: ["หางดง", "กาดฝรั่ง"], legacySlugs: ["hang-dong"] },
-    { slug: "sankamphaeng", thai: "สันกำแพง", match: ["สันกำแพง"] },
-    { slug: "saraphi", thai: "สารภี", match: ["สารภี"] },
-    { slug: "doisaket", thai: "ดอยสะเก็ด", match: ["ดอยสะเก็ด"] },
+    { slug: "sankamphaeng", thai: "สันกำแพง", match: ["สันกำแพง", "สันกําแพง"] },
 
-    // โซนที่ยุบออกจาก Sitemap แล้ว -> สั่ง 301 กลับหน้าจังหวัดเชียงใหม่
+    // โซนเก่า/0 โปรไฟล์ -> ส่ง 301 ไปโซนใกล้เคียงหรือหน้าจังหวัดเชียงใหม่ (กันลูกค้าเจอหน้าว่าง)
+    { slug: "front-cmu", thai: "หน้า มช.", match: ["หน้า มช", "หน้ามอ", "หน้า มช.", "หน้ามช", "กาดมาลิน", "มาลินพลาซ่า"], legacySlugs: ["namor", "na-mor"], deprecated: true, redirectTo: "cmu" },
     { slug: "thapae", thai: "ท่าแพ", match: ["ท่าแพ", "ช้างคลาน", "ไนท์บาซาร์"], legacySlugs: ["thaphae", "tha-phae"], deprecated: true },
     { slug: "huaykaew", thai: "ห้วยแก้ว", match: ["ห้วยแก้ว", "เมญ่า", "แยกรินคำ"], legacySlugs: ["huay-kaew"], deprecated: true },
     { slug: "ruamchok", thai: "รวมโชค", match: ["รวมโชค", "มีโชค"], legacySlugs: ["ruam-chok"], deprecated: true },
-    { slug: "sansai", thai: "สันทราย", match: ["สันทราย"], legacySlugs: ["san-sai"], deprecated: true }
+    { slug: "sansai", thai: "สันทราย", match: ["สันทราย"], legacySlugs: ["san-sai"], deprecated: true },
+    { slug: "saraphi", thai: "สารภี", match: ["สารภี"], deprecated: true },
+    { slug: "doisaket", thai: "ดอยสะเก็ด", match: ["ดอยสะเก็ด"], deprecated: true }
   ],
 
   "khon-kaen": [
+    // โซนหลักที่มีน้องใน Sitemap (5 โซน) + โซนยอดฮิตที่ต้องคงไว้ (ม.ภาค)
     { slug: "kangsadan", thai: "กังสดาล", match: ["กังสดาล", "บึงหนองแวง"] },
     { slug: "kku", thai: "หลัง มข.", match: ["หลัง มข", "หลัง มข.", "หลังมอ", "หลังมข", "มข. (หลังมอ)"], legacySlugs: ["langmor-kku", "lang-mor-kku"] },
-    { slug: "kku-front", thai: "หน้า มข.", match: ["หน้า มข", "หน้า มข.", "หน้ามอ", "หน้ามข"], legacySlugs: ["namor-kku"] },
-    { slug: "nonmuang", thai: "โนนม่วง", match: ["โนนม่วง"], legacySlugs: ["non-muang"] },
     { slug: "central-khonkaen", thai: "เซ็นทรัลขอนแก่น", match: ["เซ็นทรัลขอนแก่น", "เซ็นทรัล"] },
     { slug: "buengkaennakhon", thai: "บึงแก่นนคร", match: ["บึงแก่นนคร"] },
     { slug: "mueang-khonkaen", thai: "ในตัวเมืองขอนแก่น", match: ["ในตัวเมือง", "ในเมือง", "ตัวเมือง", "ตัวเมืองขอนแก่น", "ในเมืองขอนแก่น", "ในตัวเมืองขอนแก่น"] },
     { slug: "m-phak", thai: "ม.ภาค", match: ["ม.ภาค", "บ้านกอก"], legacySlugs: ["m-phak-area"] },
-    { slug: "mittraphap", thai: "ถนนมิตรภาพ", match: ["ถนนมิตรภาพ", "มิตรภาพ"] },
-    { slug: "sila", thai: "ศิลา", match: ["ศิลา"] }
+
+    // โซนเก่า/0 โปรไฟล์ -> ส่ง 301 ไปโซนหลักที่ใกล้ที่สุด
+    { slug: "kku-front", thai: "หน้า มข.", match: ["หน้า มข", "หน้า มข.", "หน้ามอ", "หน้ามข"], legacySlugs: ["namor-kku"], deprecated: true, redirectTo: "kku" },
+    { slug: "nonmuang", thai: "โนนม่วง", match: ["โนนม่วง"], legacySlugs: ["non-muang"], deprecated: true, redirectTo: "kku" },
+    { slug: "mittraphap", thai: "ถนนมิตรภาพ", match: ["ถนนมิตรภาพ", "มิตรภาพ"], deprecated: true, redirectTo: "mueang-khonkaen" },
+    { slug: "sila", thai: "ศิลา", match: ["ศิลา"], deprecated: true, redirectTo: "mueang-khonkaen" }
   ],
 
   phuket: [
-    { slug: "patong", thai: "ป่าตอง", match: ["ป่าตอง", "บางลา"] },
+    // โซนหลัก + โซนชายหาดที่ติดอันดับดีใน Google (แนะนำเพิ่มชื่อโซนให้น้องภูเก็ตใน DB)
     { slug: "mueang-phuket", thai: "ตัวเมืองภูเก็ต", match: ["ตัวเมืองภูเก็ต", "เมืองภูเก็ต", "ในเมือง", "ตัวเมือง", "ในตัวเมือง", "ในเมืองภูเก็ต", "ในตัวเมืองภูเก็ต"] },
-    { slug: "kathu", thai: "กะทู้", match: ["กะทู้"] },
+    { slug: "patong", thai: "ป่าตอง", match: ["ป่าตอง", "บางลา"] },
+    { slug: "rawai", thai: "ราไวย์", match: ["ราไวย์"] },
+    { slug: "kamala", thai: "กมลา", match: ["กมลา"] },
+    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"] },
     { slug: "chalong", thai: "ฉลอง", match: ["ฉลอง"] },
     { slug: "karon", thai: "กะรน", match: ["กะรน"] },
     { slug: "kata", thai: "กะตะ", match: ["กะตะ"] },
-    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"] },
-    { slug: "rawai", thai: "ราไวย์", match: ["ราไวย์"] },
-    { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"], legacySlugs: ["choeng-thale"] },
-    { slug: "kamala", thai: "กมลา", match: ["กมลา"] },
-    { slug: "phuket-airport", thai: "สนามบินภูเก็ต", match: ["สนามบินภูเก็ต", "สนามบิน"] }
+    { slug: "kathu", thai: "กะทู้", match: ["กะทู้"] },
+
+    // โซนรอง -> รวมเข้าโซนใกล้เคียง
+    { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"], legacySlugs: ["choeng-thale"], deprecated: true, redirectTo: "bangtao" },
+    { slug: "phuket-airport", thai: "สนามบินภูเก็ต", match: ["สนามบินภูเก็ต", "สนามบิน"], deprecated: true, redirectTo: "mueang-phuket" }
   ],
 
   chiangrai: [
+    // โซนหลักที่มีน้องใน Sitemap (3 โซน)
     { slug: "baandu", thai: "บ้านดู่", match: ["บ้านดู่"], legacySlugs: ["ban-du"] },
     { slug: "mfu", thai: "หน้า มฟล.", match: ["หน้า มฟล", "หน้า มฟล.", "หน้ามฟล", "มฟล", "มฟล.", "แม่ฟ้าหลวง", "ม.แม่ฟ้าหลวง", "มฟล. (แม่ฟ้าหลวง)"], legacySlugs: ["mae-fah-luang", "na-mfu"] },
     { slug: "mueang-chiangrai", thai: "ตัวเมืองเชียงราย", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองเชียงราย", "ในเมืองเชียงราย", "ในตัวเมืองเชียงราย"] },
-    { slug: "rim-kok", thai: "ริมกก", match: ["ริมกก"] },
-    { slug: "maesai", thai: "แม่สาย", match: ["แม่สาย"], legacySlugs: ["mae-sai"] },
-    { slug: "den-ha", thai: "เด่นห้า", match: ["เด่นห้า"] },
-    { slug: "rop-wiang", thai: "รอบเวียง", match: ["รอบเวียง"] },
-    { slug: "chiangrai-airport", thai: "สนามบินเชียงราย", match: ["สนามบินเชียงราย", "สนามบิน"] },
 
-    // โซนเก่าที่ยุบรวมเข้าตัวเมืองเชียงราย
-    { slug: "clock-tower", thai: "หอนาฬิกา", match: ["หอนาฬิกา", "ไนท์บาซาร์"], legacySlugs: ["hor-nalika", "night-bazaar"], deprecated: true, redirectTo: "mueang-chiangrai" }
+    // โซนเก่า/0 โปรไฟล์ -> ส่ง 301 รวมเข้าตัวเมืองเชียงราย
+    { slug: "clock-tower", thai: "หอนาฬิกา", match: ["หอนาฬิกา", "ไนท์บาซาร์"], legacySlugs: ["hor-nalika", "night-bazaar"], deprecated: true, redirectTo: "mueang-chiangrai" },
+    { slug: "rim-kok", thai: "ริมกก", match: ["ริมกก"], deprecated: true, redirectTo: "mueang-chiangrai" },
+    { slug: "maesai", thai: "แม่สาย", match: ["แม่สาย"], legacySlugs: ["mae-sai"], deprecated: true, redirectTo: "mueang-chiangrai" },
+    { slug: "den-ha", thai: "เด่นห้า", match: ["เด่นห้า"], deprecated: true, redirectTo: "mueang-chiangrai" },
+    { slug: "rop-wiang", thai: "รอบเวียง", match: ["รอบเวียง"], deprecated: true, redirectTo: "mueang-chiangrai" },
+    { slug: "chiangrai-airport", thai: "สนามบินเชียงราย", match: ["สนามบินเชียงราย", "สนามบิน"], deprecated: true, redirectTo: "mueang-chiangrai" }
   ],
 
   udonthani: [
+    // โซนหลัก (เพิ่ม "รอบเมือง" เข้า mueang-udon ตามข้อมูลจริงของน้อง) + โซนยอดนิยมใน Google
+    { slug: "mueang-udon", thai: "ตัวเมืองอุดร", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองอุดร", "ตัวเมืองอุดรธานี", "ในเมืองอุดร", "ในเมืองอุดรธานี", "ในตัวเมืองอุดร", "ในตัวเมืองอุดรธานี", "รอบเมือง"] },
     { slug: "udtown", thai: "UD Town", match: ["ud town", "ยูดีทาวน์", "ยูดี", "udtown", "ud-town"], legacySlugs: ["ud-town"] },
     { slug: "nongprajak", thai: "หนองประจักษ์", match: ["หนองประจักษ์"], legacySlugs: ["nong-prajak"] },
     { slug: "central-udon", thai: "เซ็นทรัลอุดร", match: ["เซ็นทรัลอุดร", "เซ็นทรัล"] },
-    { slug: "mueang-udon", thai: "ตัวเมืองอุดร", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองอุดร", "ตัวเมืองอุดรธานี", "ในเมืองอุดร", "ในเมืองอุดรธานี", "ในตัวเมืองอุดร", "ในตัวเมืองอุดรธานี"] },
-    { slug: "ban-chan", thai: "บ้านจั่น", match: ["บ้านจาน", "บ้านจั่น"] },
-    { slug: "pho-si", thai: "โพศรี", match: ["โพศรี"] },
-    { slug: "thung-si-mueang", thai: "ทุ่งศรีเมือง", match: ["ทุ่งศรีเมือง"] },
-    { slug: "nong-sim", thai: "หนองสิม", match: ["หนองสิม"] },
-    { slug: "rangsina", thai: "ตลาดรังษิณา", match: ["รังษิณา", "ตลาดรังษิณา"] },
-    { slug: "high-tech", thai: "สี่แยกไฮเทค", match: ["ไฮเทค", "สี่แยกไฮเทค"] }
+
+    // โซนย่อยที่ยัง 0 โปรไฟล์ -> ส่ง 301 รวมเข้าตัวเมืองอุดร
+    { slug: "ban-chan", thai: "บ้านจั่น", match: ["บ้านจาน", "บ้านจั่น"], deprecated: true, redirectTo: "mueang-udon" },
+    { slug: "pho-si", thai: "โพศรี", match: ["โพศรี"], deprecated: true, redirectTo: "mueang-udon" },
+    { slug: "thung-si-mueang", thai: "ทุ่งศรีเมือง", match: ["ทุ่งศรีเมือง"], deprecated: true, redirectTo: "mueang-udon" },
+    { slug: "nong-sim", thai: "หนองสิม", match: ["หนองสิม"], deprecated: true, redirectTo: "mueang-udon" },
+    { slug: "rangsina", thai: "ตลาดรังษิณา", match: ["รังษิณา", "ตลาดรังษิณา"], deprecated: true, redirectTo: "mueang-udon" },
+    { slug: "high-tech", thai: "สี่แยกไฮเทค", match: ["ไฮเทค", "สี่แยกไฮเทค"], deprecated: true, redirectTo: "mueang-udon" }
   ],
 
   lampang: [
+    // โซนหลักที่มีน้องครบทุกคนในลำปาง
     { slug: "mueang-lampang", thai: "ตัวเมืองลำปาง", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองลำปาง", "ในเมืองลำปาง", "ในตัวเมืองลำปาง"], legacySlugs: ["in-mueang", "mueang"] },
-    { slug: "sob-tui", thai: "สบตุ๋ย", match: ["สบตุ๋ย"], legacySlugs: ["sobtui"] },
-    { slug: "atsavin", thai: "อัศวิน", match: ["อัศวิน"] },
-    { slug: "ko-kha", thai: "เกาะคา", match: ["เกาะคา"] },
-    { slug: "rop-wiang-lampang", thai: "รอบเวียง", match: ["รอบเวียง"] },
-    { slug: "central-lampang", thai: "เซ็นทรัลลำปาง", match: ["เซ็นทรัลลำปาง", "เซ็นทรัล"] },
-    { slug: "kad-kong-ta", thai: "กาดกองต้า", match: ["กาดกองต้า"] },
 
-    // โซนเก่าที่ยุบรวมเข้าตัวเมืองลำปาง
+    // โซนเก่า/ย่านในเมืองทั้งหมด (รวมถึง เซ็นทรัลลำปาง 111 คลิก!) -> ส่ง 301 รวมเข้า mueang-lampang
+    { slug: "central-lampang", thai: "เซ็นทรัลลำปาง", match: ["เซ็นทรัลลำปาง", "เซ็นทรัล"], deprecated: true, redirectTo: "mueang-lampang" },
+    { slug: "rop-wiang-lampang", thai: "รอบเวียง", match: ["รอบเวียง"], deprecated: true, redirectTo: "mueang-lampang" },
     { slug: "suan-dok", thai: "สวนดอก", match: ["สวนดอก"], deprecated: true, redirectTo: "mueang-lampang" },
-    { slug: "lpru", thai: "ม.ราชภัฏลำปาง", match: ["ราชภัฏลำปาง", "ม.ราชภัฏ", "ม.ราชภัฏลำปาง"], legacySlugs: ["rajabhat-lampang"], deprecated: true, redirectTo: "mueang-lampang" }
+    { slug: "lpru", thai: "ม.ราชภัฏลำปาง", match: ["ราชภัฏลำปาง", "ม.ราชภัฏ", "ม.ราชภัฏลำปาง"], legacySlugs: ["rajabhat-lampang"], deprecated: true, redirectTo: "mueang-lampang" },
+    { slug: "sob-tui", thai: "สบตุ๋ย", match: ["สบตุ๋ย"], legacySlugs: ["sobtui"], deprecated: true, redirectTo: "mueang-lampang" },
+    { slug: "atsavin", thai: "อัศวิน", match: ["อัศวิน"], deprecated: true, redirectTo: "mueang-lampang" },
+    { slug: "ko-kha", thai: "เกาะคา", match: ["เกาะคา"], deprecated: true, redirectTo: "mueang-lampang" },
+    { slug: "kad-kong-ta", thai: "กาดกองต้า", match: ["กาดกองต้า"], deprecated: true, redirectTo: "mueang-lampang" }
   ],
 
   bangkok: [
@@ -282,7 +302,7 @@ export const MASTER_ZONES = {
 export function resolveZone(provinceKey, rawZoneSlug) {
   const normProv = normalizeProvKey(provinceKey);
   const zones = MASTER_ZONES[normProv] || [];
-  const clean = String(rawZoneSlug || "").trim().toLowerCase();
+  const clean = String(rawZoneSlug || "").normalize("NFKC").trim().toLowerCase();
   const normalized = clean.replace(/[\r\n\t]+/g, " ").replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
   const noSpace = normalized.replace(/\s+/g, "");
 
@@ -290,11 +310,11 @@ export function resolveZone(provinceKey, rawZoneSlug) {
     if (z.slug === clean) return { zone: z, isLegacy: false };
     if (z.legacySlugs && z.legacySlugs.includes(clean)) return { zone: z, isLegacy: true };
 
-    const zThaiNorm = z.thai.toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+    const zThaiNorm = z.thai.normalize("NFKC").toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
     if (zThaiNorm === normalized) return { zone: z, isLegacy: true };
 
     if (z.match && z.match.some((m) => {
-      const mNorm = m.toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+      const mNorm = m.normalize("NFKC").toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
       return mNorm === normalized || mNorm.replace(/\s+/g, "") === noSpace;
     })) {
       return { zone: z, isLegacy: true };
@@ -306,6 +326,11 @@ export function resolveZone(provinceKey, rawZoneSlug) {
 export function sanitizeThaiText(text) {
   if (!text || typeof text !== "string") return "";
   return text
+    .normalize("NFKC")
+    .replace(/ตรงปก\s*💯\s*%?/g, "ตรงปก 100%")
+    .replace(/ตรงปก\s*100\s*%/g, "ตรงปก 100%")
+    .replace(/ตรงปก\s*%/g, "ตรงปก 100%")
+    .replace(/การันตรี/g, "การันตี")
     .replace(/ฟิลแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
     .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
     .replace(/[\uD800-\uDFFF\uFFFD]/g, "")
@@ -320,18 +345,17 @@ export function sanitizeThaiText(text) {
     .replace(/ไกล้เคียง|ใกล้เครยง/g, "ใกล้เคียง")
     .replace(/ไม่มีมีดจำ/g, "ไม่มีมัดจำ")
     .replace(/ได้ค่ะได้ค่ะ/g, "ได้ค่ะ")
-    .replace(/ตรงปก\s*💯?\s*%/g, "ตรงปก 100%")
     .replace(/ฟรีถุงยาง!?/gi, "")
     .replace(/ฟรีแตกบนตัว!?/gi, "")
     .replace(/จู๋\s*ทำ\s*(\+\s*\d+)?(\.-)?/gi, "")
     .replace(/(69|➏➒|อมสด|ดูดสด|เอาร่องนม|จูบแลกลิ้น|แตกใน)/gi, "")
-    .replace(/(พร้อม|มี)?อาบน้ำด้วยกัน/gi, "")
+    .replace(/((พร้อม|มี)\s*)?อาบน้ำ(\s*ด้วยกัน)?/gi, "")
     .replace(/(มีอารมร่วม|มีอารมณ์?ร่วม)/gi, "ดูแลเป็นกันเอง")
     .replace(/[\d๑-๙]+\s*น้ำ(?!หนัก|มัน|หอม|ตก|ใส|ดื่ม|แข็ง|ตาล|พริก)(\s*\/?\s*[\d๑-๙]+\s*ชม\.?)?/gi, "1 ชม.")
     .replace(/\/\s*1\s*ชม\.?/gi, " (1 ชม.)")
     .replace(/(บริการดูแลสไตล์ฟิวแฟน\s*)+/gi, "")
     .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
-    .replace(/([!*~_·\-\/])\s*\1+/g, "")
+    .replace(/([!*~_·])\s*\1+|-{2,}/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -352,6 +376,7 @@ export function stripHTML(str) {
   return String(str)
     .replace(/<\/(p|div|h\d)>|<br\s*\/?>/gi, " ")
     .replace(/<[^>]*>?/gm, "")
+    .replace(/&nbsp;/gi, " ")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&lt;/g, "<")
@@ -366,13 +391,19 @@ export function extractCleanNumber(rate) {
   const str = String(rate).trim().toLowerCase();
   if (str.includes("ฟรี") || str === "free") return 0;
   if (str.includes("ตกลง") || str.includes("สอบถาม")) return 1500;
-  if (str.includes("k")) {
-    const floatVal = parseFloat(str.replace(/[^0-9.]/g, ""));
-    return isNaN(floatVal) ? 1500 : Math.round(floatVal * 1000);
+
+  // จับเฉพาะตัวเลขที่ตามด้วย k เช่น "1.5k", "2 k" (ไม่พลาดกับคำว่า ok หรือ bangkok)
+  const kMatch = str.match(/(\d+(?:\.\d+)?)\s*k\b/i);
+  if (kMatch) {
+    const floatVal = parseFloat(kMatch[1]);
+    return isNaN(floatVal) || floatVal <= 0 ? 1500 : Math.round(floatVal * 1000);
   }
-  const pricePart = str.split(/[\/\(\s]/)[0];
-  const cleanDigits = pricePart.replace(/\D/g, "");
-  const num = parseInt(cleanDigits, 10);
+
+  // ตัดเครื่องหมายคั่นช่วงราคา (- / () ช่องว่าง) และคอมม่า แล้วดึงตัวเลขชุดแรก
+  const pricePart = str.split(/[-–\/\(\s]/)[0].replace(/,/g, "");
+  const digitMatch = pricePart.match(/\d+/) || str.replace(/,/g, "").match(/\d+/);
+  const num = digitMatch ? parseInt(digitMatch[0], 10) : NaN;
+
   if (isNaN(num) || num <= 0) return 1500;
   if (num < 10) return num * 1000;
   if (num < 100 && num >= 10) return num * 100;
@@ -386,13 +417,19 @@ export function formatLineUrl(rawInput, fallbackAdminLine = CONFIG.DEFAULT_LINE_
     : CONFIG.DEFAULT_LINE_URL;
 
   if (!rawInput || typeof rawInput !== "string") return safeFallback;
-  const trimmed = rawInput.trim();
+  let trimmed = rawInput.trim();
   if (!trimmed || ["-", "null", "undefined", "ไม่ระบุ"].includes(trimmed.toLowerCase())) {
     return safeFallback;
   }
   if (/ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(trimmed)) {
     return safeFallback;
   }
+
+  // ถ้ากรอกลิงก์ LINE แบบลืมใส่ https:// (เช่น lin.ee/xxx หรือ line.me/ti/p/xxx) ให้เติมให้ก่อน
+  if (/^(?:line\.me|lin\.ee|page\.line\.me)\//i.test(trimmed)) {
+    trimmed = `https://${trimmed}`;
+  }
+
   if (/^https?:\/\//i.test(trimmed)) {
     try {
       const parsed = new URL(trimmed);
@@ -404,10 +441,12 @@ export function formatLineUrl(rawInput, fallbackAdminLine = CONFIG.DEFAULT_LINE_
     }
     return safeFallback;
   }
+
   if (trimmed.startsWith("@")) {
     const handle = trimmed.replace(/^@+/, "").replace(/[^a-zA-Z0-9_\-\.]/g, "");
     return handle ? `https://page.line.me/${handle}` : safeFallback;
   }
+
   const cleanId = trimmed.replace(/[^a-zA-Z0-9_\-\.]/g, "");
   return cleanId ? `https://line.me/ti/p/~${cleanId}` : safeFallback;
 }
@@ -415,7 +454,12 @@ export function formatLineUrl(rawInput, fallbackAdminLine = CONFIG.DEFAULT_LINE_
 export function getProfileMainImage(p) {
   if (!p) return null;
   let img = p.imagePath || p.image_path || p.image_url || p.imageUrl || p.img;
-  if (!img || String(img).includes("firstmodelhub.webp")) {
+  const isInvalidImg = (val) => {
+    const s = String(val || "").trim();
+    return !s || s.length < 10 || ["-", "null", "undefined"].includes(s.toLowerCase()) || s.includes("firstmodelhub.webp");
+  };
+
+  if (isInvalidImg(img)) {
     let gallery = p.galleryPaths || p.gallery_paths || p.gallery || p.photos || p.images;
     if (typeof gallery === "string") {
       const t = gallery.trim();
@@ -428,31 +472,33 @@ export function getProfileMainImage(p) {
     if (Array.isArray(gallery)) {
       const validGal = gallery.find((g) => {
         const val = typeof g === "object" && g !== null ? (g.url || g.src || g.imagePath || "") : String(g || "");
-        return val.trim().length >= 15 && !val.includes("firstmodelhub.webp");
+        return !isInvalidImg(val);
       });
       if (validGal) {
         img = typeof validGal === "object" ? (validGal.url || validGal.src || validGal.imagePath || "") : validGal;
       }
     }
   }
-  if (!img || typeof img !== "string") return null;
-  const trimmed = img.trim();
-  if (trimmed.length < 15 || trimmed.includes("firstmodelhub.webp")) return null;
-  return trimmed;
+  if (isInvalidImg(img)) return null;
+  return String(img).trim();
 }
 
 export function matchProfileToZone(p, zoneObj) {
   if (!p || !zoneObj) return false;
-  let rawTags = p.style_tags || p.styleTags || p.tags || [];
+  let rawTags = (Array.isArray(p.styleTags) && p.styleTags.length > 0 ? p.styleTags : null) ||
+                (Array.isArray(p.style_tags) && p.style_tags.length > 0 ? p.style_tags : null) ||
+                p.styleTags || p.style_tags || p.tags || [];
   if (typeof rawTags === "string") {
     try { rawTags = JSON.parse(rawTags); } catch { rawTags = rawTags.split(",").map((s) => s.trim()); }
   }
   const tagsStr = Array.isArray(rawTags) ? rawTags.join(" ") : String(rawTags || "");
-  const combined = `${sanitizeThaiText(p.location || "")} ${sanitizeThaiText(p.description || "")} ${tagsStr}`.toLowerCase();
+  const combined = `${sanitizeThaiText(p.location || "")} ${sanitizeThaiText(p.description || "")} ${tagsStr}`
+    .normalize("NFKC")
+    .toLowerCase();
   const combinedNoDot = combined.replace(/\./g, "");
 
   return (zoneObj.match || []).some((m) => {
-    const mLower = m.toLowerCase();
+    const mLower = m.normalize("NFKC").toLowerCase();
     return combined.includes(mLower) ||
       combined.includes(mLower.replace(/-/g, " ")) ||
       combined.includes(mLower.replace(/-/g, "")) ||
@@ -470,6 +516,7 @@ export async function fetchAllActiveProfiles(supabase, selectCols = "*", maxRows
       .eq("active", true)
       .order("isfeatured", { ascending: false })
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(from, from + PAGE_SIZE - 1);
 
     if (error) return { data: null, error };
@@ -483,7 +530,13 @@ export async function fetchAllActiveProfiles(supabase, selectCols = "*", maxRows
 export function getCanonicalProfileSlug(p) {
   if (!p) return "";
   const id = p.id;
-  const raw = String(p.slug || "").trim().toLowerCase().replace(/\s+/g, "-");
+  const raw = String(p.slug || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9\-\u0E00-\u0E7F]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
   const isGarbageOrThai = !raw || /[\u0E00-\u0E7F]/.test(raw) ||
     /^(aekhth|ediyr|aikhejiyw|aetngom|aetngkwa|eoingeoy|emsa|hmiw)/.test(raw);
   return isGarbageOrThai ? `model-${id}` : raw;
@@ -492,7 +545,7 @@ export function getCanonicalProfileSlug(p) {
 export function safeOptimizeImg(imagePath, mode = "card") {
   const DEFAULT_FALLBACK_IMG = CONFIG.DEFAULT_OG_IMAGE;
   if (!imagePath || typeof imagePath !== "string" || !imagePath.trim()) return DEFAULT_FALLBACK_IMG;
-  let cleanPath = imagePath.trim();
+  let cleanPath = imagePath.replace(/[\r\n\t]+/g, "").trim();
   if (cleanPath.includes("firstmodelhub.webp") || cleanPath.length < 10) return DEFAULT_FALLBACK_IMG;
   if (cleanPath.startsWith("data:")) return cleanPath;
 
@@ -527,7 +580,8 @@ export function safeOptimizeImg(imagePath, mode = "card") {
       } else {
         const isTransformSeg = (seg) =>
           seg.includes(",") ||
-          /^(?:f_auto|q_auto(?::\w+)?|w_\d+|h_\d+|c_(?:fill|fit|thumb|scale|crop|limit|pad|lfill)|g_(?:auto|face|faces|center)|fl_lossy|dpr_[\d.]+|ar_[\d.:]+|e_[^/]+)$/i.test(seg);
+          seg.includes(":") ||
+          /^(?:f|q|w|h|c|g|e|l|fl|ar|bo|dpr|t)_/i.test(seg);
         let startIdx = 0;
         while (startIdx < parts.length - 1 && isTransformSeg(parts[startIdx])) {
           startIdx++;

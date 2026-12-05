@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import {
   CONFIG,
+  isLocalOrPreviewHost,
   PROVINCE_NAME_MAP,
   normalizeProvKey,
   detectAccurateProvince,
@@ -17,6 +18,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261205_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -24,6 +26,8 @@ const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
 let GLOBAL_PROFILE_VERSION = `v_20261126_33`;
 const RAM_CACHE_TTL_MS = 60 * 1000;
+let SETTINGS_CACHE = { map: null, cachedAt: 0 };
+let RELATED_POOL_CACHE = { list: null, cachedAt: 0 };
 
 function setSafeProfileCache(key, data) {
   if (PROFILE_PAGE_CACHE.size >= MAX_CACHE_ENTRIES) {
@@ -239,7 +243,7 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone) {
 export default async (req, context) => {
   const url = new URL(req.url);
 
-  const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  const isLocal = isLocalOrPreviewHost(url.hostname);
   const rawProto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
   const proto = rawProto.split(",")[0].trim().toLowerCase();
 
@@ -264,6 +268,8 @@ export default async (req, context) => {
     const adminPin = Deno.env.get("ADMIN_PIN") || "";
     if (secret && ((CONFIG.PURGE_SECRET && secret === CONFIG.PURGE_SECRET) || (adminPin && secret === adminPin))) {
       PROFILE_PAGE_CACHE.clear();
+      SETTINGS_CACHE = { map: null, cachedAt: 0 };
+      RELATED_POOL_CACHE = { list: null, cachedAt: 0 };
       GLOBAL_PROFILE_VERSION = `v_${Date.now()}`;
 
       let cdnPurged = false;
@@ -370,60 +376,77 @@ export default async (req, context) => {
 
   try {
     const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    const now = Date.now();
 
-    const [slugRes, settingsRes] = await Promise.all([
-      supabase.from("profiles").select("*").eq("active", true).eq("slug", rawSlug).maybeSingle(),
-      supabase.from("site_settings").select("key, value")
-    ]);
-
-    const settingsMap = new Map((settingsRes?.data || []).map((s) => [s.key, s.value]));
-    const liveAdminLine = formatLineUrl(settingsMap.get("admin_line_url"), DEFAULT_LINE_URL);
-
-    let profile = slugRes?.data || null;
     const numericIdMatch = rawSlug.match(/-(\d+)$/) || (/^\d+$/.test(rawSlug) && [null, rawSlug]);
-    const safeNumericId = (numericIdMatch && numericIdMatch[1] && numericIdMatch[1].length <= 9)
+    const safeNumericId = (numericIdMatch && numericIdMatch[1] && numericIdMatch[1].length <= 9 && Number(numericIdMatch[1]) > 0)
       ? numericIdMatch[1]
       : null;
 
-    if (!profile && safeNumericId) {
-      const idRes = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("active", true)
-        .eq("id", safeNumericId)
-        .maybeSingle();
-      profile = idRes?.data || null;
+    const needSettings = isForceRefresh || !SETTINGS_CACHE.map || (now - SETTINGS_CACHE.cachedAt > RAM_CACHE_TTL_MS);
+    const needRelatedPool = isForceRefresh || !RELATED_POOL_CACHE.list || (now - RELATED_POOL_CACHE.cachedAt > RAM_CACHE_TTL_MS);
+
+    const [bySlugRes, byIdRes, settingsRes, relPoolRes] = await Promise.all([
+      supabase.from("profiles").select("*").eq("slug", rawSlug).order("active", { ascending: false }).limit(2),
+      safeNumericId
+        ? supabase.from("profiles").select("*").eq("id", safeNumericId).limit(1)
+        : Promise.resolve({ data: [] }),
+      needSettings
+        ? supabase.from("site_settings").select("key, value")
+        : Promise.resolve(null),
+      needRelatedPool
+        ? supabase
+            .from("profiles")
+            .select("*")
+            .eq("active", true)
+            .order("isfeatured", { ascending: false })
+            .order("created_at", { ascending: false })
+            .limit(500)
+        : Promise.resolve(null)
+    ]);
+
+    if (bySlugRes?.error && (!safeNumericId || byIdRes?.error)) {
+      throw new Error(bySlugRes.error.message || "Database query failed");
     }
 
-    if (!profile) {
-      let inactiveProfile = null;
-      const bySlug = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("slug", rawSlug)
-        .maybeSingle();
-      inactiveProfile = bySlug?.data || null;
+    if (settingsRes && Array.isArray(settingsRes.data)) {
+      SETTINGS_CACHE = {
+        map: new Map(settingsRes.data.map((s) => [s.key, s.value])),
+        cachedAt: now
+      };
+    }
+    const settingsMap = SETTINGS_CACHE.map || new Map();
+    const liveAdminLine = formatLineUrl(settingsMap.get("admin_line_url"), DEFAULT_LINE_URL);
 
-      if (!inactiveProfile && safeNumericId) {
-        const byId = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", safeNumericId)
-          .maybeSingle();
-        inactiveProfile = byId?.data || null;
-      }
+    if (relPoolRes?.error) {
+      console.warn("Related profiles query error:", relPoolRes.error);
+    }
+    if (relPoolRes && Array.isArray(relPoolRes.data)) {
+      RELATED_POOL_CACHE = { list: relPoolRes.data, cachedAt: now };
+    }
 
-      if (inactiveProfile) {
-        const fallbackProvKey = detectAccurateProvince(inactiveProfile);
-        return Response.redirect(`${SITE_DOMAIN}/location/${fallbackProvKey}`, 302);
-      }
+    const bySlugRow = Array.isArray(bySlugRes?.data) ? bySlugRes.data[0] : bySlugRes?.data;
+    const byIdRow = Array.isArray(byIdRes?.data) ? byIdRes.data[0] : byIdRes?.data;
 
+    const foundRecord = (bySlugRow?.active ? bySlugRow : null) ||
+                        (byIdRow?.active ? byIdRow : null) ||
+                        bySlugRow ||
+                        byIdRow ||
+                        null;
+
+    if (!foundRecord) {
       return new Response("404 Not Found", {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
       });
     }
 
+    if (!foundRecord.active) {
+      const fallbackProvKey = detectAccurateProvince(foundRecord);
+      return Response.redirect(`${SITE_DOMAIN}/location/${fallbackProvKey}`, 302);
+    }
+
+    const profile = foundRecord;
     const trueCanonicalSlug = getCanonicalProfileSlug(profile);
     const canonicalPath = `/sideline/${encodeURIComponent(trueCanonicalSlug)}`;
     if (segments.length !== 2 || rawSlug !== trueCanonicalSlug || url.pathname.endsWith("/")) {
@@ -442,40 +465,27 @@ export default async (req, context) => {
     if (provinceKey === "songkhla") provVariants.push("hat-yai", "hatyai");
 
     let relatedProfiles = [];
-    try {
-      const { data: allActiveCandidates, error: relErr } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("active", true)
-        .neq("id", profile.id)
-        .order("isfeatured", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(500);
+    const candidates = (RELATED_POOL_CACHE.list || []).filter(
+      (rp) => String(rp.id) !== String(profile.id) && Boolean(getProfileMainImage(rp))
+    );
 
-      if (relErr) console.warn("Related profiles query error:", relErr);
+    const seenRelNames = new Set();
+    const uniqueCandidates = candidates.filter((rp) => {
+      const cleanN = (rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+      if (!cleanN || seenRelNames.has(cleanN)) return false;
+      seenRelNames.add(cleanN);
+      return true;
+    });
 
-      const candidates = (allActiveCandidates || []).filter((rp) => Boolean(getProfileMainImage(rp)));
+    const sameProv = uniqueCandidates.filter((rp) => {
+      const rpProv = detectAccurateProvince(rp);
+      return rpProv === provinceKey || provVariants.includes(rpProv);
+    });
+    const otherProv = uniqueCandidates.filter((rp) => !sameProv.includes(rp));
 
-      const seenRelNames = new Set();
-      const uniqueCandidates = candidates.filter((rp) => {
-        const cleanN = (rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-        if (!cleanN || seenRelNames.has(cleanN)) return false;
-        seenRelNames.add(cleanN);
-        return true;
-      });
-
-      const sameProv = uniqueCandidates.filter((rp) => {
-        const rpProv = detectAccurateProvince(rp);
-        return rpProv === provinceKey || provVariants.includes(rpProv);
-      });
-      const otherProv = uniqueCandidates.filter((rp) => !sameProv.includes(rp));
-
-      relatedProfiles = sameProv.length >= 6
-        ? sameProv.slice(0, 6)
-        : [...sameProv, ...otherProv].slice(0, 6);
-    } catch (relCatchErr) {
-      console.warn("Related profiles fallback:", relCatchErr);
-    }
+    relatedProfiles = sameProv.length >= 6
+      ? sameProv.slice(0, 6)
+      : [...sameProv, ...otherProv].slice(0, 6);
 
     const displayName = `น้อง${(profile.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")}`;
     const provinceNameThai = profile.provinceThai || PROVINCE_NAME_MAP[provinceKey] || PROVINCE_NAME_MAP[cleanProvinceKey] || "เชียงใหม่";
@@ -551,9 +561,11 @@ export default async (req, context) => {
     const rawLineInput = (profile.line_id || profile.line || profile.lineId || profile.line_url || "").trim();
     const lineId = formatLineUrl(rawLineInput, liveAdminLine);
 
-    const cleanAge = profile.age && !["-", "0", "ไม่ระบุ"].includes(String(profile.age).trim())
+    const rawAgeDigits = profile.age && !["-", "0", "ไม่ระบุ"].includes(String(profile.age).trim())
       ? String(profile.age).replace(/\D/g, "")
       : "";
+    const parsedAgeNum = parseInt(rawAgeDigits, 10);
+    const cleanAge = (!isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65) ? String(parsedAgeNum) : "";
     const ageDisplay = cleanAge ? `${cleanAge} ปี` : "";
 
     const cleanHeight = profile.height && !["-", "0", "ไม่ระบุ"].includes(String(profile.height).trim())
@@ -657,9 +669,17 @@ export default async (req, context) => {
     const metaDescription = `โปรไฟล์ ${displayName} พิกัด${cleanProvince}${zoneLabel}${statsSnippet} เพื่อนเที่ยวฟิวแฟน ตัวจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
 
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
-    const realTimeText = getRealTimeAgo(profile.updated_at || profile.created_at);
-    const currentAvail = (profile.availability || "").trim();
 
+    const rawDateCandidate = (profile.updated_at && !isNaN(new Date(profile.updated_at).getTime()))
+      ? new Date(profile.updated_at)
+      : ((profile.created_at && !isNaN(new Date(profile.created_at).getTime()))
+          ? new Date(profile.created_at)
+          : new Date());
+    const clampedDate = rawDateCandidate.getTime() > now ? new Date(now) : rawDateCandidate;
+    const isoUpdatedTime = clampedDate.toISOString();
+    const realTimeText = getRealTimeAgo(clampedDate.getTime());
+
+    const currentAvail = (profile.availability || "").trim();
     const isBusy = ["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว"].some((s) => currentAvail.toLowerCase().includes(s));
     const isOnlineNow = (currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน") || (!isBusy && Boolean(currentAvail));
     const realStatusText = currentAvail || (isOnlineNow ? "พร้อมรับงาน" : "สอบถามคิว");
@@ -846,11 +866,7 @@ export default async (req, context) => {
           "name": stripHTML(pageTitle),
           "description": stripHTML(metaDescription),
           "inLanguage": "th-TH",
-          "dateModified": (profile.updated_at && !isNaN(new Date(profile.updated_at).getTime()))
-            ? new Date(profile.updated_at).toISOString()
-            : ((profile.created_at && !isNaN(new Date(profile.created_at).getTime()))
-                ? new Date(profile.created_at).toISOString()
-                : new Date().toISOString()),
+          "dateModified": isoUpdatedTime,
           "isPartOf": { "@id": `${SITE_DOMAIN}/#website` },
           "breadcrumb": { "@id": `${canonicalUrl}#breadcrumb` },
           "mainEntity": { "@id": `${canonicalUrl}#person` }
@@ -880,7 +896,6 @@ export default async (req, context) => {
     const robotsTag = hasRealMainImage
       ? '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
       : '<meta name="robots" content="noindex, follow">';
-    const isoUpdatedTime = new Date(profile.updated_at || profile.created_at || Date.now()).toISOString();
 
     const htmlResponse = `<!DOCTYPE html>
 <html lang="th" class="light-theme">
@@ -926,7 +941,8 @@ export default async (req, context) => {
       }
     </style>
 
-    <link rel="stylesheet" href="/styles.css?v=${GLOBAL_PROFILE_VERSION}">
+    <link rel="modulepreload" href="/main.js?v=${ASSET_VERSION}">
+    <link rel="stylesheet" href="/styles.css?v=${ASSET_VERSION}">
     <link rel="shortcut icon" href="/images/favicon.ico">
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -1158,7 +1174,7 @@ export default async (req, context) => {
         } catch (_) {}
       };
     </script>
-    <script type="module" src="/main.js?v=${GLOBAL_PROFILE_VERSION}"></script>
+    <script type="module" src="/main.js?v=${ASSET_VERSION}"></script>
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
@@ -1172,7 +1188,7 @@ export default async (req, context) => {
         </button>
       </div>
 
-${lineId !== liveAdminLine ? `
+${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
       <a href="${escapeHTML(liveAdminLine)}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 28px; display: flex; align-items: center; justify-content: center;">
         <i class="fas fa-headset" style="color: #7C3AED; margin-right: 4px;"></i> ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span>
       </a>` : ""}
@@ -1181,7 +1197,7 @@ ${lineId !== liveAdminLine ? `
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-          const CURRENT_SW_VER = '${GLOBAL_PROFILE_VERSION}';
+          const CURRENT_SW_VER = '${ASSET_VERSION}';
           navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER).catch(function() {});
         });
       }
@@ -1194,7 +1210,7 @@ ${lineId !== liveAdminLine ? `
       "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=refresh",
-      "ETag": `"${GLOBAL_PROFILE_VERSION}-${profile.id}-${new Date(isoUpdatedTime).getTime()}"`,
+      "ETag": `"${GLOBAL_PROFILE_VERSION}-${profile.id}-${clampedDate.getTime()}"`,
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
       "X-Content-Type-Options": "nosniff",

@@ -35,13 +35,30 @@ const safeGetIsoDate = (dateStr, fallbackIso) => {
   }
 };
 
+const getLatestIsoDate = (items, fallbackIso) => {
+  let latest = "";
+  for (const item of items) {
+    const raw = item?.updated_at || item?.created_at;
+    if (!raw) continue;
+    const d = safeGetIsoDate(raw, "");
+    if (d && d > latest) latest = d;
+  }
+  return latest || fallbackIso;
+};
+
 const buildSafeUrl = (baseDomain, path) =>
   encodeURI(`${baseDomain}${path.trim().replace(/[\r\n\t]+/g, "").replace(/\s+/g, "-").replace(/\/+/g, "/")}`);
 
-export default async () => {
+export default async (req) => {
+  if (req && req.method && !["GET", "HEAD"].includes(req.method.toUpperCase())) {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { "Allow": "GET, HEAD" }
+    });
+  }
+
   const domain = CONFIG.PRIMARY_DOMAIN;
-  const nowIso = new Date().toISOString();
-  const fallbackDate = nowIso;
+  const fallbackDate = new Date().toISOString();
 
   try {
     const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
@@ -73,9 +90,8 @@ export default async () => {
       const realProvince = detectAccurateProvince(p);
       p._provKey = realProvince;
 
-      let imgSig = "";
       const parts = mainImg.split("?")[0].split("/");
-      imgSig = parts[parts.length - 1].replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
+      const imgSig = parts[parts.length - 1].replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
 
       const uniqueId = String(p.id);
       const imgProvKey = imgSig ? `${imgSig}::${realProvince}` : "";
@@ -89,10 +105,7 @@ export default async () => {
       validProfiles.push(p);
     }
 
-    const latestSiteDate = validProfiles.reduce((max, p) => {
-      const d = safeGetIsoDate(p.updated_at || p.created_at, fallbackDate);
-      return d > max ? d : max;
-    }, fallbackDate);
+    const latestSiteDate = getLatestIsoDate(validProfiles, fallbackDate);
 
     const seenUrls = new Set();
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
@@ -133,33 +146,22 @@ export default async () => {
 
     allProvKeys.forEach((cleanKey) => {
       if (!cleanKey) return;
-
       const provProfiles = validProfiles.filter((m) => m._provKey === cleanKey);
       if (provProfiles.length === 0) return;
 
-      const provDate = provProfiles.reduce((max, m) => {
-        const d = safeGetIsoDate(m.updated_at || m.created_at, fallbackDate);
-        return d > max ? d : max;
-      }, fallbackDate);
-
+      const provDate = getLatestIsoDate(provProfiles, fallbackDate);
       appendUrl(buildSafeUrl(domain, `/location/${cleanKey}`), provDate, "daily", "0.9");
     });
 
     Object.entries(MASTER_ZONES).forEach(([provSlug, zones]) => {
       zones.forEach((z) => {
         if (z.deprecated) return;
-
         const zoneProfiles = validProfiles.filter(
           (p) => p._provKey === provSlug && matchProfileToZone(p, z)
         );
-
         if (zoneProfiles.length < 2) return;
 
-        const zoneDate = zoneProfiles.reduce((max, m) => {
-          const d = safeGetIsoDate(m.updated_at || m.created_at, fallbackDate);
-          return d > max ? d : max;
-        }, fallbackDate);
-
+        const zoneDate = getLatestIsoDate(zoneProfiles, fallbackDate);
         appendUrl(buildSafeUrl(domain, `/location/${provSlug}/${z.slug}`), zoneDate, "daily", "0.9");
       });
     });
@@ -176,7 +178,7 @@ export default async () => {
         if (imgUrl && imgUrl !== CONFIG.DEFAULT_OG_IMAGE && !imgUrl.includes("firstmodelhub.webp")) {
           const cleanName = sanitizeThaiText(p.name ? String(p.name) : "สาวสวย")
             .replace(/^(น้อง\s?)+/gi, "")
-            .trim();
+            .trim() || "สาวสวย";
           const provName = (p.provinceThai || PROVINCE_NAME_MAP[p._provKey] || "").trim();
           const imgTitle = provName ? `น้อง${cleanName} ${provName}` : `น้อง${cleanName}`;
           imageXml = `\n    <image:image>\n      <image:loc>${escapeXml(imgUrl)}</image:loc>\n      <image:title>${escapeXml(imgTitle)}</image:title>\n    </image:image>`;

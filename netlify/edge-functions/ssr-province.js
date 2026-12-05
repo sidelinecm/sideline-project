@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import {
   CONFIG,
+  isLocalOrPreviewHost,
   PROVINCE_NAME_MAP,
   normalizeProvKey,
   detectAccurateProvince,
@@ -21,8 +22,9 @@ import {
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
 let GLOBAL_VERSION = "v_20261126_33";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261205_01";
 const TEMPLATE_HTML_CACHE = new Map();
-const RAM_CACHE_TTL_MS = 60 * 1000; // แคชใน RAM แค่ 60 วินาทีเพื่อกัน Burst ส่วน 24 ชม. ให้ Netlify CDN จัดการ
+const RAM_CACHE_TTL_MS = 60 * 1000;
 
 function setSafePageCache(key, data) {
   if (PAGE_CACHE.size >= MAX_PAGE_CACHE_ENTRIES) {
@@ -923,9 +925,11 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   const profileUrl = `/sideline/${encodeURIComponent(canonicalProfileSlug)}`;
   const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด"].some(s => (p.availability || "").toLowerCase().includes(s));
   const availStatus = p.availability || (isAvail ? "รับงาน" : "สอบถามคิว");
-  const cleanAgeDigits = (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()))
+  const rawAgeDigits = (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()))
     ? String(p.age).replace(/\D/g, "")
     : "";
+  const parsedAgeNum = parseInt(rawAgeDigits, 10);
+  const cleanAgeDigits = (!isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65) ? String(parsedAgeNum) : "";
   const ageStr = cleanAgeDigits ? `${escapeHTML(cleanAgeDigits)} ปี` : "";
   const statusClass = isAvail ? "status-online" : "status-busy";
   const luxuryPrice = formatLuxuryRate(p.rate);
@@ -994,9 +998,9 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
               <span>${likesText}</span>
             </span>
           </div>
-          <div class="profile-card-title-row">
+         <div class="profile-card-title-row">
             <strong class="profile-card-name">น้อง${cleanName}</strong>
-            <span class="profile-card-age-tag">${ageStr}</span>
+            ${ageStr ? `<span class="profile-card-age-tag">${ageStr}</span>` : ""}
           </div>
           <div class="profile-card-bottom-row">
             <span class="profile-card-location">
@@ -1031,7 +1035,7 @@ export default async (req, context) => {
     const url = new URL(req.url);
     const primaryDomain = CONFIG.PRIMARY_DOMAIN;
 
-    const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    const isLocal = isLocalOrPreviewHost(url.hostname);
     const rawProto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
     const proto = rawProto.split(",")[0].trim().toLowerCase();
     if (!isLocal) {
@@ -1143,57 +1147,68 @@ export default async (req, context) => {
       decodedPath = decodeURIComponent(cleanPath);
     } catch (_) {}
 
-    // ✅ 5.0 ดัก URL เก่าที่มีปัญหา (ต้องอยู่ก่อนข้อ 5.1–5.4 เสมอ!)
-    const LEGACY_EXACT_REDIRECTS = {
+ const LEGACY_EXACT_REDIRECTS = {
       "/nimman": "/location/chiangmai/nimman",
       "/nimman.html": "/location/chiangmai/nimman",
       "/location/chiangmai-service": "/location/chiangmai",
+      "/location/chiangmai/ใกล้เคียง": "/location/chiangmai",
+      "/location/chiangrai/ใกล้เคียง": "/location/chiangrai",
+      "/location/ubon-ratchathani": "/locations",
       "/location/phra-nakhon-si-ayutthaya/เชียงใหม่": "/location/chiangmai",
       "/location/phra-nakhon-si-ayutthaya/ลำปาง": "/location/lampang",
       "/พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai"
     };
+
     if (LEGACY_EXACT_REDIRECTS[decodedPath]) {
       return Response.redirect(`${primaryDomain}${LEGACY_EXACT_REDIRECTS[decodedPath]}`, 301);
     }
 
+    // ตัวช่วยคำนวณปลายทางโซนให้จบในต่อเดียว (เช็กทั้ง deprecated และ redirectTo)
+    const getZoneRedirectTarget = (normProv, rawZoneStr) => {
+      const cleanZ = String(rawZoneStr || "").replace(/^โซน/g, "").replace(/\s+/g, " ").trim();
+      if (!cleanZ || cleanZ === "ทั้งหมด") return `/location/${normProv}`;
+      const { zone } = resolveZone(normProv, cleanZ);
+      if (!zone) return `/location/${normProv}`;
+      if (zone.deprecated) {
+        return zone.redirectTo ? `/location/${normProv}/${zone.redirectTo}` : `/location/${normProv}`;
+      }
+      return `/location/${normProv}/${zone.slug}`;
+    };
+
     // ✅ 5. ดักจับ Query String ?province=, ?zone=, เส้นทาง /province/, และ Slug เก่า ตั้งแต่บน Edge
     const segments = decodedPath.split("/").filter(Boolean);
+    const rawZoneQuery = url.searchParams.get("zone")?.replace(/[\r\n\t]+/g, " ").trim();
 
-    // 5.1 ถ้ามี ?province= -> 301 ไป /location/จังหวัด
+    // 5.1 ถ้ามี ?province= -> 301 ไป /location/จังหวัด (หรือ /location/จังหวัด/โซน ถ้ามี ?zone= มาด้วย)
     const qProvince = url.searchParams.get("province")?.trim();
     if (qProvince) {
       const normProv = normalizeProvKey(qProvince);
-      const targetPath = (normProv && normProv !== "all" && normProv !== "national")
-        ? `/location/${encodeURIComponent(normProv)}`
-        : "/";
+      if (!normProv || normProv === "all" || normProv === "national") {
+        return Response.redirect(`${primaryDomain}/`, 301);
+      }
+      const targetPath = rawZoneQuery
+        ? getZoneRedirectTarget(normProv, rawZoneQuery)
+        : `/location/${encodeURIComponent(normProv)}`;
       return Response.redirect(`${primaryDomain}${targetPath}`, 301);
     }
 
-    
-    
+    // 5.2 ถ้าเข้าผ่าน /province/... -> 301 ไป /location/... (รองรับ deprecated ในต่อเดียว)
     if (segments[0] === "province" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
-      if (segments[2]) {
-        const { zone } = resolveZone(normProv, segments[2].replace(/^โซน/g, "").trim());
-        const targetPath = zone ? `/location/${normProv}/${zone.slug}` : `/location/${normProv}`;
-        return Response.redirect(`${primaryDomain}${targetPath}`, 301);
-      }
-      return Response.redirect(`${primaryDomain}/location/${normProv}`, 301);
-    }
-
-    const rawZoneQuery = url.searchParams.get("zone")?.replace(/[\r\n\t]+/g, " ").trim();
-    if (rawZoneQuery && segments[0] === "location" && segments[1]) {
-      const normProv = normalizeProvKey(segments[1]);
-      const cleanZ = rawZoneQuery.replace(/^โซน/g, "").replace(/\s+/g, " ").trim();
-      if (!cleanZ || cleanZ === "ทั้งหมด") {
-        return Response.redirect(`${primaryDomain}/location/${normProv}`, 301);
-      }
-      const { zone } = resolveZone(normProv, cleanZ);
-      const targetPath = zone ? `/location/${normProv}/${zone.slug}` : `/location/${normProv}`;
+      const targetPath = segments[2]
+        ? getZoneRedirectTarget(normProv, segments[2])
+        : `/location/${normProv}`;
       return Response.redirect(`${primaryDomain}${targetPath}`, 301);
     }
 
-    // 5.4 จัดการ URL /location/จังหวัด/โซน (โซนที่ยุบแล้ว -> 301, โซนเก่า -> 301, โซนมั่ว -> 404)
+    // 5.3 ถ้ามี ?zone= บนหน้า /location/จังหวัด -> 301 ไป /location/จังหวัด/โซน
+    if (rawZoneQuery && segments[0] === "location" && segments[1]) {
+      const normProv = normalizeProvKey(segments[1]);
+      const targetPath = getZoneRedirectTarget(normProv, rawZoneQuery);
+      return Response.redirect(`${primaryDomain}${targetPath}`, 301);
+    }
+
+    // 5.4 ถ้าเข้า URL /location/จังหวัด/โซน ที่เป็นโซนเก่า (deprecated), ภาษาไทย, Legacy Slug หรือจังหวัดสะกดผิด -> 301
     if (segments[0] === "location" && segments[1]) {
       const rawProv = segments[1];
       const normProv = normalizeProvKey(rawProv);
@@ -1201,8 +1216,8 @@ export default async (req, context) => {
         const cleanZoneRaw = segments[2].replace(/^โซน/g, "").trim();
         const { zone, isLegacy } = resolveZone(normProv, cleanZoneRaw);
         if (zone && zone.deprecated) {
-          const dest = zone.redirectTo ? `/location/${normProv}/${zone.redirectTo}` : `/location/${normProv}`;
-          return Response.redirect(`${primaryDomain}${dest}`, 301);
+          const targetPath = zone.redirectTo ? `/location/${normProv}/${zone.redirectTo}` : `/location/${normProv}`;
+          return Response.redirect(`${primaryDomain}${targetPath}`, 301);
         }
         if (zone && (isLegacy || normProv !== rawProv)) {
           return Response.redirect(`${primaryDomain}/location/${normProv}/${zone.slug}`, 301);
@@ -2765,7 +2780,8 @@ finalHtml = finalHtml.replace(
       galleryPaths: sanitizedGallery,
       provinceKey: p.provinceKey || "chiangmai",
       location: sanitizeThaiText(p.location || ""),
-      description: sanitizeThaiText(p.description || ""),
+      description: sanitizeThaiText(p.description || "").replace(/((พร้อม|มี)\s*)?อาบน้ำ(\s*ด้วยกัน)?/gi, "").trim(),
+      quote: sanitizeThaiText(p.slogan || p.quote || "").replace(/((พร้อม|มี)\s*)?อาบน้ำ(\s*ด้วยกัน)?/gi, "").trim(),
       quote: sanitizeThaiText(p.slogan || p.quote || ""),
       rate: extractCleanNumber(p.rate || p.price),
       age: p.age || "",
@@ -2870,8 +2886,10 @@ finalHtml = finalHtml.replace(
   }
 
   finalHtml = replaceGlobal(finalHtml, "https://line.me/ti/p/u8Bz9HsaY8", liveAdminLine);
-  finalHtml = finalHtml.replace(/(href=["'])\/?styles\.css(?:\?v=[^"'\s>]+)?/g, `$1/styles.css?v=${GLOBAL_VERSION}`);
-  finalHtml = finalHtml.replace(/((?:src|href)=["'])\/?main\.js(?:\?v=[^"'\s>]+)?/g, `$1/main.js?v=${GLOBAL_VERSION}`);
+  finalHtml = finalHtml.replace(/(href=["'])\/?styles\.css(?:\?v=[^"'\s>]+)?/g, `$1/styles.css?v=${ASSET_VERSION}`);
+  finalHtml = finalHtml.replace(/((?:src|href)=["'])\/?main\.js(?:\?v=[^"'\s>]+)?/g, `$1/main.js?v=${ASSET_VERSION}`);
+  finalHtml = finalHtml.replace(/const\s+CURRENT_SW_VER\s*=\s*['"][^'"]+['"]/g, `const CURRENT_SW_VER = '${ASSET_VERSION}'`);
+  finalHtml = finalHtml.replace(/\/sw\.js\?v=[^"'\s>]+/g, `/sw.js?v=${ASSET_VERSION}`);
   
   if (!finalHtml.includes('<meta charset="utf-8">') && !finalHtml.includes('<meta charset="utf-8" />')) {
     finalHtml = finalHtml.replace(/<head>/i, '<head>\n  <meta charset="utf-8">');
