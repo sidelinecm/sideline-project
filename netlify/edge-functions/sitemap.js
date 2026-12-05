@@ -58,7 +58,6 @@ export default async () => {
     const rawProfiles = profilesRes.data;
     const seenImageKeys = new Set();
     const seenProfileIds = new Set();
-    const seenNameKeys = new Set();
     const validProfiles = [];
 
     for (const p of rawProfiles) {
@@ -83,11 +82,9 @@ export default async () => {
 
       if (seenProfileIds.has(uniqueId)) continue;
       if (imgProvKey && seenImageKeys.has(imgProvKey)) continue;
-      if (seenNameKeys.has(cleanName)) continue;
 
       seenProfileIds.add(uniqueId);
       if (imgProvKey) seenImageKeys.add(imgProvKey);
-      seenNameKeys.add(cleanName);
 
       validProfiles.push(p);
     }
