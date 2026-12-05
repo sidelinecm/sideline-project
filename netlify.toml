@@ -259,14 +259,14 @@
   force = true
 
 [[redirects]]
-  from = "/profiles\"\""
-  to = "/"
+  from = "/profiles\""
+  to = "/profiles"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/profiles\"\"\""
-  to = "/"
+  from = "/profiles\"\""
+  to = "/profiles"
   status = 301
   force = true
 

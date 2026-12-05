@@ -25,13 +25,22 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Thailand Travel Companions &amp; VIP Dinner Dates • 100% Real Photos | FirstModelHub" />
   <meta property="og:description" content="Verified travel companions across Chiang Mai, Khon Kaen, Udon Thani, Chiang Rai, Phuket &amp; Lampang. 100% real photos, pay directly on arrival, zero deposit." />
-  <meta property="og:url" content="https://firstmodelhub.com/index-en">
- <meta name="twitter:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
+ <meta property="og:url" content="https://firstmodelhub.com/index-en">
+  <meta property="og:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
+  <meta property="og:image:secure_url" content="https://firstmodelhub.com/images/firstmodelhub.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FirstModelHub Thailand Travel Companions">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thailand Travel Companions &amp; VIP Dinner Dates • 100% Real Photos | FirstModelHub">
+  <meta name="twitter:description" content="Verified travel companions across Chiang Mai, Khon Kaen, Udon Thani, Chiang Rai, Phuket &amp; Lampang. 100% real photos, pay on arrival, zero deposit.">
+  <meta name="twitter:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
 
 
 <link rel="icon" href="/images/favicon.ico" sizes="any">
 <link rel="icon" type="image/webp" sizes="32x32" href="/images/favicon-32x32.webp">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="92x92" href="/images/favicon-92x92.png">
 <link rel="icon" type="image/png" sizes="180x180" href="/images/favicon-180x180.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -40,9 +49,28 @@
   <link rel="preconnect" href="https://res.cloudinary.com">
   <link rel="dns-prefetch" href="https://res.cloudinary.com">
   
-  <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+ <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
-   <link rel="stylesheet" href="styles.css?v=v_20261126_33">
+  
+  <style>
+    @font-face {
+      font-family: 'Prompt';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/fonts/prompt-v11-latin_thai-regular.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Prompt';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('/fonts/prompt-v11-latin_thai-700.woff2') format('woff2');
+    }
+  </style>
+
+  <link rel="modulepreload" href="/main.js?v=v_20261205_01">
+  <link rel="stylesheet" href="/styles.css?v=v_20261205_01">
 
   <script type="speculationrules">
   {
@@ -531,8 +559,8 @@
       </div>
     </section>
 
-    <section id="map-section" aria-label="Service Areas Map" style="min-height: 350px;">
-      <iframe id="google-map" src="https://maps.google.com/maps?q=Thailand&t=&z=6&ie=UTF8&iwloc=&output=embed" title="FirstModelHub Service Areas Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width: 100%; height: 100%; border: 0; min-height: 350px;"></iframe>
+   <section id="map-section" aria-label="Service Areas Map" style="min-height: 350px;">
+      <iframe id="google-map" src="about:blank" data-src="https://maps.google.com/maps?q=Thailand&t=&z=6&ie=UTF8&iwloc=&output=embed" title="FirstModelHub Service Areas Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width: 100%; height: 100%; border: 0; min-height: 350px;"></iframe>
     </section>
   </main>
 
@@ -555,9 +583,25 @@
             <button type="button" id="clear-search-btn" style="display: none;" aria-label="Clear search input"><i class="fas fa-times-circle"></i></button>
             <div id="search-suggestions" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; z-index: 50;"></div>
           </div>
-          <div class="search-control">
+         <div class="search-control">
             <select id="search-province" name="province" class="search-select-field" aria-label="Select Province">
               <option value="">🗺️ Select Province (All 6 Active)</option>
+            </select>
+          </div>
+          <div class="search-control">
+            <select id="search-zone" name="zone" class="search-select-field" aria-label="Select Zone">
+              <option value="">📍 All Zones</option>
+            </select>
+          </div>
+          <div class="search-control">
+            <select id="search-style" name="style" class="search-select-field" aria-label="Select Style">
+              <option value="">💖 All Styles (#GFE, #EN)</option>
+              <option value="ฟิวแฟน">💖 Girlfriend Exp. (GFE)</option>
+              <option value="ตรงปก">✦ 100% Real Match</option>
+              <option value="เอ็นเตอร์เทน">🥂 Party Host (EN VIP)</option>
+              <option value="ตัวเล็ก">🎀 Petite &amp; Cute</option>
+              <option value="ผิวขาว">✨ Fair Skin</option>
+              <option value="ค้างคืน">🌙 Overnight</option>
             </select>
           </div>
           <div class="search-control">
@@ -1009,7 +1053,7 @@
     }
 
     // Load main.js after window.profilesData is ready
-    await import("/main.js?v=v_20261115_54");
+    await import("/main.js?v=v_20261205_01");
 
     patchEnglishSections();
     const displayAreaEl = document.getElementById("profiles-display-area");
@@ -1026,10 +1070,10 @@
     }
   </script>
 
-  <script>
+ <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261126_01';
+        const CURRENT_SW_VER = 'v_20261205_01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

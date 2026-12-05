@@ -5,28 +5,29 @@ function parseRateToNumber(rate) {
   if (str.includes("ฟรี") || str === "free") return 0;
   if (str.includes("ตกลง") || str.includes("สอบถาม")) return 1500;
 
-  if (str.includes("k")) {
-    const floatVal = parseFloat(str.replace(/[^0-9.]/g, ""));
-    return isNaN(floatVal) ? 1500 : Math.round(floatVal * 1000);
+  const kMatch = str.match(/(\d+(?:\.\d+)?)\s*k\b/i);
+  if (kMatch) {
+    const floatVal = parseFloat(kMatch[1]);
+    return isNaN(floatVal) || floatVal <= 0 ? 1500 : Math.round(floatVal * 1000);
   }
 
-  const pricePart = str.split(/[\/\(\s]/)[0];
-  const cleanDigits = pricePart.replace(/\D/g, "");
-  const num = parseInt(cleanDigits, 10);
+  const pricePart = str.split(/[-–\/\(\s]/)[0].replace(/,/g, "");
+  const digitMatch = pricePart.match(/\d+/) || str.replace(/,/g, "").match(/\d+/);
+  const num = digitMatch ? parseInt(digitMatch[0], 10) : NaN;
   if (isNaN(num) || num <= 0) return 1500;
 
-  if (num < 10) return num * 1000;              // กรอก 2 -> 2000
-  if (num >= 10 && num < 100) return num * 100; // กรอก 15 -> 1500 (แก้บั๊ก 150.-)
-  if (num < 500) return num * 10;               // กรอก 150 -> 1500
+  if (num < 10) return num * 1000;
+  if (num < 100) return num * 100;
+  if (num < 500) return num * 10;
   return num;
 }
 window.parseRateToNumber = parseRateToNumber;
 
 
-// 🟢 คำนวณเวลาสดฝั่ง Client (แก้ปัญหาเวลาค้างจาก CDN Cache)
 function updateLiveRelativeTimestamps() {
   const elements = document.querySelectorAll("time.fmh-relative-time");
   if (!elements || elements.length === 0) return;
+  const enMode = document.documentElement.lang === "en" || window.location.pathname.includes("-en");
   const now = Date.now();
   elements.forEach((el) => {
     const dt = el.getAttribute("datetime");
@@ -34,17 +35,19 @@ function updateLiveRelativeTimestamps() {
     const time = new Date(dt).getTime();
     if (isNaN(time)) return;
     const diffMin = Math.floor((now - time) / (1000 * 60));
-    let text = "วันนี้";
-    if (diffMin < 5) text = "ออนไลน์เมื่อสักครู่";
-    else if (diffMin < 60) text = `อัปเดตเมื่อ ${diffMin} นาทีที่แล้ว`;
+    let text = enMode ? "Today" : "วันนี้";
+    if (diffMin < 5) text = enMode ? "Active just now" : "ออนไลน์เมื่อสักครู่";
+    else if (diffMin < 60) text = enMode ? `Updated ${Math.max(1, diffMin)} mins ago` : `อัปเดตเมื่อ ${Math.max(1, diffMin)} นาทีที่แล้ว`;
     else {
       const diffHours = Math.floor(diffMin / 60);
-      if (diffHours < 24) text = `อัปเดตเมื่อ ${diffHours} ชั่วโมงที่แล้ว`;
+      if (diffHours < 24) text = enMode ? `Updated ${diffHours} hrs ago` : `อัปเดตเมื่อ ${diffHours} ชั่วโมงที่แล้ว`;
       else {
         const diffDays = Math.floor(diffHours / 24);
-        if (diffDays === 1) text = "อัปเดตเมื่อวานนี้";
-        else if (diffDays < 7) text = `อัปเดตเมื่อ ${diffDays} วันที่แล้ว`;
-        else text = `อัปเดตเมื่อ ${new Date(time).toLocaleDateString("th-TH", { day: "numeric", month: "short" })}`;
+        if (diffDays === 1) text = enMode ? "Updated yesterday" : "อัปเดตเมื่อวานนี้";
+        else if (diffDays < 7) text = enMode ? `Updated ${diffDays} days ago` : `อัปเดตเมื่อ ${diffDays} วันที่แล้ว`;
+        else text = enMode
+          ? `Updated ${new Date(time).toLocaleDateString("en-US", { day: "numeric", month: "short" })}`
+          : `อัปเดตเมื่อ ${new Date(time).toLocaleDateString("th-TH", { day: "numeric", month: "short" })}`;
       }
     }
     if (el.textContent !== text) el.textContent = text;
@@ -72,6 +75,34 @@ async function fetchSupabaseRest(endpoint) {
   }
 }
 
+async function fetchAllSupabaseProfiles(maxRows = 5000) {
+  const PAGE_SIZE = 1000;
+  const allRows = [];
+  for (let from = 0; from < maxRows; from += PAGE_SIZE) {
+    try {
+      const res = await fetch(
+        `${SUPABASE_REST_URL}/profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc,created_at.desc,id.desc`,
+        {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Range: `${from}-${from + PAGE_SIZE - 1}`
+          }
+        }
+      );
+      if (!res.ok) break;
+      const chunk = await res.json();
+      if (!Array.isArray(chunk) || chunk.length === 0) break;
+      allRows.push(...chunk);
+      if (chunk.length < PAGE_SIZE) break;
+    } catch (e) {
+      console.warn("Supabase paginated fetch error:", e);
+      break;
+    }
+  }
+  return allRows;
+}
+
 (function () {
   "use strict";
 
@@ -82,10 +113,18 @@ async function fetchSupabaseRest(endpoint) {
     chiangmai: "Chiang Mai",
     chiangrai: "Chiang Rai",
     lampang: "Lampang",
+    lamphun: "Lamphun",
+    phitsanulok: "Phitsanulok",
+    bangkok: "Bangkok",
+    chonburi: "Chonburi / Pattaya",
     "khon-kaen": "Khon Kaen",
     khonkaen: "Khon Kaen",
     phuket: "Phuket",
     udonthani: "Udon Thani",
+    ayutthaya: "Ayutthaya",
+    korat: "Nakhon Ratchasima",
+    songkhla: "Hat Yai / Songkhla",
+    suratthani: "Surat Thani / Samui",
     national: "Nationwide (Thailand)"
   };
 
@@ -222,48 +261,40 @@ async function fetchSupabaseRest(endpoint) {
   };
 
   function sanitizeThaiText(text) {
-  if (!text || typeof text !== "string") return "";
-  return text
-   
-    .replace(/[\uD800-\uDFFF\uFFFD]/g, "")
-    .replace(/[જ⁀➴˚༘⋆🫦🌷͙֒🔥💥💦🐻‍❄️ྀི₊✮⸜⸝✧✦⁺]+/g, " ")
-    .replace(/\.{2,}/g, " ")
-    .replace(/ฟิลแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
-  
-    .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
-   
-    .replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g, "$1")
-    .replace(/พาพับ/g, "พายัพ")
-    .replace(/🚨/g, "")
-    .replace(/เจ็+ดยอด/g, "เจ็ดยอด")
-    .replace(/นิมาน/g, "นิมมาน")
-    .replace(/(โซน|ย่าน|แถว|พัก|อยู่)\s*นิทาน/g, "$1นิมมาน") // แก้เสียงเพี้ยนเฉพาะตอนพูดถึงสถานที่
-    .replace(/ไกล้เคียง|ใกล้เครยง/g, "ใกล้เคียง")
-    .replace(/ไม่มีมีดจำ/g, "ไม่มีมัดจำ")
-    .replace(/ฟิวแฟว|ฟิวเเฟน/g, "ฟิวแฟน")
-    .replace(/ได้ค่ะได้ค่ะ/g, "ได้ค่ะ")
-    .replace(/ตรงปก\s*💯?\s*%/g, "ตรงปก 100%")
-    
-    // 3. กรองคำล่อแหลมแบบ SafeSearch Compliant
-    .replace(/ฟรีถุงยาง!?/gi, "")
-    .replace(/ฟรีแตกบนตัว!?/gi, "")
-    .replace(/จู๋\s*ทำ\s*(\+\s*\d+)?(\.-)?/gi, "")
-    .replace(/(69|➏➒|อมสด|ดูดสด|เอาร่องนม|จูบแลกลิ้น|แตกใน)/gi, "")
-   .replace(/(พร้อม|มี)?อาบน้ำด้วยกัน/gi, "")
-    .replace(/(มีอารมร่วม|มีอารมณ์?ร่วม)/gi, "ดูแลเป็นกันเอง")
-    
-    // 🟢 ดักจับคำว่า "น้ำ" ทุกรูปแบบ (เว้นคำว่า น้ำหนัก, น้ำมัน ฯลฯ)
-    .replace(/[\d๑-๙]+\s*น้ำ(?!หนัก|มัน|หอม|ตก|ใส|ดื่ม|แข็ง|ตาล|พริก)(\s*\/?\s*[\d๑-๙]+\s*ชม\.?)?/gi, "1 ชม.")
-    
-    // 4. จัดระเบียบคำซ้ำ
-    .replace(/(บริการดูแลสไตล์ฟิวแฟน\s*)+/gi, "")
-    .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
-    
-    // 5. ล้างเศษเครื่องหมายวรรคตอนและช่องว่าง
-    .replace(/([!*~_·\-\/])\s*\1+/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+    if (!text || typeof text !== "string") return "";
+    return text
+      .normalize("NFKC")
+      .replace(/ตรงปก\s*💯\s*%?/g, "ตรงปก 100%")
+      .replace(/ตรงปก\s*100\s*%/g, "ตรงปก 100%")
+      .replace(/ตรงปก\s*%/g, "ตรงปก 100%")
+      .replace(/การันตรี/g, "การันตี")
+      .replace(/[\uD800-\uDFFF\uFFFD]/g, "")
+      .replace(/[જ⁀➴˚༘⋆🫦🌷͙֒🔥💥💦🐻‍❄️ྀི₊✮⸜⸝✧✦⁺]+/g, " ")
+      .replace(/\.{2,}/g, " ")
+      .replace(/ฟิลแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
+      .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
+      .replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g, "$1")
+      .replace(/พาพับ/g, "พายัพ")
+      .replace(/🚨/g, "")
+      .replace(/เจ็+ดยอด/g, "เจ็ดยอด")
+      .replace(/นิมาน/g, "นิมมาน")
+      .replace(/(โซน|ย่าน|แถว|พัก|อยู่)\s*นิทาน/g, "$1นิมมาน")
+      .replace(/ไกล้เคียง|ใกล้เครยง/g, "ใกล้เคียง")
+      .replace(/ไม่มีมีดจำ/g, "ไม่มีมัดจำ")
+      .replace(/ได้ค่ะได้ค่ะ/g, "ได้ค่ะ")
+      .replace(/ฟรีถุงยาง!?/gi, "")
+      .replace(/ฟรีแตกบนตัว!?/gi, "")
+      .replace(/จู๋\s*ทำ\s*(\+\s*\d+)?(\.-)?/gi, "")
+      .replace(/(69|➏➒|อมสด|ดูดสด|เอาร่องนม|จูบแลกลิ้น|แตกใน)/gi, "")
+      .replace(/((พร้อม|มี)\s*)?อาบน้ำ(\s*ด้วยกัน)?/gi, "")
+      .replace(/(มีอารมร่วม|มีอารมณ์?ร่วม)/gi, "ดูแลเป็นกันเอง")
+      .replace(/[\d๑-๙]+\s*น้ำ(?!หนัก|มัน|หอม|ตก|ใส|ดื่ม|แข็ง|ตาล|พริก)(\s*\/?\s*[\d๑-๙]+\s*ชม\.?)?/gi, "1 ชม.")
+      .replace(/(บริการดูแลสไตล์ฟิวแฟน\s*)+/gi, "")
+      .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
+      .replace(/([!*~_·\-\/])\s*\1+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
   function formatDisplayName(name) {
     if (!name || typeof name !== "string") return "";
@@ -295,23 +326,14 @@ async function fetchSupabaseRest(endpoint) {
   }
 
   function formatLuxuryRate(rate) {
-  if (!rate) return "1.5k";
-  const str = String(rate).trim().toLowerCase();
-  if (str.includes("k")) {
-    const floatVal = parseFloat(str.replace(/[^0-9.]/g, ""));
-    return isNaN(floatVal) ? "1.5k" : `${floatVal}k`;
+    const num = parseRateToNumber(rate);
+    if (num === 0) return isEN ? "Free" : "ฟรี";
+    if (num >= 1000) {
+      const kVal = num / 1000;
+      return (kVal % 1 === 0 ? kVal : kVal.toFixed(1)) + "k";
+    }
+    return String(num);
   }
-  const cleanIntStr = str.split(".")[0].replace(/\D/g, "");
-  let num = parseInt(cleanIntStr, 10);
-  if (isNaN(num) || num <= 0) return "1.5k";
-  if (num < 10) num = num * 1000;
-  if (num < 500) num = num * 10;
-  if (num >= 1000) {
-    const kVal = num / 1000;
-    return (kVal % 1 === 0 ? kVal : kVal.toFixed(1)) + "k";
-  }
-  return String(num);
-}
 
 function optimizeImg(imagePath, mode = "card") {
   const DEFAULT_FALLBACK_IMG = "https://firstmodelhub.com/images/firstmodelhub.webp";
@@ -476,7 +498,9 @@ window.optimizeImg = optimizeImg;
     }
 
     const rawAge = raw.a || raw.age || raw.profile_age;
-    const cleanAge = rawAge && !["-", "0", "ไม่ระบุ"].includes(String(rawAge).trim()) ? String(rawAge).replace(/\D/g, "") : "";
+    const rawAgeDigits = rawAge && !["-", "0", "ไม่ระบุ"].includes(String(rawAge).trim()) ? String(rawAge).replace(/\D/g, "") : "";
+    const parsedAgeNum = parseInt(rawAgeDigits, 10);
+    const cleanAge = (!isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65) ? String(parsedAgeNum) : "";
     const resolvedAge = cleanAge;
     const ageDisplay = cleanAge ? (isEN ? `${cleanAge} yrs` : `${cleanAge} ปี`) : "";
     const rawHeight = raw.height || raw.profile_height;
@@ -1097,6 +1121,9 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       ? (PROVINCE_EN_MAP[resolvedSlug] || "Thailand") 
       : (isAllOrNational ? "ทั่วไทย" : appState.provincesMap.get(resolvedSlug) || "ทั่วไทย");
 
+    if (zoneDropdownEl) {
+      window.currentZoneSlug = (zoneDropdownEl.value || "").trim();
+    }
     renderDisplayArea(results, activeProvince !== "all" || Boolean(currentCriteria.text) || Boolean(currentCriteria.zone) || appState.activePillTag !== "all", totalMatchingCount);
     appState.currentFilters = currentCriteria;
     appState.filteredProfiles = results;
@@ -1177,10 +1204,16 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
 
     if (isHomeView && alreadyHasCards) {
       domCache.featuredSection.classList.remove("hidden");
+      appState.featuredIds = new Set(
+        Array.from(domCache.featuredContainer.querySelectorAll(".profile-card-new"))
+          .map(el => String(el.getAttribute("data-profile-id") || ""))
+          .filter(Boolean)
+      );
     } else if (isHomeView) {
       const rawFeatured = appState.allProfiles.filter(p => p.isfeatured || p.is_featured);
       const featuredList = rawFeatured.length > 0 ? rawFeatured.slice(0, 8) : appState.allProfiles.slice(0, 6);
       const hasFeatured = featuredList.length > 0;
+      appState.featuredIds = new Set(featuredList.map(p => String(p.id)));
 
       domCache.featuredSection.classList.toggle("hidden", !hasFeatured);
       if (hasFeatured && domCache.featuredContainer) {
@@ -1188,6 +1221,7 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
       }
     } else {
       domCache.featuredSection.classList.add("hidden");
+      appState.featuredIds = new Set();
     }
   }
 
@@ -1195,7 +1229,13 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
   if (!profiles || profiles.length === 0) {
     domCache.profilesDisplayArea.innerHTML = "";
     if (domCache.noResultsMessage) {
-      domCache.noResultsMessage.innerHTML = `
+      domCache.noResultsMessage.innerHTML = isEN ? `
+        <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+          <i class="fas fa-search" style="font-size: 32px; color: var(--violet-main); margin-bottom: 12px;"></i>
+          <p style="font-size: 14px; font-weight: 700; color: #140F22; margin: 0 0 6px 0;">No profiles found matching your filters</p>
+          <p style="font-size: 12px; color: #64748B; margin: 0;">Try clearing filters or selecting another province.</p>
+        </div>
+      ` : `
         <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
           <i class="fas fa-search" style="font-size: 32px; color: var(--violet-main); margin-bottom: 12px;"></i>
           <p style="font-size: 14px; font-weight: 700; color: #140F22; margin: 0 0 6px 0;">ไม่พบโปรไฟล์ตรงกับเงื่อนไขการค้นหา</p>
@@ -1234,10 +1274,15 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
     if (searchKeyword) {
       sectionTitle = isEN ? `🔍 Results for "${escapeHTML(searchKeyword)}"` : `🔍 ผลการค้นหา "${escapeHTML(searchKeyword)}"`;
     } else if (appState.activePillTag && appState.activePillTag !== "all") {
-      sectionTitle = `✨ หมวดหมู่: <span class="province-name-highlight">#${escapeHTML(appState.activePillTag)}</span>`;
+      sectionTitle = isEN
+        ? `✨ Style: <span class="province-name-highlight">#${escapeHTML(appState.activePillTag)}</span>`
+        : `✨ หมวดหมู่: <span class="province-name-highlight">#${escapeHTML(appState.activePillTag)}</span>`;
     }
 
-    const countBadgeText = `${typeof totalCountOverride === "number" ? totalCountOverride : profiles.length} โปรไฟล์`;
+    const numMatch = typeof totalCountOverride === "number" ? totalCountOverride : profiles.length;
+    const countBadgeText = isEN ? `${numMatch} Profiles` : `${numMatch} โปรไฟล์`;
+
+    
     const wrapper = document.createElement("div");
     wrapper.className = "section-content-wrapper";
     wrapper.style.cssText = "margin-top: 24px; margin-bottom: 14px; width: 100%; box-sizing: border-box;";
@@ -1266,11 +1311,8 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
       if (!a.isfeatured && b.isfeatured) return 1;
       return 0;
     });
-    const featuredIds = new Set(
-      Array.from(document.querySelectorAll("#featured-profiles-container .profile-card-new"))
-        .map(el => String(el.getAttribute("data-profile-id") || ""))
-        .filter(Boolean)
-    );
+    const featuredIds = appState.featuredIds || new Set();
+    
     const feedProfiles = deduplicateProfilesByName(
       sortedProfiles.filter(p => !featuredIds.has(String(p.id)))
     );
@@ -1548,7 +1590,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
       matchedProfiles.forEach(p => {
         const avatar = p.images && p.images[0] ? p.images[0].src : DEFAULT_FALLBACK_IMG;
         popoverHtml += `
-          <div class="suggestion-item" data-action="suggestion" data-slug="${encodeURIComponent(p.slug || p.id)}" data-is-profile="true" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.04); transition: background 0.2s;" onmouseover="this.style.background='#EFE9F8'" onmouseout="this.style.background='transparent'">
+          <div class="suggestion-item" data-action="suggestion" data-slug="${escapeHTML(String(p.slug || p.id))}" data-is-profile="true" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.04); transition: background 0.2s;" onmouseover="this.style.background='#EFE9F8'" onmouseout="this.style.background='transparent'">
               <img src="${avatar}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(124,58,237,0.15);">
               <div style="flex: 1; min-width: 0; text-align: left;">
                   <div style="font-size: 13px; font-weight: 800; color: #0D081B;">${escapeHTML(p.displayName || p.name)}</div>
@@ -1667,14 +1709,18 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     article.setAttribute("data-profile-slug", p.slug || p.id);
     article.style.cssText = "aspect-ratio: 3/4.2; display: flex; flex-direction: column;"; 
 
+    const srcsetAttr = (rawPath && imgSrc.includes("res.cloudinary.com"))
+      ? `srcset="${imgSrc.replace("w_320,h_448", "w_240,h_336")} 240w, ${imgSrc} 320w, ${imgSrc.replace("w_320,h_448", "w_480,h_672")} 480w"`
+      : "";
+
     article.innerHTML = `
-     <img src="${imgSrc}" 
+     <img src="${imgSrc}" ${srcsetAttr}
        alt="${escapeHTML(richAltText)}" 
-       width="400" 
-       height="560" 
+       width="320" 
+       height="448" 
        class="profile-card-img" 
-       sizes="(max-width: 600px) 48vw, (max-width: 1024px) 33vw, 300px"
-           style="width: 100%; height: 100%; object-fit: cover; aspect-ratio: 400/560;" 
+       sizes="(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 240px"
+           style="width: 100%; height: 100%; object-fit: cover; aspect-ratio: 320/448;" 
            loading="${index < 2 ? "eager" : "lazy"}"
            fetchpriority="auto"
            decoding="async" 
@@ -1709,7 +1755,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
 
           <div class="profile-card-title-row"> 
             <strong class="profile-card-name">${escapeHTML(modelName)}</strong> 
-            <span class="profile-card-age-tag">${ageDisplay}</span> 
+            ${ageDisplay ? `<span class="profile-card-age-tag">${escapeHTML(ageDisplay)}</span>` : ""}
           </div>
           <div class="profile-card-bottom-row">
               <span class="profile-card-location" title="${escapeHTML(rawLoc)}">
@@ -1990,6 +2036,28 @@ async function renderProfilesBatch(containerEl, profilesList, renderId) {
   }
   
 function generateModalPersonaBox(profile, displayName, provName, zoneName) {
+  const isEnMode = document.documentElement.lang === "en" || window.location.pathname.includes("-en");
+  if (isEnMode) {
+    return `
+      <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569;">
+          <div style="display: flex; align-items: flex-start; gap: 8px;">
+            <i class="fas fa-heart" style="color: #E11D48; width: 14px; text-align: center; margin-top: 3px;"></i>
+            <span><strong>Style:</strong> Girlfriend Experience (GFE) — attentive, friendly, polite, and unrushed companionship for dinner dates or private time.</span>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 8px;">
+            <i class="fas fa-map-marker-alt" style="color: #7C3AED; width: 14px; text-align: center; margin-top: 3px;"></i>
+            <span><strong>Service Area:</strong> Standby in ${escapeHTML(provName)} — available for hotel &amp; condo outcall.</span>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 8px;">
+            <i class="fas fa-shield-alt" style="color: #059669; width: 14px; text-align: center; margin-top: 3px;"></i>
+            <span><strong>Safety Policy:</strong> Pay in person upon meeting (100% zero advance deposit). Free cancellation if photos do not match.</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   let rawPersonalDesc = (profile._sanitized ? (profile.description || "") : sanitizeThaiText(profile.description || ""))
     .replace(/เรทราคา|รายละเอียดค่ะ|1500\/1/gi, "")
     .replace(/[ฃ͡➴˚˳*•ㅅ•づ♡]+/g, "")
@@ -2066,16 +2134,14 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const wasAlreadyOpen = isLightboxCurrentlyOpen;
     isLightboxCurrentlyOpen = true;
 
-    lightboxEl.style.removeProperty("display");
+    lightboxEl.style.display = "flex";
     lightboxEl.style.transition = "opacity 0.18s ease";
     lightboxEl.style.visibility = "visible";
     lightboxEl.style.pointerEvents = "auto";
     lightboxEl.setAttribute("aria-hidden", "false");
     lightboxEl.classList.add("active");
     lightboxEl.style.opacity = "1";
-    if (getComputedStyle(lightboxEl).display === "none") {
-      lightboxEl.style.display = "flex";
-    }
+    
 
     if (contentWrapperEl) {
       contentWrapperEl.style.transition = "none";
@@ -2148,23 +2214,32 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const heroImg = document.getElementById("lightboxHeroImage");
     if (heroImg) {
-      heroImg.style.opacity = "0.3"; // ซ่อนรูปคนก่อนหน้าทันที ไม่ให้เกิดจังหวะภาพแวบ
-      heroImg.style.transform = "scale(0.98)";
       const firstPhoto = currentActivePhotoList[0] || {};
-      const optimizedModalSrc = firstPhoto.fullSrc || firstPhoto.cardSrc || firstPhoto.src || fallbackImg;
+      const instantSrc = firstPhoto.cardSrc || firstPhoto.src || fallbackImg;
+      const hiResSrc = firstPhoto.fullSrc || instantSrc;
 
-      heroImg.onload = function() {
-        this.style.opacity = "1";
-        this.style.transform = "scale(1)";
-      };
+      heroImg.onload = null;
       heroImg.onerror = function() {
         this.onerror = null;
-        this.src = firstPhoto.src || fallbackImg;
-        this.style.opacity = "1";
-        this.style.transform = "scale(1)";
+        this.src = fallbackImg;
       };
-      heroImg.src = optimizedModalSrc;
-      heroImg.alt = `${displayName} เพื่อนเที่ยวฟิวแฟน${pProvText} โซน${primaryZone} ตรงปก 100% - FirstModelHub`;
+      heroImg.style.opacity = "1";
+      heroImg.style.transform = "scale(1)";
+      heroImg.src = instantSrc;
+      heroImg.alt = isEn
+        ? `${displayName} VIP Companion in ${pProvText} - FirstModelHub`
+        : `${displayName} เพื่อนเที่ยวฟิวแฟน${pProvText} โซน${primaryZone} ตรงปก 100% - FirstModelHub`;
+
+      if (hiResSrc && hiResSrc !== instantSrc) {
+        const currentSid = window.__lightboxSessionId;
+        const hiLoader = new Image();
+        hiLoader.onload = () => {
+          if (window.__lightboxSessionId === currentSid && isLightboxCurrentlyOpen) {
+            heroImg.src = hiResSrc;
+          }
+        };
+        hiLoader.src = hiResSrc;
+      }
     }
 
     // ⚡ 6. แสดงข้อมูลสเปกเฉพาะที่มีจริง + อัตราค่าบริการ
@@ -2204,19 +2279,19 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       const rateOvernight = Math.round((rateNum * 4.5) / 500) * 500;
       ratesGrid.innerHTML = `
         <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">1 ชม.</div>
+          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "1 Hr." : "1 ชม."}</div>
           <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateNum.toLocaleString()}.-</strong>
         </div>
         <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">2 ชม. <span style="font-size: 9px; color:#8B5CF6;">(ประมาณการ)</span></div>
+          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "2 Hrs." : "2 ชม."} <span style="font-size: 9px; color:#8B5CF6;">${isEn ? "(Est.)" : "(ประมาณการ)"}</span></div>
           <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rate2Hrs.toLocaleString()}.-</strong>
         </div>
         <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">ค้างคืน <span style="font-size: 9px; color:#8B5CF6;">(เริ่มต้น)</span></div>
+          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "Overnight" : "ค้างคืน"} <span style="font-size: 9px; color:#8B5CF6;">${isEn ? "(From)" : "(เริ่มต้น)"}</span></div>
           <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateOvernight.toLocaleString()}.-</strong>
         </div>
       `;
-    }
+      }
 
     
     const rawLine = String(profile.line_id || profile.lineId || profile.line || "").trim();
@@ -2244,7 +2319,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" onclick="window.trackLineClick('${profile.id}')" class="lightbox-line-cta" style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; padding: 12px 14px;">
               <i class="fab fa-line" style="font-size: 18px; flex-shrink: 0;"></i>
               <span style="font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${lineBtnText}</span>
-              <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">จ่ายหน้างาน</span>
+              <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
           </a>
           <button type="button" onclick="window.shareProfile('${escapeHTML(displayName)}', '${canonicalProfileUrl}')" aria-label="แชร์โปรไฟล์" style="width: 48px; height: 48px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
               <i class="fas fa-share-alt" style="font-size: 16px;"></i>
@@ -2341,7 +2416,11 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       const faqList = document.getElementById("lightboxFaqList");
       if (faqSection && faqList) {
         faqSection.style.display = "block";
-        const modelFaqs = [
+        const modelFaqs = isEn ? [
+          { q: `How do I pay when meeting ${displayName}?`, a: `Pay directly in cash or transfer to ${displayName} upon meeting in person. Zero advance deposit is required.` },
+          { q: `What if she doesn't match her photos?`, a: `We guarantee 100% photo accuracy. You may decline and cancel immediately upon arrival at zero cost.` },
+          { q: `Is hotel or condo outcall available in ${pProvText}?`, a: `Yes, ${displayName} is available for hotel and condominium outcall in ${pProvText}.` }
+        ] : [
           { q: `นัดพบ${displayName} มีขั้นตอนการชำระเงินอย่างไร?`, a: `สามารถชำระเงินสดหรือโอนตรงให้น้องตอนเจอตัวจริงหน้างานได้เลยค่ะ ทางระบบไม่มีนโยบายโอนมัดจำล่วงหน้า เพื่อความสบายใจ 100% ค่ะ` },
           { q: `หากน้องเดินทางมาถึงแล้วไม่ตรงปก ทำอย่างไรได้บ้าง?`, a: `หากตรวจสอบแล้วตัวจริงไม่ตรงตามรูปโปรไฟล์ สามารถปฏิเสธและยกเลิกงานหน้างานได้ทันทีโดยไม่มีค่าใช้จ่ายใดๆ ทั้งสิ้นค่ะ` },
           { q: `พิกัดโซน${primaryZone} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} สแตนด์บายอยู่ในโซน${primaryZone} (${pProvText}) มีทั้งห้องส่วนตัวและพร้อมเดินทางไปหาที่โรงแรมหรือคอนโดอย่างรวดเร็วค่ะ` }
@@ -2695,7 +2774,11 @@ function initDockAutoHide() {
       let slugVal = decodeURIComponent(sidelineMatch[1]).trim();
       appState.currentProfileSlug = slugVal;
 
-      const foundProfile = getOrNormalizeProfile(slugVal, slugVal);
+      let foundProfile = getOrNormalizeProfile(slugVal, slugVal);
+      if (!foundProfile && typeof window.__hydrateRemainingProfiles === "function") {
+        await window.__hydrateRemainingProfiles();
+        foundProfile = getOrNormalizeProfile(slugVal, slugVal);
+      }
       if (foundProfile) {
         window.openLightboxModal(foundProfile);
       }
@@ -2833,12 +2916,17 @@ function initDockAutoHide() {
     domCache.resetSearchBtn = document.getElementById("reset-search-btn");
     domCache.featuredSection = document.getElementById("featured-profiles");
     domCache.featuredContainer = document.getElementById("featured-profiles-container");
-    const initialQueryQ = new URLSearchParams(window.location.search).get("q");
-if (domCache.searchInput && initialQueryQ) {
-  domCache.searchInput.value = initialQueryQ;
-  const clearBtn = document.getElementById("clear-search-btn");
-  if (clearBtn) clearBtn.style.display = "block";
-}
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialQueryQ = urlParams.get("q");
+    const initialQueryZone = urlParams.get("zone");
+    if (initialQueryZone && !window.currentZoneSlug) {
+      window.currentZoneSlug = initialQueryZone.trim();
+    }
+    if (domCache.searchInput && initialQueryQ) {
+      domCache.searchInput.value = initialQueryQ;
+      const clearBtn = document.getElementById("clear-search-btn");
+      if (clearBtn) clearBtn.style.display = "block";
+    }
 
     const menuToggleBtn = document.getElementById("menu-toggle");
     const sidebarMenuEl = document.getElementById("sidebar-menu");
@@ -3179,11 +3267,19 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
 
       const CLIENT_PROV_RULES = [
         { key: "chiangmai", kw: ["เชียงใหม่", "นิมมาน", "เจ็ดยอด", "สันติธรรม", "ช้างเผือก", "หลัง มช", "หน้า มช", "มช.", "ห้วยแก้ว", "สันทราย", "รวมโชค", "พายัพ", "แม่โจ้", "แม่ริม", "หางดง", "ท่าแพ", "คูเมือง", "เซ็นทรัลเฟส"] },
+        { key: "bangkok", kw: ["กรุงเทพ", "กทม", "สุขุมวิท", "รัชดา", "ห้วยขวาง", "ลาดพร้าว", "ทองหล่อ", "เอกมัย", "สาทร", "บางนา", "สีลม", "พระราม", "อารีย์"] },
+        { key: "chonburi", kw: ["ชลบุรี", "พัทยา", "บางแสน", "ศรีราชา", "จอมเทียน", "อมตะนคร", "แหลมฉบัง", "บ่อวิน"] },
         { key: "khon-kaen", kw: ["ขอนแก่น", "กังสดาล", "หลัง มข", "หน้า มข", "ม.ขอนแก่น", "บึงแก่นนคร", "โนนม่วง", "ม.ภาค", "เซ็นทรัลขอนแก่น", "ศิลา"] },
-        { key: "udonthani", kw: ["อุดรธานี", "อุดร", "ud town", "ยูดี", "หนองประจักษ์", "บ้านจาน", "โพศรี", "ทุ่งศรีเมือง", "เซ็นทรัลอุดร", "รังษิณา", "ไฮเทค"] },
+        { key: "udonthani", kw: ["อุดรธานี", "อุดร", "ud town", "ยูดี", "หนองประจักษ์", "บ้านจาน", "บ้านจั่น", "โพศรี", "ทุ่งศรีเมือง", "เซ็นทรัลอุดร", "รังษิณา", "ไฮเทค"] },
         { key: "chiangrai", kw: ["เชียงราย", "บ้านดู่", "มฟล", "แม่ฟ้าหลวง", "แม่สาย", "รอบเวียง", "หอนาฬิกา", "ริมกก", "เด่นห้า"] },
         { key: "lampang", kw: ["ลำปาง", "สวนดอก", "สบตุ๋ย", "ม.ราชภัฏลำปาง", "ราชภัฏลำปาง", "เกาะคา", "อัศวิน", "กาดกองต้า"] },
-        { key: "phuket", kw: ["ภูเก็ต", "ป่าตอง", "กะทู้", "ฉลอง", "กะรน", "กะตะ", "บางเทา", "ราไวย์", "เชิงทะเล", "กมลา"] }
+        { key: "lamphun", kw: ["ลำพูน", "นิคมลำพูน", "เวียงยอง", "ป่าซาง", "เหมืองง่า", "บ้านกลาง"] },
+        { key: "phitsanulok", kw: ["พิษณุโลก", "รอบ มน", "มน.", "ม.นเรศวร", "ท่าโพธิ์", "สมอแข", "ท็อปแลนด์"] },
+        { key: "phuket", kw: ["ภูเก็ต", "ป่าตอง", "กะทู้", "ฉลอง", "กะรน", "กะตะ", "บางเทา", "ราไวย์", "เชิงทะเล", "กมลา"] },
+        { key: "korat", kw: ["โคราช", "นครราชสีมา", "มทส", "ปากช่อง", "เขาใหญ่", "จอหอ"] },
+        { key: "songkhla", kw: ["หาดใหญ่", "สงขลา", "ม.อ.", "ลีการ์เดนส์", "ด่านนอก", "คอหงส์"] },
+        { key: "suratthani", kw: ["สุราษฎร์", "สมุย", "เกาะสมุย", "เฉวง", "ละไม", "บ่อผุด", "พะงัน"] },
+        { key: "ayutthaya", kw: ["อยุธยา", "โรจนะ", "บางปะอิน", "ประตูชัย", "เสนา"] }
       ];
 
       function detectClientProvince(raw) {
@@ -3256,9 +3352,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
         let rawList = Array.isArray(window.profilesData) ? window.profilesData : null;
 
         if (!rawList || rawList.length === 0) {
-          const data = await fetchSupabaseRest(
-            `profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc,created_at.desc`
-          );
+          const data = await fetchAllSupabaseProfiles();
           if (Array.isArray(data)) rawList = data;
         }
 
@@ -3304,9 +3398,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
             if (window.__hydratePromise) return window.__hydratePromise;
             window.__hydratePromise = (async () => {
               try {
-                const data = await fetchSupabaseRest(
-                  `profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc,created_at.desc`
-                );
+                const data = await fetchAllSupabaseProfiles();
                 if (Array.isArray(data) && data.length > 0) {
                   window.__ssrSanitized = false;
                   const moreValid = filterValidProfiles(data);
@@ -3573,7 +3665,7 @@ const validProfiles = uniqueStoryProfiles
         <div style="font-size: 34px; margin-bottom: 6px;">🔑</div>
         <h3 style="font-size: 16px; font-weight: 900; margin: 0 0 4px 0; color: #FFFFFF;">ADMIN CONTROL HUB</h3>
         <p style="font-size: 11.5px; color: #94A3B8; margin: 0 0 16px 0;">ใส่รหัสผ่านเพื่อสั่งล้างแคช CDN ทั่วโลก</p>
-       <input type="password" id="admin-custom-pin-input" autocomplete="off" maxlength="32" placeholder="••••"style="width: 100%; height: 48px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(124, 58, 237, 0.5); border-radius: 14px; color: #FFFFFF; font-size: 26px; text-align: center; letter-spacing: 10px; outline: none; margin-bottom: 16px; box-sizing: border-box;">
+       <input type="password" id="admin-custom-pin-input" autocomplete="off" maxlength="32" placeholder="••••" style="width: 100%; height: 48px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(124, 58, 237, 0.5); border-radius: 14px; color: #FFFFFF; font-size: 26px; text-align: center; letter-spacing: 10px; outline: none; margin-bottom: 16px; box-sizing: border-box;">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <button type="button" id="admin-pin-cancel-btn" style="height: 44px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #CBD5E1; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer;">ยกเลิก</button>
           <button type="button" id="admin-pin-submit-btn" style="height: 44px; background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); border: none; color: #FFFFFF; border-radius: 12px; font-weight: 900; font-size: 13px; cursor: pointer; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4);">ยืนยัน</button>
@@ -3794,10 +3886,10 @@ const validProfiles = uniqueStoryProfiles
         if (styleSelect) styleSelect.value = "";
 
         const availSelect = document.getElementById("search-availability");
-        if (availSelect) availSelect.value = "all";
+        if (availSelect) availSelect.value = "";
 
         const featSelect = document.getElementById("search-featured");
-        if (featSelect) featSelect.value = "all";
+        if (featSelect) featSelect.value = "";
 
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) sortSelect.value = "featured";
