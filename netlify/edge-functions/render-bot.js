@@ -7,6 +7,7 @@ import {
   detectAccurateProvince,
   MASTER_ZONES,
   resolveZone,
+  normalizeThai,
   sanitizeThaiText,
   escapeHTML,
   stripHTML,
@@ -18,13 +19,13 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261205_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261206_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
 const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
-let GLOBAL_PROFILE_VERSION = `v_20261126_33`;
+let GLOBAL_PROFILE_VERSION = ASSET_VERSION;
 const RAM_CACHE_TTL_MS = 60 * 1000;
 let SETTINGS_CACHE = { map: null, cachedAt: 0 };
 let RELATED_POOL_CACHE = { list: null, cachedAt: 0 };
@@ -180,9 +181,12 @@ function generateSrcSet(imagePath) {
 }
 
 function generateDynamicPersonaDesc(p, displayName, provinceName, zone) {
+  displayName = normalizeThai(displayName);
+  provinceName = normalizeThai(provinceName);
+  zone = normalizeThai(zone);
   let rawPersonalDesc = sanitizeThaiText(p.description || "")
     .replace(/เรทราคา|รายละเอียดค่ะ|1500\/1/gi, "")
-    .replace(/[ฃ͡➴˚˳*•ㅅ•づ♡]+/g, "")
+    .replace(/[͡➴˚˳*•ㅅ•づ♡]+/g, "")
     .trim();
 
   const speechText = (rawPersonalDesc.length >= 8)
@@ -487,8 +491,8 @@ export default async (req, context) => {
       ? sameProv.slice(0, 6)
       : [...sameProv, ...otherProv].slice(0, 6);
 
-    const displayName = `น้อง${(profile.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")}`;
-    const provinceNameThai = profile.provinceThai || PROVINCE_NAME_MAP[provinceKey] || PROVINCE_NAME_MAP[cleanProvinceKey] || "เชียงใหม่";
+    const displayName = `น้อง${normalizeThai((profile.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`;
+    const provinceNameThai = normalizeThai(profile.provinceThai || PROVINCE_NAME_MAP[provinceKey] || PROVINCE_NAME_MAP[cleanProvinceKey] || "เชียงใหม่");
     const provinceHubUrl = `/location/${provinceKey}`;
 
     const allSameProvince = relatedProfiles.every((rp) => {
@@ -504,11 +508,11 @@ export default async (req, context) => {
         <h2 style="color: #7C3AED; font-size: 13.5px; font-weight: 900; margin: 0 0 10px 0; text-align: center;">${relatedHeadingText}</h2>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
           ${relatedProfiles.map((rp) => {
-            const rpName = `น้อง${escapeHTML((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`;
+            const rpName = `น้อง${escapeHTML(normalizeThai((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")))}`;
             const rpSlug = encodeURIComponent(getCanonicalProfileSlug(rp));
             const rpImg = safeOptimizeImg(getProfileMainImage(rp) || "", "related");
             const rpProvKey = detectAccurateProvince(rp);
-            const rpProvName = rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai;
+            const rpProvName = normalizeThai(rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai);
             return `
               <a href="/sideline/${rpSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); display: block; text-align: center; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
                 <img src="${rpImg}" alt="${rpName} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="240" height="300" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
@@ -566,7 +570,7 @@ export default async (req, context) => {
       : "";
     const parsedAgeNum = parseInt(rawAgeDigits, 10);
     const cleanAge = (!isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65) ? String(parsedAgeNum) : "";
-    const ageDisplay = cleanAge ? `${cleanAge} ปี` : "";
+    const ageDisplay = cleanAge ? `${cleanAge} ปี` : "20+ ปี";
 
     const cleanHeight = profile.height && !["-", "0", "ไม่ระบุ"].includes(String(profile.height).trim())
       ? String(profile.height).replace(/\D/g, "")
@@ -914,8 +918,10 @@ export default async (req, context) => {
     <link rel="alternate" hreflang="th" href="${canonicalUrl}">
     <link rel="alternate" hreflang="x-default" href="${canonicalUrl}">
 
-    <link rel="preconnect" href="https://res.cloudinary.com">
+   <link rel="preconnect" href="https://res.cloudinary.com">
     <link rel="dns-prefetch" href="https://res.cloudinary.com">
+    <link rel="preconnect" href="https://zxetzqwjaiumqhrpumln.supabase.co" crossorigin>
+    <link rel="dns-prefetch" href="https://zxetzqwjaiumqhrpumln.supabase.co">
 
     <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
@@ -1219,10 +1225,11 @@ ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
       "Referrer-Policy": "strict-origin-when-cross-origin"
     };
 
+    const cleanHtmlResponse = htmlResponse.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
     if (!isForceRefresh) {
-      setSafeProfileCache(cacheKey, { html: htmlResponse, headers: responseHeaders, version: GLOBAL_PROFILE_VERSION });
+      setSafeProfileCache(cacheKey, { html: cleanHtmlResponse, headers: responseHeaders, version: GLOBAL_PROFILE_VERSION });
     }
-    return new Response(htmlResponse, { headers: responseHeaders });
+    return new Response(cleanHtmlResponse, { headers: responseHeaders });
   } catch (err) {
     console.error("Profile rendering error:", err);
     return context.next();

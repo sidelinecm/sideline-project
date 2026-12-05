@@ -20,7 +20,7 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20261205_01",
+  ASSET_VERSION: "v_20261206_01",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam",
@@ -41,10 +41,19 @@ export const BRAND_CONFIG = {
   SOCIAL_LINKS: CONFIG.SOCIAL_LINKS
 };
 
+export function normalizeThai(text) {
+  if (text == null) return "";
+  return String(text)
+    .normalize("NFKC")
+    .replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33")
+    .normalize("NFC");
+}
+
 export function isLocalOrPreviewHost(hostname) {
   const h = String(hostname || "").toLowerCase();
   return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".netlify.app");
 }
+
 export const PROVINCE_NAME_MAP = {
   chiangmai: "เชียงใหม่",
   chiangrai: "เชียงราย",
@@ -80,7 +89,7 @@ export const PROVINCE_DETECTION_RULES = [
 ];
 
 export function normalizeProvKey(raw) {
-  const k = String(raw || "").trim().toLowerCase();
+  const k = normalizeThai(raw || "").trim().toLowerCase();
   const alias = {
     "chiang_mai": "chiangmai", "chiang-mai": "chiangmai",
     "chiang_rai": "chiangrai", "chiang-rai": "chiangrai",
@@ -96,12 +105,12 @@ export function normalizeProvKey(raw) {
 
 export function detectAccurateProvince(p) {
   if (!p) return "chiangmai";
-  const rawKey = (p.provinceKey || p.province_key || p.province_slug || p.province || "").toString().toLowerCase().trim();
+  const rawKey = normalizeThai(p.provinceKey || p.province_key || p.province_slug || p.province || "").toLowerCase().trim();
   const INVALID_KEYS = ["", "no_province", "other", "undefined", "null", "none"];
   if (rawKey && !INVALID_KEYS.includes(rawKey)) {
     return normalizeProvKey(rawKey);
   }
-  const fullText = [p.location || "", p.description || "", p.name || ""].join(" ").toLowerCase();
+  const fullText = normalizeThai([p.location || "", p.description || "", p.name || ""].join(" ")).toLowerCase();
   for (const rule of PROVINCE_DETECTION_RULES) {
     if (rule.keywords.some((kw) => fullText.includes(kw))) return rule.key;
   }
@@ -125,7 +134,7 @@ export const MASTER_ZONES = {
     { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"] },
     { slug: "maerim", thai: "แม่ริม", match: ["แม่ริม"], legacySlugs: ["mae-rim"] },
     { slug: "hangdong", thai: "หางดง", match: ["หางดง", "กาดฝรั่ง"], legacySlugs: ["hang-dong"] },
-    { slug: "sankamphaeng", thai: "สันกำแพง", match: ["สันกำแพง", "สันกําแพง"] },
+    { slug: "sankamphaeng", thai: "สันกำแพง", match: ["สันกำแพง"] },
 
     // โซนเก่า/0 โปรไฟล์ -> ส่ง 301 ไปโซนใกล้เคียงหรือหน้าจังหวัดเชียงใหม่ (กันลูกค้าเจอหน้าว่าง)
     { slug: "front-cmu", thai: "หน้า มช.", match: ["หน้า มช", "หน้ามอ", "หน้า มช.", "หน้ามช", "กาดมาลิน", "มาลินพลาซ่า"], legacySlugs: ["namor", "na-mor"], deprecated: true, redirectTo: "cmu" },
@@ -205,7 +214,7 @@ export const MASTER_ZONES = {
     // โซนหลักที่มีน้องครบทุกคนในลำปาง
     { slug: "mueang-lampang", thai: "ตัวเมืองลำปาง", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองลำปาง", "ในเมืองลำปาง", "ในตัวเมืองลำปาง"], legacySlugs: ["in-mueang", "mueang"] },
 
-    // โซนเก่า/ย่านในเมืองทั้งหมด (รวมถึง เซ็นทรัลลำปาง 111 คลิก!) -> ส่ง 301 รวมเข้า mueang-lampang
+    // โซนเก่า/ย่านในเมืองทั้งหมด (รวมถึง เซ็นทรัลลำปาง) -> ส่ง 301 รวมเข้า mueang-lampang
     { slug: "central-lampang", thai: "เซ็นทรัลลำปาง", match: ["เซ็นทรัลลำปาง", "เซ็นทรัล"], deprecated: true, redirectTo: "mueang-lampang" },
     { slug: "rop-wiang-lampang", thai: "รอบเวียง", match: ["รอบเวียง"], deprecated: true, redirectTo: "mueang-lampang" },
     { slug: "suan-dok", thai: "สวนดอก", match: ["สวนดอก"], deprecated: true, redirectTo: "mueang-lampang" },
@@ -302,7 +311,7 @@ export const MASTER_ZONES = {
 export function resolveZone(provinceKey, rawZoneSlug) {
   const normProv = normalizeProvKey(provinceKey);
   const zones = MASTER_ZONES[normProv] || [];
-  const clean = String(rawZoneSlug || "").normalize("NFKC").trim().toLowerCase();
+  const clean = normalizeThai(rawZoneSlug || "").trim().toLowerCase();
   const normalized = clean.replace(/[\r\n\t]+/g, " ").replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
   const noSpace = normalized.replace(/\s+/g, "");
 
@@ -310,11 +319,11 @@ export function resolveZone(provinceKey, rawZoneSlug) {
     if (z.slug === clean) return { zone: z, isLegacy: false };
     if (z.legacySlugs && z.legacySlugs.includes(clean)) return { zone: z, isLegacy: true };
 
-    const zThaiNorm = z.thai.normalize("NFKC").toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+    const zThaiNorm = normalizeThai(z.thai).toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
     if (zThaiNorm === normalized) return { zone: z, isLegacy: true };
 
     if (z.match && z.match.some((m) => {
-      const mNorm = m.normalize("NFKC").toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+      const mNorm = normalizeThai(m).toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
       return mNorm === normalized || mNorm.replace(/\s+/g, "") === noSpace;
     })) {
       return { zone: z, isLegacy: true };
@@ -325,11 +334,11 @@ export function resolveZone(provinceKey, rawZoneSlug) {
 
 export function sanitizeThaiText(text) {
   if (!text || typeof text !== "string") return "";
-  return text
-    .normalize("NFKC")
+  return normalizeThai(text)
     .replace(/ตรงปก\s*💯\s*%?/g, "ตรงปก 100%")
     .replace(/ตรงปก\s*100\s*%/g, "ตรงปก 100%")
     .replace(/ตรงปก\s*%/g, "ตรงปก 100%")
+    .replace(/%([^\s.,!?)”"'<])/g, "% $1")
     .replace(/การันตรี/g, "การันตี")
     .replace(/ฟิลแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
     .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
@@ -350,12 +359,15 @@ export function sanitizeThaiText(text) {
     .replace(/จู๋\s*ทำ\s*(\+\s*\d+)?(\.-)?/gi, "")
     .replace(/(69|➏➒|อมสด|ดูดสด|เอาร่องนม|จูบแลกลิ้น|แตกใน)/gi, "")
     .replace(/((พร้อม|มี)\s*)?อาบน้ำ(\s*ด้วยกัน)?/gi, "")
+    .replace(/จูบ\s*(?:ได้|ปาก)?/gi, "")
     .replace(/(มีอารมร่วม|มีอารมณ์?ร่วม)/gi, "ดูแลเป็นกันเอง")
     .replace(/[\d๑-๙]+\s*น้ำ(?!หนัก|มัน|หอม|ตก|ใส|ดื่ม|แข็ง|ตาล|พริก)(\s*\/?\s*[\d๑-๙]+\s*ชม\.?)?/gi, "1 ชม.")
     .replace(/\/\s*1\s*ชม\.?/gi, " (1 ชม.)")
     .replace(/(บริการดูแลสไตล์ฟิวแฟน\s*)+/gi, "")
     .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
     .replace(/([!*~_·])\s*\1+|-{2,}/g, "")
+    .replace(/\s*[,/]\s*(?=[,/]|$)/g, "")
+    .replace(/^\s*[,/]\s*/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -373,17 +385,19 @@ export function escapeHTML(str) {
 
 export function stripHTML(str) {
   if (str == null) return "";
-  return String(str)
-    .replace(/<\/(p|div|h\d)>|<br\s*\/?>/gi, " ")
-    .replace(/<[^>]*>?/gm, "")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  return normalizeThai(
+    String(str)
+      .replace(/<\/(p|div|h\d)>|<br\s*\/?>/gi, " ")
+      .replace(/<[^>]*>?/gm, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 export function extractCleanNumber(rate) {
@@ -492,13 +506,13 @@ export function matchProfileToZone(p, zoneObj) {
     try { rawTags = JSON.parse(rawTags); } catch { rawTags = rawTags.split(",").map((s) => s.trim()); }
   }
   const tagsStr = Array.isArray(rawTags) ? rawTags.join(" ") : String(rawTags || "");
-  const combined = `${sanitizeThaiText(p.location || "")} ${sanitizeThaiText(p.description || "")} ${tagsStr}`
-    .normalize("NFKC")
-    .toLowerCase();
+  const combined = normalizeThai(
+    `${sanitizeThaiText(p.location || "")} ${sanitizeThaiText(p.description || "")} ${tagsStr}`
+  ).toLowerCase();
   const combinedNoDot = combined.replace(/\./g, "");
 
   return (zoneObj.match || []).some((m) => {
-    const mLower = m.normalize("NFKC").toLowerCase();
+    const mLower = normalizeThai(m).toLowerCase();
     return combined.includes(mLower) ||
       combined.includes(mLower.replace(/-/g, " ")) ||
       combined.includes(mLower.replace(/-/g, "")) ||

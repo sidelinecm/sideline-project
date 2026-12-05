@@ -10,6 +10,7 @@ import {
   getCanonicalProfileSlug,
   getProfileMainImage,
   safeOptimizeImg,
+  normalizeThai,
   sanitizeThaiText
 } from "./shared-config.js";
 
@@ -80,7 +81,7 @@ export default async (req) => {
     for (const p of rawProfiles) {
       if (!p || !p.id) continue;
 
-      const rawName = (p.name || "").trim();
+      const rawName = normalizeThai(p.name || "").trim();
       const cleanName = rawName.toLowerCase().replace(/^(น้อง|สาว|พี่)\s*/gi, "");
       if (!cleanName || ["model", "สาวสวย", "-"].includes(cleanName)) continue;
 
@@ -176,10 +177,10 @@ export default async (req) => {
       if (imgPath) {
         const imgUrl = safeOptimizeImg(imgPath, 600);
         if (imgUrl && imgUrl !== CONFIG.DEFAULT_OG_IMAGE && !imgUrl.includes("firstmodelhub.webp")) {
-          const cleanName = sanitizeThaiText(p.name ? String(p.name) : "สาวสวย")
+          const cleanName = normalizeThai(sanitizeThaiText(p.name ? String(p.name) : "สาวสวย"))
             .replace(/^(น้อง\s?)+/gi, "")
             .trim() || "สาวสวย";
-          const provName = (p.provinceThai || PROVINCE_NAME_MAP[p._provKey] || "").trim();
+          const provName = normalizeThai((p.provinceThai || PROVINCE_NAME_MAP[p._provKey] || "").trim());
           const imgTitle = provName ? `น้อง${cleanName} ${provName}` : `น้อง${cleanName}`;
           imageXml = `\n    <image:image>\n      <image:loc>${escapeXml(imgUrl)}</image:loc>\n      <image:title>${escapeXml(imgTitle)}</image:title>\n    </image:image>`;
         }
@@ -189,6 +190,8 @@ export default async (req) => {
     });
 
     xml += `</urlset>`;
+    xml = xml.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33").normalize("NFC");
+
     return new Response(xml, {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
