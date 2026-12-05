@@ -139,7 +139,7 @@ async function fetchAllSupabaseProfiles(maxRows = 5000) {
     khonkaen: { zones: ["ในตัวเมืองขอนแก่น", "กังสดาล", "หลัง มข.", "หน้า มข.", "โนนม่วง", "เซ็นทรัลขอนแก่น", "บึงแก่นนคร", "ม.ภาค", "ถนนมิตรภาพ", "ศิลา"] },
     chiangrai: { zones: ["ตัวเมืองเชียงราย", "บ้านดู่", "หน้า มฟล.", "ริมกก", "แม่สาย", "เด่นห้า", "รอบเวียง", "สนามบินเชียงราย"] },
     udonthani: { zones: ["ตัวเมืองอุดร", "UD Town", "หนองประจักษ์", "เซ็นทรัลอุดร", "บ้านจั่น", "โพศรี", "ทุ่งศรีเมือง", "หนองสิม", "ตลาดรังษิณา", "สี่แยกไฮเทค"] },
-    lampang: { zones: ["ตัวเมืองลำปาง", "สบตุ๋ย", "อัศวิน", "เกาะคา", "รอบเวียง", "เซ็นทรัลลำปาง", "กาดกองต้า"] },
+    lampang: { zones: ["ตัวเมืองลำปาง", "สวนดอก", "รอบเวียง", "ม.ราชภัฏลำปาง", "สบตุ๋ย", "เซ็นทรัลลำปาง", "อัศวิน", "กาดกองต้า", "เกาะคา"] },
     lamphun: { zones: ["ตัวเมืองลำพูน", "นิคมลำพูน", "เวียงยอง", "ป่าซาง", "เหมืองง่า", "บ้านกลาง"] },
     phitsanulok: { zones: ["ตัวเมืองพิษณุโลก", "รอบ มน.", "ท่าโพธิ์", "สมอแข", "ท็อปแลนด์", "เซ็นทรัลพิษณุโลก"] },
     ayutthaya: { zones: ["โรจนะ", "ตัวเมืองอยุธยา", "บางปะอิน", "ประตูชัย", "เสนา"] },
@@ -260,13 +260,21 @@ async function fetchAllSupabaseProfiles(maxRows = 5000) {
     window.trackLineClick(profileId);
   };
 
+  function normalizeThai(text) {
+    if (text == null) return "";
+    return String(text)
+      .normalize("NFKC")
+      .replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33")
+      .normalize("NFC");
+  }
+
   function sanitizeThaiText(text) {
     if (!text || typeof text !== "string") return "";
-    return text
-      .normalize("NFKC")
+    return normalizeThai(text)
       .replace(/ตรงปก\s*💯\s*%?/g, "ตรงปก 100%")
       .replace(/ตรงปก\s*100\s*%/g, "ตรงปก 100%")
       .replace(/ตรงปก\s*%/g, "ตรงปก 100%")
+      .replace(/%([^\s.,!?)”"'<])/g, "% $1")
       .replace(/การันตรี/g, "การันตี")
       .replace(/[\uD800-\uDFFF\uFFFD]/g, "")
       .replace(/[જ⁀➴˚༘⋆🫦🌷͙֒🔥💥💦🐻‍❄️ྀི₊✮⸜⸝✧✦⁺]+/g, " ")
@@ -287,11 +295,14 @@ async function fetchAllSupabaseProfiles(maxRows = 5000) {
       .replace(/จู๋\s*ทำ\s*(\+\s*\d+)?(\.-)?/gi, "")
       .replace(/(69|➏➒|อมสด|ดูดสด|เอาร่องนม|จูบแลกลิ้น|แตกใน)/gi, "")
       .replace(/((พร้อม|มี)\s*)?อาบน้ำ(\s*ด้วยกัน)?/gi, "")
+      .replace(/จูบ\s*(?:ได้|ปาก)?/gi, "")
       .replace(/(มีอารมร่วม|มีอารมณ์?ร่วม)/gi, "ดูแลเป็นกันเอง")
       .replace(/[\d๑-๙]+\s*น้ำ(?!หนัก|มัน|หอม|ตก|ใส|ดื่ม|แข็ง|ตาล|พริก)(\s*\/?\s*[\d๑-๙]+\s*ชม\.?)?/gi, "1 ชม.")
       .replace(/(บริการดูแลสไตล์ฟิวแฟน\s*)+/gi, "")
       .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
-      .replace(/([!*~_·\-\/])\s*\1+/g, "")
+      .replace(/([!*~_·])\s*\1+|-{2,}/g, "")
+      .replace(/\s*[,/]\s*(?=[,/]|$)/g, "")
+      .replace(/^\s*[,/]\s*/g, "")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -502,7 +513,7 @@ window.optimizeImg = optimizeImg;
     const parsedAgeNum = parseInt(rawAgeDigits, 10);
     const cleanAge = (!isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65) ? String(parsedAgeNum) : "";
     const resolvedAge = cleanAge;
-    const ageDisplay = cleanAge ? (isEN ? `${cleanAge} yrs` : `${cleanAge} ปี`) : "";
+    const ageDisplay = cleanAge ? (isEN ? `${cleanAge} yrs` : `${cleanAge} ปี`) : (isEN ? "20+ yrs" : "20+ ปี");
     const rawHeight = raw.height || raw.profile_height;
     const cleanHeight = rawHeight && !["-", "0", "ไม่ระบุ"].includes(String(rawHeight).trim()) ? String(rawHeight).replace(/\D/g, "") : "";
     const heightDisplay = cleanHeight ? (isEN ? `${cleanHeight} cm` : `${cleanHeight} ซม.`) : "";
@@ -1042,25 +1053,25 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       });
     }
 
-    // 4. กรองตามคำค้นหา (Keyword) ในช่องพิมพ์
+    // 4. กรองตามคำค้นหา (Keyword) ในช่องพิมพ์ (Normalize ป้องกันสระอำแตก)
     if (currentCriteria.text && currentCriteria.text !== currentCriteria.zone) {
-      const cleanQuery = currentCriteria.text.toLowerCase().trim();
+      const cleanQuery = normalizeThai(currentCriteria.text).toLowerCase().trim();
       let baseQuery = cleanQuery.replace(/^(น้อง|สาว|พี่|รับงาน|ไซด์ไลน์|ย่าน|โซน)\s*/gi, "").trim();
       if (!baseQuery) baseQuery = cleanQuery;
       const keywords = baseQuery.split(/\s+/).filter(Boolean);
 
       results = results.filter(p => {
-        const name = (p.displayName || p.name || "").toLowerCase();
+        const name = normalizeThai(p.displayName || p.name || "").toLowerCase();
         const cleanName = name.replace(/^(น้อง\s?)+/gi, "").trim();
-        const loc = (p.location || "").toLowerCase();
-        const pName = (p.provinceNameThai || "").toLowerCase();
-        const desc = (p.description || "").toLowerCase();
-        const slogan = (p.slogan || p.quote || "").toLowerCase();
-        const tags = Array.isArray(p.styleTags) ? p.styleTags.join(" ").toLowerCase() : (p.styleTags || "").toLowerCase();
+        const loc = normalizeThai(p.location || "").toLowerCase();
+        const pName = normalizeThai(p.provinceNameThai || "").toLowerCase();
+        const desc = normalizeThai(p.description || "").toLowerCase();
+        const slogan = normalizeThai(p.slogan || p.quote || "").toLowerCase();
+        const tags = Array.isArray(p.styleTags) ? normalizeThai(p.styleTags.join(" ")).toLowerCase() : normalizeThai(p.styleTags || "").toLowerCase();
         const idStr = String(p.id || "");
         const ageStr = String(p.safeAge || p.age || "");
         const priceStr = String(p._price || p.rate || "");
-        const statsStr = String(p.safeStats || p.stats || "").toLowerCase();
+        const statsStr = normalizeThai(String(p.safeStats || p.stats || "")).toLowerCase();
 
         return keywords.every(k => (
           idStr === k ||
@@ -1632,7 +1643,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const modelName = isEN ? (p.name_en || rawName.replace(/^(น้อง|สาว|พี่)\s?/gi, "").trim()) : formatDisplayName(rawName);
     
     
-    const ageDisplay = p.safeAgeDisplay || (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()) ? `${p.age} ปี` : "");
+    const ageDisplay = p.safeAgeDisplay || (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()) ? `${p.age} ปี` : "20+ ปี");
     let rawLoc = String(isEN ? (PROVINCE_EN_MAP[pKey] || p.location || "Thailand") : (p.location || p.provinceNameThai || "ทั่วไทย"));
     let locName = "";
     const JUNK_LOCS = ["ใกล้เคียง", "พื้นที่ใกล้เคียง", "และใกล้เคียง", "ในพื้นที่ใกล้เคียง"];
@@ -1700,8 +1711,8 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const altZone = (locName && locName !== provLabel) ? ` โซน${locName}` : "";
     const richAltText = `${modelName}${altZone} ${provLabel} - FirstModelHub`;
 
-    const rawLikes = p.likes_count || p.likes || 0;
-    const likesText = rawLikes >= 1 ? (rawLikes + " 💗") : "แนะนำ 💗";
+    const rawLikes = Number(p.likes_count ?? p.likes ?? 0) || 0;
+    const likesText = rawLikes >= 10 ? `${rawLikes} 💗` : "แนะนำ 💗";
 
     const article = document.createElement("article");
     article.className = "profile-card-new interactive-card";
@@ -1755,7 +1766,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
 
           <div class="profile-card-title-row"> 
             <strong class="profile-card-name">${escapeHTML(modelName)}</strong> 
-            ${ageDisplay ? `<span class="profile-card-age-tag">${escapeHTML(ageDisplay)}</span>` : ""}
+            <span class="profile-card-age-tag">${escapeHTML(ageDisplay || "20+ ปี")}</span>
           </div>
           <div class="profile-card-bottom-row">
               <span class="profile-card-location" title="${escapeHTML(rawLoc)}">
