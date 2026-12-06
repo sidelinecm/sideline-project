@@ -1236,9 +1236,16 @@ export default async (req, context) => {
     }
 
     // 5.4 ถ้าเข้า URL /location/จังหวัด/โซน ที่เป็นโซนเก่า (deprecated), ภาษาไทย, Legacy Slug หรือจังหวัดสะกดผิด -> 301
+    const TEMP_EMPTY_PROVINCES = new Set([
+      "bangkok", "chonburi", "lamphun", "phitsanulok",
+      "ayutthaya", "korat", "songkhla", "suratthani"
+    ]);
     if (segments[0] === "location" && segments[1]) {
       const rawProv = segments[1];
       const normProv = normalizeProvKey(rawProv);
+      if (TEMP_EMPTY_PROVINCES.has(normProv)) {
+        return Response.redirect(`${primaryDomain}/locations`, 302);
+      }
       if (segments[2]) {
         const cleanZoneRaw = segments[2].replace(/^โซน/g, "").trim();
         const { zone, isLegacy } = resolveZone(normProv, cleanZoneRaw);
@@ -1478,6 +1485,10 @@ export default async (req, context) => {
         return featB - featA;
       });
       profilesList = matchedZoneProfiles;
+
+      if (profilesList.length === 0) {
+        return Response.redirect(`${primaryDomain}/location/${provinceSlug}`, 302);
+      }
     }
     
     let hotSwiperCardsHtml = "";

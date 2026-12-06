@@ -129,7 +129,11 @@ const LEGACY_PROFILE_REDIRECTS = {
   "emrisa-156": "/sideline/merisa-156",
   "ephlng-191": "/sideline/pleng-191",
   "ejiyr-183": "/sideline/jia-183",
-  "efy-efy-172": "/sideline/feyfey-172"
+  "efy-efy-172": "/sideline/feyfey-172",
+  "ขวัญ-ตัวเมืองภูเก็ต": "/sideline/model-33",
+  "กุ๊กไก่-ในเมือง": "/location/khon-kaen/buengkaennakhon",
+  "กุ๊กไก่-สันติธรรม": "/location/chiangmai/santitham",
+  "emepil-164": "/location/chiangmai"
 };
 
 const MUEANG_ZONE_BY_PROVINCE = {
@@ -356,7 +360,7 @@ export default async (req, context) => {
     });
   }
 
-  const legacyTarget = LEGACY_PROFILE_REDIRECTS[rawSlug.toLowerCase()];
+  const legacyTarget = LEGACY_PROFILE_REDIRECTS[normalizeThai(rawSlug).toLowerCase()];
   if (legacyTarget) {
     return Response.redirect(`${SITE_DOMAIN}${legacyTarget}`, 301);
   }

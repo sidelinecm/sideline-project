@@ -98,7 +98,8 @@ export function normalizeProvKey(raw) {
     "phra-nakhon-si-ayutthaya": "ayutthaya",
     "nakhon-ratchasima": "korat", "nakhonratchasima": "korat",
     "hat-yai": "songkhla", "hatyai": "songkhla",
-    "samui": "suratthani", "surat-thani": "suratthani"
+    "samui": "suratthani", "surat-thani": "suratthani",
+    "pattaya": "chonburi"
   };
   return alias[k] || k;
 }
