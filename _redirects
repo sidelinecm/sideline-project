@@ -274,3 +274,19 @@ http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 /sideline/model-28  /location/udonthani/mueang-udon      301!
 /sideline/model-32  /locations                           301!
 /sideline/model-38  /location/chiangmai/santitham        301!
+
+# ========================================================
+# 4. บทความเก่าและหน้า 404 จาก Ahrefs / GSC (ป้องกัน 404)
+# ========================================================
+/blog/safety-tips               /blog/safe-booking-anti-scam-guide  301!
+/blog/safety-tips/              /blog/safe-booking-anti-scam-guide  301!
+/blog/safety-tips.html          /blog/safe-booking-anti-scam-guide  301!
+/blog/nimman-feel-fan-guide     /location/chiangmai/nimman          301!
+/blog/nimman-feel-fan-guide/    /location/chiangmai/nimman          301!
+/blog/nimman-feel-fan-guide.html /location/chiangmai/nimman         301!
+/terms-of-service               /privacy-policy                     301!
+/terms-of-service/              /privacy-policy                     301!
+/terms-of-service.html          /privacy-policy                     301!
+/contact                        /about                              301!
+/contact/                       /about                              301!
+/contact.html                   /about                              301!

@@ -2,32 +2,145 @@
 <html lang="th" class="light-theme">
 <head>
   <meta charset="UTF-8">
+  <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F3FA">
   <meta name="color-scheme" content="light">
-  
-  <title>พิกัดรับงานและพื้นที่ให้บริการเพื่อนเที่ยวทั่วไทย 77 จังหวัด | First Model Hub</title>
-  <meta name="description" content="สารบัญพื้นที่ให้บริการเพื่อนเที่ยวและผู้ดูแลพรีเมียม ครอบคลุมกรุงเทพฯ เชียงใหม่ พัทยา ขอนแก่น ภูเก็ต ลำปาง และ 77 จังหวัดทั่วไทย ปลอดภัย จ่ายหน้างาน ไร้มัดจำ" />
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://firstmodelhub.com/locations">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FirstModelHub">
+
+  <title>พิกัดรับงานและพื้นที่ให้บริการเพื่อนเที่ยวทั่วไทย | FirstModelHub</title>
+  <meta name="description" content="สารบัญพื้นที่ให้บริการเพื่อนเที่ยวและผู้ดูแลพรีเมียม ครอบคลุมเชียงใหม่ เชียงราย ลำปาง ขอนแก่น อุดรธานี และภูเก็ต ปลอดภัย จ่ายหน้างาน 100% ไร้มัดจำ" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" id="canonical-link" href="https://firstmodelhub.com/locations">
+  <link rel="alternate" hreflang="th" href="https://firstmodelhub.com/locations" />
+  <link rel="alternate" hreflang="x-default" href="https://firstmodelhub.com/locations" />
 
   <meta property="og:locale" content="th_TH">
-  <meta property="og:site_name" content="First Model Hub">
+  <meta property="og:site_name" content="FirstModelHub">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="พิกัดรับงานและพื้นที่ให้บริการทั่วไทย 77 จังหวัด | First Model Hub">
-  <meta property="og:description" content="ค้นหาพิกัดผู้ดูแลระดับพรีเมียมใกล้คุณ เช็กย่านยอดนิยม นัดหมายจ่ายหน้างาน 100%">
+  <meta property="og:title" content="พิกัดรับงานและพื้นที่ให้บริการเพื่อนเที่ยวทั่วไทย | FirstModelHub">
+  <meta property="og:description" content="ค้นหาพิกัดผู้ดูแลระดับพรีเมียมใกล้คุณ เช็กย่านยอดนิยม นัดหมายจ่ายหน้างาน 100% ไร้มัดจำ">
   <meta property="og:url" content="https://firstmodelhub.com/locations">
   <meta property="og:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
+  <meta property="og:image:secure_url" content="https://firstmodelhub.com/images/firstmodelhub.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FirstModelHub พิกัดและพื้นที่ให้บริการทั่วประเทศไทย">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="พิกัดรับงานและพื้นที่ให้บริการเพื่อนเที่ยวทั่วไทย | FirstModelHub">
+  <meta name="twitter:description" content="ค้นหาพิกัดผู้ดูแลระดับพรีเมียมใกล้คุณ เช็กย่านยอดนิยม นัดหมายจ่ายหน้างาน 100%">
+  <meta name="twitter:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
 
-  <link rel="shortcut icon" href="/images/favicon.ico">
+  <link rel="icon" href="/images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/webp" sizes="32x32" href="/images/favicon-32x32.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="/images/favicon-180x180.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
 
-  <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
-  <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+  <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous" fetchpriority="high">
+  <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous" fetchpriority="high">
 
-  <link rel="stylesheet" href="/styles.css">
+  <style>
+    @font-face {
+      font-family: 'Prompt';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/fonts/prompt-v11-latin_thai-regular.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Prompt';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('/fonts/prompt-v11-latin_thai-700.woff2') format('woff2');
+    }
+  </style>
+  <link rel="stylesheet" href="/styles.css?v=v_20261206_01">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://firstmodelhub.com/#organization",
+        "name": "FirstModelHub",
+        "url": "https://firstmodelhub.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://firstmodelhub.com/images/favicon-180x180.png",
+          "width": 180,
+          "height": 180
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://firstmodelhub.com/#website",
+        "url": "https://firstmodelhub.com",
+        "name": "FirstModelHub",
+        "publisher": { "@id": "https://firstmodelhub.com/#organization" },
+        "inLanguage": "th-TH"
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://firstmodelhub.com/locations#webpage",
+        "url": "https://firstmodelhub.com/locations",
+        "name": "พิกัดรับงานและพื้นที่ให้บริการเพื่อนเที่ยวทั่วไทย | FirstModelHub",
+        "description": "สารบัญพื้นที่ให้บริการเพื่อนเที่ยวและผู้ดูแลพรีเมียม แยกตามจังหวัดและย่านสำคัญทั่วไทย",
+        "isPartOf": { "@id": "https://firstmodelhub.com/#website" },
+        "inLanguage": "th-TH",
+        "breadcrumb": { "@id": "https://firstmodelhub.com/locations#breadcrumb" },
+        "mainEntity": {
+          "@type": "ItemList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "ไซด์ไลน์เชียงใหม่", "url": "https://firstmodelhub.com/location/chiangmai" },
+            { "@type": "ListItem", "position": 2, "name": "ไซด์ไลน์เชียงราย", "url": "https://firstmodelhub.com/location/chiangrai" },
+            { "@type": "ListItem", "position": 3, "name": "ไซด์ไลน์ลำปาง", "url": "https://firstmodelhub.com/location/lampang" },
+            { "@type": "ListItem", "position": 4, "name": "ไซด์ไลน์ขอนแก่น", "url": "https://firstmodelhub.com/location/khon-kaen" },
+            { "@type": "ListItem", "position": 5, "name": "ไซด์ไลน์อุดรธานี", "url": "https://firstmodelhub.com/location/udonthani" },
+            { "@type": "ListItem", "position": 6, "name": "ไซด์ไลน์ภูเก็ต", "url": "https://firstmodelhub.com/location/phuket" }
+          ]
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://firstmodelhub.com/locations#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": "https://firstmodelhub.com/" },
+          { "@type": "ListItem", "position": 2, "name": "พื้นที่ให้บริการ", "item": "https://firstmodelhub.com/locations" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ window.dataLayer.push(arguments); }
+    window.gtag = gtag;
+    (function() {
+      let gtmLoaded = false;
+      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
+      const loadGTM = function() {
+        if (gtmLoaded) return;
+        gtmLoaded = true;
+        EVENTS.forEach(function(ev) { window.removeEventListener(ev, loadGTM); });
+        var s = document.createElement('script');
+        s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
+        s.async = true;
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-PG0QFDWTTG', { 'send_page_view': true, 'cookie_flags': 'SameSite=None;Secure' });
+      };
+      EVENTS.forEach(function(ev) { window.addEventListener(ev, loadGTM, { once: true, passive: true }); });
+      window.addEventListener('load', function() { setTimeout(loadGTM, 1800); }, { once: true });
+    })();
+  </script>
 </head>
 
 <body class="fmh-app-page">
@@ -35,19 +148,19 @@
 <!-- 📱 FLOATING APP DOCK -->
 <nav class="floating-app-dock" aria-label="แถบควบคุมลอยตัวสำหรับมือถือ">
   <a href="/" class="dock-item">
-    <i class="fas fa-home"></i>
+    <i class="fas fa-home" aria-hidden="true"></i>
     <span>หน้าแรก</span>
   </a>
   <a href="/profiles" class="dock-item">
-    <i class="fas fa-search"></i>
+    <i class="fas fa-search" aria-hidden="true"></i>
     <span>ตัวกรอง</span>
   </a>
-  <a href="/locations" class="dock-item active">
-    <i class="fas fa-map-marked-alt"></i>
+  <a href="/locations" class="dock-item active" aria-current="page">
+    <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
     <span>พื้นที่บริการ</span>
   </a>
   <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="dock-item dock-item-line">
-    <i class="fab fa-line"></i>
+    <i class="fab fa-line" aria-hidden="true"></i>
     <span>จองคิว</span>
   </a>
 </nav>
@@ -55,35 +168,35 @@
 <!-- 🧭 HEADER -->
 <header id="page-header" role="banner">
   <div class="header-logo-container">
-   <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
-  <span class="luxe-star-crest" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-      <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#fmh-gold-grad)"></path>
-      <defs>
-        <linearGradient id="fmh-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFF0B3"></stop>
-          <stop offset="50%" stop-color="#F59E0B"></stop>
-          <stop offset="100%" stop-color="#D97706"></stop>
-        </linearGradient>
-      </defs>
-    </svg>
-  </span>
-  <span class="luxe-brand-text">
-    <span class="txt-first">First</span><span class="txt-model">Model</span>
-  </span>
-  <span class="luxe-hub-badge">HUB</span>
-</a>
+    <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
+      <span class="luxe-star-crest" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+          <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#fmh-gold-grad)"></path>
+          <defs>
+            <linearGradient id="fmh-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0B3"></stop>
+              <stop offset="50%" stop-color="#F59E0B"></stop>
+              <stop offset="100%" stop-color="#D97706"></stop>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="luxe-brand-text">
+        <span class="txt-first">First</span><span class="txt-model">Model</span>
+      </span>
+      <span class="luxe-hub-badge">HUB</span>
+    </a>
   </div>
   <div class="nav-controls">
-    <nav class="desktop-nav">
-      <a href="/profiles">รวมโปรไฟล์ VIP</a>
-      <a href="/locations" style="color: #7C3AED !important; font-weight: 800;">พื้นที่ให้บริการ</a>
-      <a href="/nimman">โซนนิมมาน</a>
-      <a href="/faq">คำถามพบบ่อย</a>
+    <nav class="desktop-nav" aria-label="เมนูหลักบนคอมพิวเตอร์">
+      <a href="/profiles">โปรไฟล์สาวๆ</a>
+      <a href="/locations" style="color: #7C3AED !important; font-weight: 800;" aria-current="page">พื้นที่ให้บริการ</a>
+      <a href="/blog">บทความ &amp; รีวิว</a>
+      <a href="/faq">คำถามที่พบบ่อย</a>
       <a href="/about">เกี่ยวกับเรา</a>
     </nav>
-    <a href="/index-en" class="lang-micro-toggle"><span>🇬🇧</span> EN</a>
-    <button id="menu-toggle" class="circle-btn-el" type="button"><i class="fas fa-bars"></i></button>
+    <a href="/index-en" class="lang-micro-toggle" aria-label="Switch to English"><span aria-hidden="true">🇬🇧</span> EN</a>
+    <button id="menu-toggle" class="circle-btn-el" type="button" aria-label="เปิดเมนูนำทางสำหรับมือถือ"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </header>
 
@@ -92,25 +205,25 @@
   <div class="sidebar-header-div">
     <span class="sidebar-title">Navigation Hub</span>
     <button id="close-menu-btn" aria-label="ปิดเมนูนำทาง" class="sidebar-close-btn" type="button">
-      <i class="fas fa-times"></i>
+      <i class="fas fa-times" aria-hidden="true"></i>
     </button>
   </div>
-  
+
   <div class="sidebar-links-wrapper">
-    <a href="/"><i class="fas fa-home icon-purple"></i> หน้าแรก</a>
-    <a href="/profiles"><i class="fas fa-user-check icon-green"></i> น้องๆ VIP แนะนำ</a>
-    <a href="/locations" class="active"><i class="fas fa-map-marked-alt icon-gold"></i> พื้นที่บริการทั่วไทย</a>
-    <a href="/nimman"><i class="fas fa-gem icon-pink"></i> โซนนิมมาน เชียงใหม่</a>
-    <a href="/blog"><i class="fas fa-newspaper icon-blue"></i> บทความ & คู่มือนัดหมาย</a>
-    <a href="/about"><i class="fas fa-shield-alt icon-lightpurple"></i> เกี่ยวกับเรา & ความปลอดภัย</a>
-    <a href="/faq"><i class="fas fa-question-circle icon-red"></i> คำถามที่พบบ่อย (FAQ)</a>
-    <a href="/privacy-policy"><i class="fas fa-user-lock icon-gray"></i> นโยบายความเป็นส่วนตัว</a>
-    <a href="/index-en" class="sidebar-lang-link"><i class="fas fa-globe icon-purple"></i> English Version (EN)</a>
+    <a href="/"><i class="fas fa-home icon-purple" aria-hidden="true"></i> หน้าแรก</a>
+    <a href="/profiles"><i class="fas fa-user-check icon-green" aria-hidden="true"></i> น้องๆ VIP แนะนำ</a>
+    <a href="/locations" class="active" aria-current="page"><i class="fas fa-map-marked-alt icon-gold" aria-hidden="true"></i> พื้นที่บริการทั่วไทย</a>
+    <a href="/location/chiangmai/nimman"><i class="fas fa-gem icon-pink" aria-hidden="true"></i> โซนนิมมาน เชียงใหม่</a>
+    <a href="/blog"><i class="fas fa-newspaper icon-blue" aria-hidden="true"></i> บทความ &amp; คู่มือนัดหมาย</a>
+    <a href="/about"><i class="fas fa-shield-alt icon-lightpurple" aria-hidden="true"></i> เกี่ยวกับเรา &amp; ความปลอดภัย</a>
+    <a href="/faq"><i class="fas fa-question-circle icon-red" aria-hidden="true"></i> คำถามที่พบบ่อย (FAQ)</a>
+    <a href="/privacy-policy"><i class="fas fa-user-lock icon-gray" aria-hidden="true"></i> นโยบายความเป็นส่วนตัว</a>
+    <a href="/index-en" class="sidebar-lang-link"><i class="fas fa-globe icon-purple" aria-hidden="true"></i> English Version (EN)</a>
   </div>
 
   <div class="sidebar-footer-cta">
     <a href="https://line.me/ti/p/ksLUWB89Y_" target="_blank" rel="noopener nofollow" class="sidebar-line-btn">
-      <i class="fab fa-line"></i> แอดไลน์จองคิว VIP
+      <i class="fab fa-line" aria-hidden="true"></i> แอดไลน์จองคิว VIP
     </a>
   </div>
 </aside>
@@ -120,7 +233,15 @@
 <!-- 🌟 MAIN CONTENT -->
 <main id="main-content" style="padding-top: 14px; padding-bottom: 100px;">
   <div class="container" style="max-width: 900px;">
-    
+
+    <nav aria-label="breadcrumb" style="margin-bottom: 12px;">
+      <ol style="display: flex; align-items: center; gap: 6px; list-style: none; padding: 0; margin: 0; font-size: 11.5px;">
+        <li><a href="/" style="color: #64748B; text-decoration: none;">หน้าแรก</a></li>
+        <li style="color: #94A3B8;" aria-hidden="true">&raquo;</li>
+        <li aria-current="page"><span style="color: #140F22; font-weight: 700;">พื้นที่ให้บริการ</span></li>
+      </ol>
+    </nav>
+
     <div style="text-align: center; margin-bottom: 24px;">
       <span class="bento-tag-pill">THAILAND PRIME LOCATIONS</span>
       <h1 style="font-size: clamp(22px, 5vw, 30px); font-weight: 900; color: var(--text-main); margin: 6px 0 10px 0;">พิกัดและพื้นที่ให้บริการทั่วประเทศ</h1>
@@ -131,79 +252,81 @@
 
     <!-- 🗺️ 4 REGIONS BENTO HUB -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
-      
+
       <!-- ภาคเหนือ -->
       <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-card-pop);">
-        <h3 style="font-size: 15px; font-weight: 900; color: var(--violet-main); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 8px;">
-          <i class="fas fa-mountain"></i> ภาคเหนือ (Northern Zone)
-        </h3>
+        <h2 style="font-size: 15px; font-weight: 900; color: var(--violet-main); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 8px;">
+          <i class="fas fa-mountain" aria-hidden="true"></i> ภาคเหนือ (Northern Zone)
+        </h2>
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <a href="/location/chiangmai" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
-            <span>📍 ไซด์ไลน์เชียงใหม่ (นิมมาน, เจ็ดยอด, สันติธรรม)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
+            <span>📍 ไซด์ไลน์เชียงใหม่ (นิมมาน, เจ็ดยอด, คูเมือง)</span>
+            <i class="fas fa-chevron-right" aria-hidden="true" style="color: var(--violet-main); font-size: 10px;"></i>
           </a>
           <a href="/location/chiangrai" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
-            <span>📍 ไซด์ไลน์เชียงราย (บ้านดู่, มฟล., หอนาฬิกา)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
+            <span>📍 ไซด์ไลน์เชียงราย (บ้านดู่, มฟล., ตัวเมือง)</span>
+            <i class="fas fa-chevron-right" aria-hidden="true" style="color: var(--violet-main); font-size: 10px;"></i>
           </a>
           <a href="/location/lampang" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
-            <span>📍 ไซด์ไลน์ลำปาง (ในเมือง, สวนดอก, สบตุ๋ย)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
+            <span>📍 ไซด์ไลน์ลำปาง (ในเมืองลำปาง)</span>
+            <i class="fas fa-chevron-right" aria-hidden="true" style="color: var(--violet-main); font-size: 10px;"></i>
           </a>
-          <a href="/location/lamphun" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
+          <!-- จังหวัดที่ยังไม่มีโปรไฟล์ (ใส่เป็นกล่อง "เร็วๆ นี้" ไม่ชี้ลิงก์ไปหน้า noindex; เมื่อมีโปรไฟล์แล้วค่อยเปลี่ยนเป็น <a href="...">) -->
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8FAFC; border: 1px dashed #CBD5E1; color: #64748B; font-size: 12px; font-weight: 600;">
             <span>📍 ไซด์ไลน์ลำพูน (นิคมลำพูน, ในเมือง)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
-          </a>
-          <a href="/location/phitsanulok" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
+            <span style="font-size: 10px; background: #E2E8F0; color: #475569; padding: 2px 7px; border-radius: 99px; font-weight: 700;">เร็วๆ นี้</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8FAFC; border: 1px dashed #CBD5E1; color: #64748B; font-size: 12px; font-weight: 600;">
             <span>📍 ไซด์ไลน์พิษณุโลก (รอบ มน., ท็อปแลนด์)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
-          </a>
+            <span style="font-size: 10px; background: #E2E8F0; color: #475569; padding: 2px 7px; border-radius: 99px; font-weight: 700;">เร็วๆ นี้</span>
+          </div>
         </div>
       </div>
 
       <!-- ภาคอีสาน -->
       <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-card-pop);">
-        <h3 style="font-size: 15px; font-weight: 900; color: #D97706; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(217, 119, 6, 0.2); padding-bottom: 8px;">
-          <i class="fas fa-sun"></i> ภาคอีสาน (Northeastern Zone)
-        </h3>
+        <h2 style="font-size: 15px; font-weight: 900; color: #D97706; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(217, 119, 6, 0.2); padding-bottom: 8px;">
+          <i class="fas fa-sun" aria-hidden="true"></i> ภาคอีสาน (Northeastern Zone)
+        </h2>
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <a href="/location/khon-kaen" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
-            <span>📍 ไซด์ไลน์ขอนแก่น (กังสดาล, หลัง มข.)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
+            <span>📍 ไซด์ไลน์ขอนแก่น (กังสดาล, หลัง มข., เซ็นทรัล)</span>
+            <i class="fas fa-chevron-right" aria-hidden="true" style="color: var(--violet-main); font-size: 10px;"></i>
           </a>
           <a href="/location/udonthani" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
             <span>📍 ไซด์ไลน์อุดรธานี (UD Town, เซ็นทรัลอุดร)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
+            <i class="fas fa-chevron-right" aria-hidden="true" style="color: var(--violet-main); font-size: 10px;"></i>
           </a>
         </div>
       </div>
 
       <!-- กรุงเทพฯ & ภาคกลาง -->
       <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-card-pop);">
-        <h3 style="font-size: 15px; font-weight: 900; color: #059669; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(5, 150, 105, 0.2); padding-bottom: 8px;">
-          <i class="fas fa-city"></i> กรุงเทพฯ & ภาคกลาง
-        </h3>
+        <h2 style="font-size: 15px; font-weight: 900; color: #059669; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(5, 150, 105, 0.2); padding-bottom: 8px;">
+          <i class="fas fa-city" aria-hidden="true"></i> กรุงเทพฯ &amp; ภาคกลาง
+        </h2>
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <a href="/location/bangkok" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
+          <!-- จังหวัดที่ยังไม่มีโปรไฟล์ (เมื่อเปิดรับแล้วค่อยเปลี่ยนเป็น <a href="/location/bangkok"> และ <a href="/location/chonburi">) -->
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8FAFC; border: 1px dashed #CBD5E1; color: #64748B; font-size: 12px; font-weight: 600;">
             <span>📍 ไซด์ไลน์กรุงเทพฯ (สุขุมวิท, รัชดา, ทองหล่อ)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
-          </a>
-          <a href="/location/chonburi" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
+            <span style="font-size: 10px; background: #E2E8F0; color: #475569; padding: 2px 7px; border-radius: 99px; font-weight: 700;">เร็วๆ นี้</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8FAFC; border: 1px dashed #CBD5E1; color: #64748B; font-size: 12px; font-weight: 600;">
             <span>📍 ไซด์ไลน์พัทยา / ชลบุรี (บางแสน, ศรีราชา)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
-          </a>
+            <span style="font-size: 10px; background: #E2E8F0; color: #475569; padding: 2px 7px; border-radius: 99px; font-weight: 700;">เร็วๆ นี้</span>
+          </div>
         </div>
       </div>
 
       <!-- ภาคใต้ -->
       <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-card-pop);">
-        <h3 style="font-size: 15px; font-weight: 900; color: var(--crimson-main); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(225, 29, 72, 0.2); padding-bottom: 8px;">
-          <i class="fas fa-umbrella-beach"></i> ภาคใต้ (Southern Zone)
-        </h3>
+        <h2 style="font-size: 15px; font-weight: 900; color: var(--crimson-main); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed rgba(225, 29, 72, 0.2); padding-bottom: 8px;">
+          <i class="fas fa-umbrella-beach" aria-hidden="true"></i> ภาคใต้ (Southern Zone)
+        </h2>
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <a href="/location/phuket" style="display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); color: var(--text-main); text-decoration: none; font-size: 12px; font-weight: 700;">
-            <span>📍 ไซด์ไลน์ภูเก็ต (ป่าตอง, กะทู้, บางเทา)</span>
-            <i class="fas fa-chevron-right" style="color: var(--violet-main); font-size: 10px;"></i>
+            <span>📍 ไซด์ไลน์ภูเก็ต (ตัวเมืองภูเก็ต, ป่าตอง, ฉลอง)</span>
+            <i class="fas fa-chevron-right" aria-hidden="true" style="color: var(--violet-main); font-size: 10px;"></i>
           </a>
         </div>
       </div>
@@ -213,8 +336,8 @@
     <!-- 🛡️ OUTCALL RULES & TRAVEL POLICY -->
     <div style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid rgba(124, 58, 237, 0.15); padding: 20px; margin-top: 24px; box-shadow: var(--shadow-card-pop);">
       <div style="text-align: center; margin-bottom: 16px;">
-        <span class="bento-tag-pill"><i class="fas fa-car"></i> OUTCALL POLICY</span>
-        <h4 style="font-size: 16px; font-weight: 900; color: var(--text-main); margin: 6px 0 2px 0;">ข้อกำหนดการนัดหมายนอกสถานที่</h4>
+        <span class="bento-tag-pill"><i class="fas fa-car" aria-hidden="true"></i> OUTCALL POLICY</span>
+        <h2 style="font-size: 16px; font-weight: 900; color: var(--text-main); margin: 6px 0 2px 0;">ข้อกำหนดการนัดหมายนอกสถานที่</h2>
         <p style="font-size: 12px; color: var(--text-muted); margin: 0;">โปรดตรวจสอบเงื่อนไขเพื่อความปลอดภัยและการประสานงานที่ราบรื่น</p>
       </div>
 
@@ -245,7 +368,7 @@
     <div class="footer-top-grid">
       <div class="footer-brand-col">
         <span class="brand-logo-text">
-          FirstModel<span class="hub-text">Hub</span><span class="star">🌟</span>
+          FirstModel<span class="hub-text">Hub</span><span class="star" aria-hidden="true">🌟</span>
         </span>
         <p class="footer-brand-desc">
           <strong>FirstModelHub</strong> แพลตฟอร์มผู้ดูแลและเพื่อนเที่ยวระดับพรีเมียมอันดับ 1 รูปถ่ายตรงปก 100% ปลอดภัย จ่ายหน้างาน ไม่มัดจำ
@@ -253,12 +376,12 @@
       </div>
 
       <nav class="footer-nav-col" aria-label="ลิงก์ส่วนท้ายเว็บ">
-        <h3 class="footer-heading">เมนูหลัก</h3>
+        <strong class="footer-heading" style="display: block;">เมนูหลัก</strong>
         <ul class="footer-nav-links">
           <li><a href="/">หน้าแรก</a></li>
           <li><a href="/profiles">รวมโปรไฟล์</a></li>
           <li><a href="/locations" style="color: var(--primary-purple);">พื้นที่บริการ</a></li>
-          <li><a href="/nimman">โซนนิมมาน</a></li>
+          <li><a href="/location/chiangmai/nimman">โซนนิมมาน</a></li>
           <li><a href="/blog">บทความ</a></li>
           <li><a href="/faq">คำถามที่พบบ่อย</a></li>
         </ul>
@@ -269,7 +392,7 @@
       <p id="footer-copyright">© 2026 FirstModelHub. All Rights Reserved.</p>
       <div class="footer-legal-links">
         <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/about">Terms & Safe Protocol</a>
+        <a href="/about">Terms &amp; Safe Protocol</a>
       </div>
     </div>
   </div>
