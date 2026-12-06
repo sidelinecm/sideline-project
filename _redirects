@@ -1,11 +1,13 @@
 # ========================================================
-# 0. Domain-Level Redirects (ต้องอยู่บนสุดเสมอ เพื่อไม่ให้เด้ง 2 ต่อ)
+# 0. Domain-Level & Protocol Redirects (ต้องอยู่บนสุดเสมอ)
 # ========================================================
 https://sidelinechiangmai.netlify.app/*  https://firstmodelhub.com/:splat  301!
 http://sidelinechiangmai.netlify.app/*   https://firstmodelhub.com/:splat  301!
 https://firstmodelhub.netlify.app/*      https://firstmodelhub.com/:splat  301!
+http://firstmodelhub.netlify.app/*       https://firstmodelhub.com/:splat  301!
 https://www.firstmodelhub.com/*          https://firstmodelhub.com/:splat  301!
 http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
+http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 
 # ========================================================
 # 1. กฎ Query Parameter สำหรับ /profiles.html และ /profiles
@@ -30,16 +32,19 @@ http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
 # ========================================================
 # 2. หน้าพิกัดและพื้นที่บริการเก่า (ASCII + URL-Encoded Thai)
 # ========================================================
+/nimman                             /location/chiangmai/nimman  301!
+/nimman/                            /location/chiangmai/nimman  301!
 /nimman.html                        /location/chiangmai/nimman  301!
 /Nimman.html                        /location/chiangmai/nimman  301!
+/niman                              /location/chiangmai/nimman  301!
+/niman.html                         /location/chiangmai/nimman  301!
 /location-chiangmai                 /location/chiangmai         301!
+/location/chiangmai-service         /location/chiangmai         301!
 /service-area                       /location/chiangmai         301!
 /%E0%B8%9E%E0%B8%B4%E0%B8%81%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%84%E0%B8%8B%E0%B8%94%E0%B9%8C%E0%B9%84%E0%B8%A5%E0%B8%99%E0%B9%8C%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /location/chiangmai  301!
-/location/chiangmai/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87-%E0%B8%A1%E0%B8%8A.  /location/chiangmai/cmu  301!
-/location/chiangmai/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87-%E0%B8%A1%E0%B8%8A   /location/chiangmai/cmu  301!
 
 # ========================================================
-# 2.5 หน้าหลักเก่า, หน้าภาษาอังกฤษ /en และหน้า .html
+# 2.5 หน้าหลักเก่า, /en, หน้า .html และ URL แปลกจาก GSC
 # ========================================================
 /en                   /index-en       301!
 /en/                  /index-en       301!
@@ -50,46 +55,139 @@ http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
 /faq.html             /faq            301!
 /blog.html            /blog           301!
 /privacy-policy.html  /privacy-policy 301!
+/profiles%22          /profiles       301!
+/profiles%22%22       /profiles       301!
+/sideline/%2A         /profiles       301!
 
 # ========================================================
-# 2.6 หน้าโซนเก่าที่ถูกถอดออกจาก Sitemap
+# 2.6 หน้าโซนเก่า & ภาษาไทยที่ถูกถอด/รวม Slug (Backup ให้ตรงกับ Edge Function)
 # ========================================================
-/location/chiangmai/namor        /location/chiangmai/cmu               301!
-/location/chiangmai/namor/       /location/chiangmai/cmu               301!
-/location/chiangmai/huay-kaew    /location/chiangmai                   301!
-/location/chiangmai/huay-kaew/   /location/chiangmai                   301!
-/location/chiangmai/ruamchok     /location/chiangmai                   301!
-/location/chiangmai/ruamchok/    /location/chiangmai                   301!
-/location/chiangmai/sansai       /location/chiangmai                   301!
-/location/chiangmai/sansai/      /location/chiangmai                   301!
-/location/chiangmai/thaphae      /location/chiangmai                   301!
-/location/chiangmai/tha-phae     /location/chiangmai                   301!
-/location/khon-kaen/namor-kku    /location/khon-kaen/kku               301!
-/location/khon-kaen/namor-kku/   /location/khon-kaen/kku               301!
-/location/chiangrai/night-bazaar /location/chiangrai/mueang-chiangrai  301!
+# --- เชียงใหม่ ---
+/location/chiangmai/namor                                                   /location/chiangmai/cmu          301!
+/location/chiangmai/namor/                                                  /location/chiangmai/cmu          301!
+/location/chiangmai/huay-kaew                                               /location/chiangmai              301!
+/location/chiangmai/huay-kaew/                                              /location/chiangmai              301!
+/location/chiangmai/huaykaew                                                /location/chiangmai              301!
+/location/chiangmai/ruamchok                                                /location/chiangmai              301!
+/location/chiangmai/ruamchok/                                               /location/chiangmai              301!
+/location/chiangmai/sansai                                                  /location/chiangmai              301!
+/location/chiangmai/sansai/                                                 /location/chiangmai              301!
+/location/chiangmai/thaphae                                                 /location/chiangmai              301!
+/location/chiangmai/tha-phae                                                /location/chiangmai              301!
+/location/chiangmai/thapae                                                  /location/chiangmai              301!
+/location/chiangmai/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87-%E0%B8%A1%E0%B8%8A.  /location/chiangmai/cmu        301!
+/location/chiangmai/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87-%E0%B8%A1%E0%B8%8A   /location/chiangmai/cmu        301!
+/location/chiangmai/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%20%E0%B8%A1%E0%B8%8A.  /location/chiangmai/cmu      301!
+/location/chiangmai/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%20%E0%B8%A1%E0%B8%8A   /location/chiangmai/cmu      301!
+/location/chiangmai/%E0%B9%81%E0%B8%A1%E0%B9%88%E0%B9%82%E0%B8%88%E0%B9%89    /location/chiangmai/maejo      301!
+/location/chiangmai/%E0%B9%80%E0%B8%88%E0%B9%87%E0%B8%94%E0%B8%A2%E0%B8%AD%E0%B8%94  /location/chiangmai/jedyod  301!
+/location/chiangmai/%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1  /location/chiangmai/santitham    301!
+/location/chiangmai/%E0%B8%8A%E0%B9%89%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%9C%E0%B8%B7%E0%B8%AD%E0%B8%81  /location/chiangmai/changphueak  301!
+/location/chiangmai/%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99  /location/chiangmai/nimman     301!
+/location/chiangmai/%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B8%AB%E0%B8%A1%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B9%8C  /location/chiangmai/nimman  301!
+/location/chiangmai/%E0%B8%84%E0%B8%B9%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /location/chiangmai/kumueang  301!
+/location/chiangmai/%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B2%E0%B8%A2  /location/chiangmai          301!
+/location/chiangmai/%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /location/chiangmai  301!
+
+# --- เชียงราย ---
+/location/chiangrai/night-bazaar                                                                          /location/chiangrai/mueang-chiangrai  301!
+/location/chiangrai/clock-tower                                                                           /location/chiangrai/mueang-chiangrai  301!
+/location/chiangrai/maesai                                                                                /location/chiangrai/mueang-chiangrai  301!
+/location/chiangrai/%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%A2  /location/chiangrai/mueang-chiangrai  301!
+/location/chiangrai/%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%94%E0%B8%B9%E0%B9%88                       /location/chiangrai/baandu            301!
+/location/chiangrai/%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2-%E0%B8%A1%E0%B8%9F%E0%B8%A5.                     /location/chiangrai/mfu               301!
+/location/chiangrai/%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2-%E0%B8%A1%E0%B8%9F%E0%B8%A5                      /location/chiangrai/mfu               301!
+/location/chiangrai/%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87       /location/chiangrai                   301!
+
+# --- ขอนแก่น ---
+/location/khon-kaen/namor-kku                                                                             /location/khon-kaen/kku               301!
+/location/khon-kaen/namor-kku/                                                                            /location/khon-kaen/kku               301!
+/location/khon-kaen/nonmuang                                                                              /location/khon-kaen/kku               301!
+/location/khon-kaen/sila                                                                                  /location/khon-kaen/mueang-khonkaen   301!
+/location/khon-kaen/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%20%E0%B8%A1%E0%B8%82.                            /location/khon-kaen/kku               301!
+/location/khon-kaen/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87-%E0%B8%A1%E0%B8%82.                              /location/khon-kaen/kku               301!
+/location/khonkaen/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87-%E0%B8%A1%E0%B8%82                                /location/khon-kaen/kku               301!
+/location/khon-kaen/%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2%20%E0%B8%A1%E0%B8%82.                            /location/khon-kaen/kku               301!
+/location/khon-kaen/%E0%B9%82%E0%B8%99%E0%B8%99%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87                       /location/khon-kaen/kku               301!
+/location/khon-kaen/%E0%B8%81%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%94%E0%B8%B2%E0%B8%A5                       /location/khon-kaen/kangsadan         301!
+/location/khon-kaen/%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5%E0%B8%82%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99  /location/khon-kaen/central-khonkaen  301!
+/location/khon-kaen/%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5               /location/khon-kaen/central-khonkaen  301!
+/location/khon-kaen/%E0%B8%9A%E0%B8%B6%E0%B8%87%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99%E0%B8%99%E0%B8%84%E0%B8%A3  /location/khon-kaen/buengkaennakhon  301!
+/location/khon-kaen/%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87                       /location/khon-kaen/mueang-khonkaen   301!
+/location/khon-kaen/%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99  /location/khon-kaen/mueang-khonkaen  301!
+/location/khon-kaen/m-phak-area                                                                           /location/khon-kaen/m-phak            301!
+/location/khon-kaen/%E0%B8%A1.%E0%B8%A0%E0%B8%B2%E0%B8%84                                                 /location/khon-kaen/m-phak            301!
+
+# --- ลำปาง ---
+/location/lampang/sob-tui                                                                                 /location/lampang/mueang-lampang      301!
+/location/lampang/suan-dok                                                                                /location/lampang/mueang-lampang      301!
+/location/lampang/lpru                                                                                    /location/lampang/mueang-lampang      301!
+/location/lampang/%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87  /location/lampang/mueang-lampang  301!
+/location/lampang/%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87      /location/lampang/mueang-lampang  301!
+/location/lampang/%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87                           /location/lampang/mueang-lampang      301!
+/location/lampang/%E0%B8%AA%E0%B8%9A%E0%B8%95%E0%B8%B8%E0%B9%8B%E0%B8%A2                                   /location/lampang/mueang-lampang      301!
+/location/lampang/%E0%B8%AA%E0%B8%A7%E0%B8%99%E0%B8%94%E0%B8%AD%E0%B8%81                                   /location/lampang/mueang-lampang      301!
+/location/lampang/%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B9%80%E0%B8%A7%E0%B8%B5%E0%B8%A2%E0%B8%87                   /location/lampang/mueang-lampang      301!
+/location/lampang/%E0%B8%A1.%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A0%E0%B8%B1%E0%B8%8F%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87           /location/lampang/mueang-lampang  301!
+
+# --- อุดรธานี & ภูเก็ต (เฉพาะโซน deprecated/ภาษาไทย) ---
+/location/udonthani/ban-chan                                                                              /location/udonthani/mueang-udon       301!
+/location/udonthani/%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87               /location/udonthani/mueang-udon       301!
+/location/udonthani/%E0%B8%AB%E0%B8%99%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B8%B4%E0%B8%A1                       /location/udonthani/mueang-udon       301!
+/location/udonthani/%E0%B8%97%E0%B8%B8%E0%B9%88%E0%B8%87%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /location/udonthani/mueang-udon  301!
+/location/udonthani/%E0%B8%AA%E0%B8%B5%E0%B9%88%E0%B9%81%E0%B8%A2%E0%B8%81%E0%B9%84%E0%B8%AE%E0%B9%80%E0%B8%97%E0%B8%84          /location/udonthani/mueang-udon  301!
+/location/phuket/%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95  /location/phuket/mueang-phuket  301!
+/location/phuket/cherngtalay                                                                              /location/phuket/bangtao              301!
+
+# --- จังหวัดผสมคำผิดใน GSC ---
+/location/ubon-ratchathani                                                                                /locations                            301!
+/location/phra-nakhon-si-ayutthaya/%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /location/chiangmai        301!
+/location/phra-nakhon-si-ayutthaya/%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87                          /location/lampang                     301!
 
 # ========================================================
 # 2.7 จังหวัดที่ยัง 0 โปรไฟล์ (ใช้ 302 ชั่วคราว)
 # ========================================================
-/location/lamphun       /locations  302!
-/location/lamphun/*     /locations  302!
-/location/suratthani    /locations  302!
-/location/suratthani/*  /locations  302!
-/location/bangkok       /locations  302!
-/location/bangkok/*     /locations  302!
-/location/pattaya       /locations  302!
-/location/pattaya/*     /locations  302!
-/location/phitsanulok   /locations  302!
-/location/phitsanulok/* /locations  302!
+/location/lamphun                     /locations  302!
+/location/lamphun/*                   /locations  302!
+/location/suratthani                  /locations  302!
+/location/suratthani/*                /locations  302!
+/location/surat-thani                 /locations  302!
+/location/surat-thani/*               /locations  302!
+/location/bangkok                     /locations  302!
+/location/bangkok/*                   /locations  302!
+/location/chonburi                    /locations  302!
+/location/chonburi/*                  /locations  302!
+/location/pattaya                     /locations  302!
+/location/pattaya/*                   /locations  302!
+/location/phitsanulok                 /locations  302!
+/location/phitsanulok/*               /locations  302!
+/location/ayutthaya                   /locations  302!
+/location/ayutthaya/*                 /locations  302!
+/location/phra-nakhon-si-ayutthaya    /locations  302!
+/location/phra-nakhon-si-ayutthaya/*  /locations  302!
+/location/korat                       /locations  302!
+/location/korat/*                     /locations  302!
+/location/songkhla                    /locations  302!
+/location/songkhla/*                  /locations  302!
 
 # ========================================================
-# 3. รายชื่อโปรไฟล์น้องๆ
+# 3. รายชื่อโปรไฟล์น้องๆ (Slug เก่า + ภาษาไทย + ถอดเสียงรุ่นแรก)
 # ========================================================
 /sideline/ammie                                                    /sideline/ammie-127    301!
 /sideline/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87Ammie                /sideline/ammie-127    301!
+/sideline/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87ammie-%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /sideline/ammie-127  301!
+/sideline/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87ammie-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87          /sideline/ammie-127  301!
+/sideline/%E0%B9%81%E0%B8%AD%E0%B8%A1%E0%B8%A1%E0%B8%B5%E0%B9%88-%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /sideline/ammie-127  301!
 /sideline/ammie-chiangmai                                          /sideline/ammie-127    301!
+/sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /sideline/khawpun-126  301!
+/sideline/%E0%B8%9E%E0%B8%9A%E0%B8%81%E0%B8%B1%E0%B8%9A-%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99  /sideline/khawpun-126  301!
+/sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B8%AD%E0%B8%87  /sideline/khawpun-126  301!
+/sideline/%E0%B8%9E%E0%B8%B4%E0%B8%81%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%84%E0%B8%8B%E0%B8%94%E0%B9%8C%E0%B9%84%E0%B8%A5%E0%B8%99%E0%B9%8C%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /location/chiangmai  301!
+
+# ชื่อภาษาไทย (เก็บทั้งตัวสะกดเดิม + ตัวสะกดถูกต้องใน GSC)
 /sideline/%E0%B9%83%E0%B8%9A%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7-%E0%B9%83%E0%B8%99%E0%B8%A5%E0%B8%B9%E0%B8%81    /sideline/model-48    301!
-/sideline/%E0%B9%82%E0%B8%AD%E0%B8%A5%E0%B8%B5%E0%B8%9F-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%94%E0%B8%A3    /sideline/model-43    301!
+/sideline/%E0%B9%83%E0%B8%9A%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-48    301!
+/sideline/%E0%B9%82%E0%B8%AD%E0%B8%A5%E0%B8%B5%E0%B8%9F-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%AD%E0%B8%B8%E0%B8%94%E0%B8%A3  /sideline/model-43  301!
 /sideline/%E0%B8%9E%E0%B8%B0%E0%B9%81%E0%B8%9E%E0%B8%87-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-36    301!
 /sideline/%E0%B8%88%E0%B9%8A%E0%B8%B0%E0%B8%88%E0%B9%8B%E0%B8%B2-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-29    301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-37    301!
@@ -107,25 +205,32 @@ http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
 /sideline/%E0%B9%84%E0%B8%95%E0%B9%80%E0%B8%95%E0%B8%B4%E0%B9%89%E0%B8%A5    /sideline/model-10    301!
 /sideline/%E0%B8%9B%E0%B9%8A%E0%B8%AD%E0%B8%9B-%E0%B9%80%E0%B8%88%E0%B9%87%E0%B8%94%E0%B8%A2%E0%B8%AD%E0%B8%94    /sideline/model-14    301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-25    301!
+/sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-19  301!
 /sideline/%E0%B8%AA%E0%B8%A1%E0%B8%B2%E0%B8%A2%E0%B8%94%E0%B9%8C-%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1    /sideline/model-74    301!
 /sideline/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B9%E0%B8%99-%E0%B8%A5%E0%B8%B8%E0%B8%81%E0%B8%93%E0%B8%B2    /sideline/model-13    301!
+/sideline/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B9%E0%B8%99-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-13  301!
 /sideline/%E0%B9%82%E0%B8%A3%E0%B8%AA-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-15    301!
 /sideline/%E0%B9%81%E0%B8%95%E0%B8%87%E0%B8%81%E0%B8%A7%E0%B8%B2-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87    /sideline/model-44    301!
 /sideline/%E0%B9%84%E0%B8%82%E0%B9%88%E0%B9%80%E0%B8%88%E0%B8%B5%E0%B8%A2%E0%B8%A7-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-49    301!
 /sideline/%E0%B9%81%E0%B8%95%E0%B8%87%E0%B8%81%E0%B8%A7%E0%B8%B2-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-66    301!
 /sideline/%E0%B8%A5%E0%B8%B9%E0%B8%81%E0%B8%99%E0%B9%89%E0%B8%B3-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-16    301!
 /sideline/%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%81%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /location/khon-kaen/buengkaennakhon    301!
+/sideline/%E0%B8%81%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /location/khon-kaen/buengkaennakhon    301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B8%A3%E0%B8%B8%E0%B9%88%E0%B8%99    /sideline/model-19    301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9F%E0%B9%88%E0%B8%B2%E0%B8%87-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-35    301!
 /sideline/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%A1%E0%B8%88%E0%B8%B4    /sideline/model-7    301!
 /sideline/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95    /sideline/model-33    301!
+/sideline/%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95    /sideline/model-33    301!
 /sideline/%E0%B8%AB%E0%B8%8D%E0%B8%B4%E0%B8%87    /sideline/model-9    301!
 /sideline/%E0%B9%80%E0%B8%9A%E0%B8%9A%E0%B8%B5%E0%B9%8B-%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-12    301!
+/sideline/%E0%B9%80%E0%B8%9A%E0%B8%9A%E0%B8%B5%E0%B9%8B-%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-12  301!
 /sideline/%E0%B8%82%E0%B8%99%E0%B8%A1%E0%B8%88%E0%B8%B5%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-34    301!
 /sideline/%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%AD%E0%B8%B4%E0%B8%87-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87    /sideline/model-45    301!
 /sideline/%E0%B9%80%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B8%A3%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-50    301!
 /sideline/%E0%B8%A1%E0%B8%B0%E0%B8%99%E0%B8%B2%E0%B8%A7-%E0%B9%80%E0%B8%97%E0%B8%9E    /sideline/model-69    301!
+/sideline/%E0%B8%A1%E0%B8%B0%E0%B8%99%E0%B8%B2%E0%B8%A7-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-69    301!
 /sideline/%E0%B8%AD%E0%B8%AD%E0%B8%A2    /sideline/model-6    301!
+# (หมายเหตุ: หาก "ออมสิน-เซ็นทรัลขอนแก่น" คนละคนกับ model-31 เชียงราย ให้เปลี่ยนปลายทางเป็น /location/khon-kaen/central-khonkaen)
 /sideline/%E0%B8%AD%E0%B8%AD%E0%B8%A1%E0%B8%AA%E0%B8%B4%E0%B8%99-%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5%E0%B8%82%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99    /sideline/model-31    301!
 /sideline/%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%B5%E0%B9%89%E0%B8%A2%E0%B8%A7-%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5%E0%B8%AD%E0%B8%B8%E0%B8%94%E0%B8%A3    /location/udonthani/mueang-udon    301!
 /sideline/%E0%B8%81%E0%B8%B4%E0%B9%8A%E0%B8%9F-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-30    301!
@@ -134,11 +239,34 @@ http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
 /sideline/%E0%B9%80%E0%B8%9F%E0%B8%A2%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-47    301!
 /sideline/%E0%B9%82%E0%B8%94%E0%B8%99%E0%B8%B1%E0%B8%97-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-53    301!
 /sideline/%E0%B9%82%E0%B8%A1%E0%B8%AD%E0%B8%A2%E0%B8%A5%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-23    301!
+/sideline/%E0%B9%82%E0%B8%A1%E0%B8%AD%E0%B8%B2%E0%B8%A3%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-23    301!
 /sideline/%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%81%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1    /location/chiangmai/santitham    301!
+/sideline/%E0%B8%81%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1    /location/chiangmai/santitham    301!
 /sideline/%E0%B8%A1%E0%B8%B0%E0%B8%99%E0%B8%B2%E0%B8%A7-%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95    /sideline/model-75    301!
 /sideline/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B8%A1%E0%B8%B2%E0%B8%9F%E0%B8%A5    /sideline/model-26    301!
+/sideline/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-26    301!
 /sideline/%E0%B8%9A%E0%B8%B5%E0%B8%9A%E0%B8%B5-%E0%B9%83%E0%B8%99%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-54    301!
+/sideline/%E0%B8%9A%E0%B8%B5%E0%B8%9A%E0%B8%B5-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-54    301!
 /sideline/%E0%B8%AB%E0%B8%A7%E0%B8%B2%E0%B8%99-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-80    301!
+/sideline/%E0%B8%AB%E0%B8%A7%E0%B8%B2%E0%B8%99-%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95  /sideline/model-80  301!
+
+# Slug ถอดเสียงรุ่นแรกที่ค้างใน GSC
+/sideline/obnas-179      /sideline/bonus-179   301!
+/sideline/aebmbi-170     /sideline/bambi-170   301!
+/sideline/aebmbi-168     /sideline/bambi-168   301!
+/sideline/emrisa-167     /sideline/merisa-167  301!
+/sideline/emrisa-156     /sideline/merisa-156  301!
+/sideline/ephlng-191     /sideline/pleng-191   301!
+/sideline/ejiyr-183      /sideline/jia-183     301!
+/sideline/efy-efy-172    /sideline/feyfey-172  301!
+/sideline/ediyr-139      /sideline/model-139   301!
+/sideline/eoingeoy-141   /sideline/model-141   301!
+/sideline/aikhejiyw-134  /sideline/model-134   301!
+/sideline/aekhth-81      /sideline/model-81    301!
+/sideline/aetngom-52     /sideline/model-52    301!
+/sideline/aetngkwa-116   /sideline/model-116   301!
+/sideline/aekhthti-115   /sideline/model-115   301!
+/sideline/emepil-164     /location/chiangmai   301!
 
 # ดัก URL /sideline/model-XX ที่ยังค้างใน Google
 /sideline/model-24  /location/khon-kaen/buengkaennakhon  301!
