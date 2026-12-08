@@ -1453,25 +1453,22 @@ a, button, input, select, .interactive-card, .story-item-el, .filter-pill-tab, .
 }
 
 .faq-item-card {
-  background: #ffffff !important;
-  border: 1.5px solid rgba(124, 58, 237, 0.14) !important;
+  background: #faf8fe !important;
+  border: 1px solid rgba(124, 58, 237, 0.1) !important;
   border-radius: 16px !important;
   padding: 14px 16px !important;
-  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.04) !important;
 }
 
-.faq-item-card h3,
 .faq-item-card div:first-child {
   font-size: 13px !important;
   font-weight: 800 !important;
-  color: #6d28d9 !important;
+  color: var(--violet-royal) !important;
   margin-bottom: 6px !important;
-  line-height: 1.45 !important;
 }
 
 .faq-item-card div:last-child {
   font-size: 12px !important;
-  color: #334155 !important;
+  color: var(--text-body) !important;
   line-height: 1.6 !important;
 }
 
@@ -2733,4 +2730,33 @@ i.fab, i.far, i.fas {
 
 .dock-divider {
   background: rgba(124, 58, 237, 0.12) !important;
+}
+
+/* ========================================================
+   🔥 FIXES: SIDEBAR LAYER & PROFILE STANDALONE PAGE
+   ======================================================== */
+
+/* แก้เมนู Sidebar ให้อยู่เหนือ Floating Dock ลอยล่างสุด */
+#sidebar-overlay { z-index: 100025 !important; }
+#sidebar-menu { z-index: 100030 !important; }
+
+/* จัดการหน้าโปรไฟล์เดี่ยว ไม่ให้โดน .container และ .hero-section ทับจนภาพแตก */
+body.fmh-app-page.is-profile-page {
+  padding-bottom: calc(105px + env(safe-area-inset-bottom, 20px)) !important;
+}
+body.is-profile-page #page-header {
+  position: relative !important;
+  height: auto !important;
+  padding: 10px 16px !important;
+  margin-bottom: 1rem !important;
+}
+.fmh-profile-container {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem 1rem;
+}
+.fmh-profile-hero {
+  padding: 0;
+  margin-bottom: 1rem;
 }

@@ -227,7 +227,7 @@ async function fetchAllSupabaseProfiles(maxRows = 5000) {
     const idNum = Number(profileId);
     if (!Number.isInteger(idNum) || idNum <= 0) return;
 
-    // 1) ยิงเข้า Supabase ทันทีตอนกด (ไม่หน่วง setTimeout และไม่ล็อก localStorage เพื่อให้นับทุกๆ ครั้งที่กด)
+    // 1) ยิงเข้า Supabase RPC ทันทีตอนกด (keepalive ทำงานต่อแม้เบราว์เซอร์จะสลับแอปไปเปิด LINE)
     fetch(`${SUPABASE_REST_URL}/rpc/increment_likes`, {
       method: "POST",
       headers: {
@@ -239,30 +239,38 @@ async function fetchAllSupabaseProfiles(maxRows = 5000) {
       keepalive: true
     }).catch(() => {});
 
-    const prof = (appState?.profileById && (appState.profileById.get(String(idNum)) || appState.profileById.get(idNum))) ||
-                 (appState?.rawProfileById && (appState.rawProfileById.get(String(idNum)) || appState.rawProfileById.get(idNum)));
+    const idKey = String(idNum);
+    const pNorm = appState?.profileById?.get(idKey);
+    const pRaw = appState?.rawProfileById?.get(idKey);
 
-    const badgeEls = document.querySelectorAll(`[data-profile-id="${idNum}"] .social-badge-likes span`);
-    const domCount = parseInt(badgeEls[0]?.textContent || "0", 10) || 0;
-    const baseCount = Number(prof?.likes_count) || Number(prof?.likes) || domCount;
-    const nextCount = baseCount + 1;
+    const badgeEls = document.querySelectorAll(`[data-profile-id="${idKey}"] .social-badge-likes span`);
+    const domDigits = badgeEls[0]?.textContent?.replace(/\D/g, "") || "0";
+    const domCount = parseInt(domDigits, 10) || 0;
 
-    if (prof) {
-      prof.likes_count = nextCount;
-      prof.likes = nextCount;
-    }
+    const currentBase = Math.max(
+      Number(pNorm?.likes_count) || 0,
+      Number(pRaw?.likes_count) || 0,
+      Number(pNorm?.likes) || 0,
+      Number(pRaw?.likes) || 0,
+      domCount
+    );
+    const nextCount = currentBase + 1;
 
+    if (pNorm) { pNorm.likes_count = nextCount; pNorm.likes = nextCount; }
+    if (pRaw) { pRaw.likes_count = nextCount; pRaw.likes = nextCount; }
+
+    const likesText = nextCount >= 10 ? `${nextCount} 💗` : "แนะนำ 💗";
     badgeEls.forEach((el) => {
-      el.textContent = nextCount >= 10 ? `${nextCount} 💗` : "แนะนำ 💗";
+      el.textContent = likesText;
     });
   } catch (_) {}
 };
 
-  // 🟢 [ย้ายมาไว้ตรงนี้] ฟังก์ชันกดจองคิว LINE
-  window.handleLineBooking = function(profileId, lineUrl) {
-    triggerHaptic("success");
-    window.trackLineClick(profileId);
-  };
+// 🟢 ฟังก์ชันกดจองคิว LINE (รองรับทั้งการสั่น Haptic และนับยอดคลิก)
+window.handleLineBooking = function(profileId, lineUrl) {
+  if (typeof triggerHaptic === "function") triggerHaptic("success");
+  window.trackLineClick(profileId);
+};
 
   function sanitizeThaiText(text) {
     if (!text || typeof text !== "string") return "";
@@ -1156,21 +1164,23 @@ if (activeProvince !== "all" && activeProvince !== "national") {
 
     
 
-    // 6. เรียงลำดับ
-    if (!currentCriteria.text && !currentCriteria.zone) {
-      results.sort((a, b) => {
-        switch (currentCriteria.sort) {
-          case "featured":
-            return (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0) || (a.name || "").localeCompare(b.name || "");
-          case "name_asc":
-            return (a.name || "").localeCompare(b.name || "");
-          case "rating":
-            return (b.rating || 0) - (a.rating || 0);
-          default:
-            return 0;
+    // 6. เรียงลำดับ (ปลดล็อกให้เรียงได้ทุกหน้า และเรียงตามหัวใจได้)
+    results.sort((a, b) => {
+      switch (currentCriteria.sort) {
+        case "name_asc":
+          return (a.displayName || a.name || "").localeCompare(b.displayName || b.name || "", "th");
+        case "rating": {
+          const scoreA = Number(a.rating) || Number(a.likes_count) || Number(a.likes) || 0;
+          const scoreB = Number(b.rating) || Number(b.likes_count) || Number(b.likes) || 0;
+          return scoreB - scoreA || (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0);
         }
-      });
-    }
+        case "featured":
+        default:
+          if (currentCriteria.zone) return 0; // ในหน้าโซน ให้คงลำดับคะแนนความตรงจุดไว้
+          return (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0) || (a.name || "").localeCompare(b.name || "", "th");
+      }
+    });
+  
 
     const isAllOrNational = activeProvince === "all" || activeProvince === "national";
     const resolvedSlug = isAllOrNational ? "national" : activeProvince;
@@ -1178,7 +1188,7 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       ? (PROVINCE_EN_MAP[resolvedSlug] || "Thailand") 
       : (isAllOrNational ? "ทั่วไทย" : appState.provincesMap.get(resolvedSlug) || "ทั่วไทย");
 
-    if (zoneDropdownEl) {
+    if (zoneDropdownEl && zoneDropdownEl.options.length > 1) {
       window.currentZoneSlug = (zoneDropdownEl.value || "").trim();
       const matchedDynZ = findDynamicZone(window.currentZoneSlug);
       window.currentZoneKey = matchedDynZ ? matchedDynZ.slug : "";
@@ -1318,7 +1328,10 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
     const currentLocSlug = routeMatch
       ? decodeURIComponent(routeMatch[1]).toLowerCase()
       : (domCache.provinceSelect?.value || (isProfilesPage ? "national" : "chiangmai"));
-    const currentZoneParam = routeMatch && routeMatch[2] ? decodeURIComponent(routeMatch[2]).trim() : (window.currentZoneSlug || "");
+   const rawUrlZone = routeMatch && routeMatch[2] ? decodeURIComponent(routeMatch[2]).trim() : "";
+    const dynListForTitle = window.dynamicZonesByProvince?.[currentLocSlug] || [];
+    const matchedDynTitle = dynListForTitle.find(z => z.slug.toLowerCase() === rawUrlZone.toLowerCase());
+    const currentZoneParam = matchedDynTitle?.thai || window.currentZoneSlug || ZONE_SLUG_MAP[rawUrlZone.toLowerCase()] || rawUrlZone;
     const provinceLabel = isEN
       ? (PROVINCE_EN_MAP[currentLocSlug] || currentLocSlug)
       : (currentLocSlug === "national" ? "ทั่วไทย" : (appState.provincesMap.get(currentLocSlug) || "ทั่วไทย"));
@@ -3134,6 +3147,12 @@ function initDockAutoHide() {
     const closeMenuBtn = document.getElementById("close-menu-btn");
 
     const toggleSidebar = (isOpen) => {
+      const floatingDock = document.querySelector(".floating-app-dock");
+      if (floatingDock) {
+        floatingDock.classList.toggle("is-lightbox-hidden", isOpen);
+        floatingDock.style.pointerEvents = isOpen ? "none" : "";
+      }
+      document.body.style.overflow = isOpen ? "hidden" : "";
       if (sidebarMenuEl) {
         sidebarMenuEl.classList.toggle("active", isOpen);
         sidebarMenuEl.style.visibility = isOpen ? "visible" : "hidden";

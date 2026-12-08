@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F3FA">
   <meta name="color-scheme" content="light">
- <meta name="mobile-web-app-capable" content="yes">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="FirstModelHub">
 
@@ -43,10 +45,9 @@
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   
- <!-- Network Preconnect & Font Preload -->
+  <!-- Network Preconnect & Font Preload -->
   <link rel="preconnect" href="https://res.cloudinary.com">
   <link rel="dns-prefetch" href="https://res.cloudinary.com">
-  <link rel="preconnect" href="https://zxetzqwjaiumqhrpumln.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://zxetzqwjaiumqhrpumln.supabase.co">
   
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
@@ -75,21 +76,9 @@
       content-visibility: auto;
       contain-intrinsic-size: auto 260px;
     }
-    .concierge-luxury-section {
+    .concierge-luxury-section, .editorial-digest-section, .fmh-footer, #map-section {
       content-visibility: auto;
-      contain-intrinsic-size: auto 1100px;
-    }
-    .editorial-digest-section {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 320px;
-    }
-    .fmh-footer {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 950px;
-    }
-    #map-section {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 350px;
+      contain-intrinsic-size: auto 420px;
     }
     #lightbox.active {
       backdrop-filter: none !important;
@@ -102,8 +91,8 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
-  <link rel="modulepreload" href="/main.js?v=v_20261206_01">
-  <link rel="stylesheet" href="/styles.css?v=v_20261206_01">
+ <link rel="modulepreload" href="/main.js?v=v_20261209_01">
+  <link rel="stylesheet" href="/styles.css?v=v_20261209_01">
 
   <script type="speculationrules">
   {
@@ -542,16 +531,10 @@
             <div id="search-suggestions" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; z-index: 50;"></div>
           </div>
 
-         <!-- 2. เลือกจังหวัด -->
+          <!-- 2. เลือกจังหวัด -->
           <div class="search-control">
             <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัด">
               <option value="">🗺️ เลือกจังหวัด (ทั้งหมด)</option>
-              <option value="chiangmai">📍 เชียงใหม่</option>
-              <option value="chiangrai">📍 เชียงราย</option>
-              <option value="lampang">📍 ลำปาง</option>
-              <option value="khon-kaen">📍 ขอนแก่น</option>
-              <option value="udonthani">📍 อุดรธานี</option>
-              <option value="phuket">📍 ภูเก็ต</option>
             </select>
           </div>
 
@@ -711,6 +694,7 @@
        alt="รูปโปรไฟล์ตัวจริงตรงปก" 
        width="400" 
        height="560" 
+       loading="lazy"
        decoding="async"
        style="width: 100%; height: 100%; object-fit: cover;">
   <div id="lightbox-dots-indicator" class="lightbox-dots-wrapper" style="display: none;"></div>
@@ -777,11 +761,11 @@
 
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
-  <script type="module" src="/main.js?v=v_20261206_01"></script>
+  <script type="module" src="/main.js?v=v_20261209_01"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261206_01';
+        const CURRENT_SW_VER = 'v_20261209_01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {
