@@ -19,7 +19,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261206_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261209_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -168,10 +168,11 @@ function getRealTimeAgo(dateInput) {
 
 function getProfileActualDate(dateInput) {
   let d = (dateInput && !isNaN(new Date(dateInput).getTime())) ? new Date(dateInput) : new Date();
-  const now = new Date();
-  if (d.getTime() > now.getTime()) d = now;
+  const now = Date.now();
+  if (d.getTime() > now) d = new Date(now);
+  const bkk = new Date(d.getTime() + 7 * 60 * 60 * 1000);
   const thaiMonthsShort = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-  return `${d.getDate()} ${thaiMonthsShort[d.getMonth()]} ${d.getFullYear()}`;
+  return `${bkk.getUTCDate()} ${thaiMonthsShort[bkk.getUTCMonth()]} ${bkk.getUTCFullYear()}`;
 }
 
 function generateSrcSet(imagePath) {
@@ -1024,7 +1025,7 @@ export default async (req, context) => {
     </script>
 </head>
 <body class="fmh-app-page is-profile-page" style="background-color: #F8F6FC; color: #140F22;">
-<div class="container" style="max-width: 680px; margin: 0 auto; padding: 1rem 1rem 8.5rem 1rem;">
+<div class="fmh-profile-container">
         <header id="page-header" style="position: relative; margin-bottom: 1rem; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;">
           <div class="header-logo-container" style="flex-shrink: 0;">
             <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
@@ -1137,7 +1138,7 @@ export default async (req, context) => {
 
         <main class="main-content">
             <article class="interactive-card fmh-bento-card">
-               <section class="hero-section" style="padding: 0; margin-bottom: 1rem;">
+              <section class="fmh-profile-hero">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
                       <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน ${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>

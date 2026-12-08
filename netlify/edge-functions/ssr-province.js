@@ -22,7 +22,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261206_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261209_01";
 let GLOBAL_VERSION = ASSET_VERSION;
 const TEMPLATE_HTML_CACHE = new Map();
 const RAM_CACHE_TTL_MS = 60 * 1000;
@@ -1552,7 +1552,7 @@ export default async (req, context) => {
         if (/^(ในตัวเมือง|ตัวเมือง|ในเมือง)$/.test(rawLocText)) rawLocText = `ในเมือง${pProvName}`;
         const loc = escapeHTML(rawLocText || pProvName);
         const slug = encodeURIComponent(getCanonicalProfileSlug(p));
-        const img = optimizeImg(p.imagePath || p.image_url || "", 300);
+        const img = optimizeImg(getProfileMainImage(p) || "", 300);
         const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some(s => (p.availability || "").toLowerCase().includes(s));
         return `
           <div class="vip-card-item ${i === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
@@ -2543,10 +2543,7 @@ finalHtml = finalHtml.replace(
       const sName = escapeHTML(normalizeThai((p.name || "น้อง").trim().replace(/^(น้อง\s?)+/gi, "")));
       const sProvName = isNational ? (PROVINCE_SEO_DATA[p.provinceKey]?.name || provinceNameThai) : provinceNameThai;
       const sSlug = encodeURIComponent(getCanonicalProfileSlug(p));
-      let rawImg = p.imagePath || p.image_url || "";
-      if (!rawImg || rawImg.includes("firstmodelhub.webp")) {
-        rawImg = CONFIG.DEFAULT_OG_IMAGE;
-      }
+      let rawImg = getProfileMainImage(p) || CONFIG.DEFAULT_OG_IMAGE;
       const sImg = optimizeImg(rawImg, "thumb");
       const isAvailStory = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some(s => (p.availability || "").toLowerCase().includes(s));
 
@@ -2813,7 +2810,7 @@ finalHtml = finalHtml.replace(
         try { rawTags = JSON.parse(rawTags); } catch (_) { rawTags = rawTags.split(",").map(s => s.trim()); }
       }
 
-      const rawImgPath = p.imagePath || p.image_url || "";
+     const rawImgPath = getProfileMainImage(p) || "";
     const sanitizedImgPath = optimizeImg(forceAdjucgga(rawImgPath), 600);
     const sanitizedGallery = (Array.isArray(rawGal) ? rawGal : []).map(g => optimizeImg(forceAdjucgga(g), 600)).filter(Boolean);
 
@@ -2953,7 +2950,7 @@ finalHtml = finalHtml.replace(
   const lcpTargetProfile = hasHot ? hotProfiles[0] : (actualVisibleProfiles && actualVisibleProfiles[0] ? actualVisibleProfiles[0] : null);
 
   if (lcpTargetProfile) {
-    const rawLcpImg = lcpTargetProfile.imagePath || lcpTargetProfile.image_url || "";
+   const rawLcpImg = getProfileMainImage(lcpTargetProfile) || "";
     if (rawLcpImg) {
       const lcpExactUrl = optimizeImg(rawLcpImg, hasHot ? 300 : "card");
       let preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" fetchpriority="high">\n</head>`;
