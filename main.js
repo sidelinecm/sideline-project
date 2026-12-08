@@ -2488,40 +2488,92 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         }
 
         if (relatedMore) {
-          const provSlug = profile.provinceKey || "chiangmai";
-          const miniZoneMap = {
-            "นิมมาน": "nimman", "เจ็ดยอด": "jedyod", "สันติธรรม": "santitham", "ช้างเผือก": "changphueak",
-            "หลัง มช.": "cmu", "หลังมอ": "cmu", "คูเมือง": "kumueang", "ในเมืองเชียงใหม่": "kumueang", "ในตัวเมืองเชียงใหม่": "kumueang",
-            "แม่โจ้": "maejo", "พายัพ": "payap",
-            "ป่าตอง": "patong", "ตัวเมืองภูเก็ต": "mueang-phuket", "กะทู้": "kathu", "ฉลอง": "chalong",
-            "กังสดาล": "kangsadan", "หลัง มข.": "kku", "เซ็นทรัลขอนแก่น": "central-khonkaen", "บึงแก่นนคร": "buengkaennakhon", "ในตัวเมืองขอนแก่น": "mueang-khonkaen",
-            "บ้านดู่": "baandu", "หน้า มฟล.": "mfu", "ตัวเมืองเชียงราย": "mueang-chiangrai",
-            "UD Town": "udtown", "หนองประจักษ์": "nongprajak", "เซ็นทรัลอุดร": "central-udon", "ตัวเมืองอุดร": "mueang-udon",
-            "ตัวเมืองลำปาง": "mueang-lampang"
-          };
-          const dynProvList = window.dynamicZonesByProvince?.[provSlug] || [];
-          const cleanPrimary = primaryZone.replace(/\.+$/, "").toLowerCase();
-          let dynZoneObj = null;
-          for (let zi = 0; zi < dynProvList.length; zi++) {
-            const zItem = dynProvList[zi];
-            if (zItem.thai.replace(/\.+$/, "").toLowerCase() === cleanPrimary) {
-              dynZoneObj = zItem;
-              break;
-            }
-            if (Array.isArray(zItem.match) && zItem.match.some(m => m.replace(/\.+$/, "").toLowerCase() === cleanPrimary)) {
-              dynZoneObj = zItem;
-              break;
-            }
+          let originFullUrl = "";
+          try {
+            originFullUrl = window.__returnUrlBeforeModal || sessionStorage.getItem("fmh_last_list_path") || "";
+          } catch (_) {
+            originFullUrl = window.__returnUrlBeforeModal || "";
           }
-          const zSlug = dynZoneObj?.slug || miniZoneMap[primaryZone] || miniZoneMap[primaryZone.replace(/\.+$/, "")] || "";
-          const zoneLinkUrl = zSlug ? `/location/${provSlug}/${zSlug}` : `/location/${provSlug}`;
+          const rawOriginPath = originFullUrl.split("?")[0].trim();
+          const originPathOnly = rawOriginPath ? (rawOriginPath.replace(/\/+$/, "") || "/") : "";
+          const originSegs = originPathOnly.split("/").filter(Boolean);
+
+          let backTargetUrl = "";
+          let backLinkLabel = "";
+
+          if (originPathOnly === "/" || originPathOnly === "/index-en") {
+            backTargetUrl = originFullUrl;
+            backLinkLabel = isEn ? "View all models in Thailand →" : "ดูน้องๆ รับงานทั่วไทยทั้งหมด →";
+          } else if (originPathOnly === "/profiles") {
+            backTargetUrl = originFullUrl;
+            backLinkLabel = isEn ? "View all profiles →" : "ดูโปรไฟล์น้องๆ ทั้งหมด →";
+          } else if (originPathOnly === "/locations") {
+            backTargetUrl = originFullUrl;
+            backLinkLabel = isEn ? "View all service locations →" : "ดูพื้นที่ให้บริการทั้งหมด →";
+          } else if ((originSegs[0] === "location" || originSegs[0] === "province") && originSegs.length === 2) {
+            const origProvSlug = originSegs[1].toLowerCase();
+            const origProvName = isEn
+              ? (PROVINCE_EN_MAP[origProvSlug] || origProvSlug)
+              : (appState.provincesMap.get(origProvSlug) || window.currentProvinceName || pProvText);
+            backTargetUrl = originFullUrl;
+            backLinkLabel = isEn
+              ? `View all models in ${origProvName} →`
+              : `ดูน้องๆ รับงาน${origProvName}ทั้งหมด →`;
+          } else if ((originSegs[0] === "location" || originSegs[0] === "province") && originSegs.length >= 3) {
+            const origProvSlug = originSegs[1].toLowerCase();
+            const origZoneSlug = originSegs[2];
+            const origProvName = isEn
+              ? (PROVINCE_EN_MAP[origProvSlug] || origProvSlug)
+              : (appState.provincesMap.get(origProvSlug) || window.currentProvinceName || pProvText);
+            const dynOrigZones = window.dynamicZonesByProvince?.[origProvSlug] || [];
+            const matchedOrigZone = dynOrigZones.find(z => z.slug === origZoneSlug.toLowerCase());
+            const origZoneLabel = matchedOrigZone?.thai || (window.currentZoneSlug && window.currentZoneKey === origZoneSlug ? window.currentZoneSlug : decodeURIComponent(origZoneSlug));
+            backTargetUrl = originFullUrl;
+            backLinkLabel = isEn
+              ? `View all models in ${origZoneLabel} (${origProvName}) →`
+              : `ดูน้องๆ รับงานโซน${origZoneLabel} (${origProvName}) ทั้งหมด →`;
+          }
+
+          if (!backTargetUrl) {
+            const provSlug = profile.provinceKey || "chiangmai";
+            const miniZoneMap = {
+              "นิมมาน": "nimman", "เจ็ดยอด": "jedyod", "สันติธรรม": "santitham", "ช้างเผือก": "changphueak",
+              "หลัง มช.": "cmu", "หลังมอ": "cmu", "คูเมือง": "kumueang", "ในเมืองเชียงใหม่": "kumueang", "ในตัวเมืองเชียงใหม่": "kumueang",
+              "แม่โจ้": "maejo", "พายัพ": "payap",
+              "ป่าตอง": "patong", "ตัวเมืองภูเก็ต": "mueang-phuket", "กะทู้": "kathu", "ฉลอง": "chalong",
+              "กังสดาล": "kangsadan", "หลัง มข.": "kku", "เซ็นทรัลขอนแก่น": "central-khonkaen", "บึงแก่นนคร": "buengkaennakhon", "ในตัวเมืองขอนแก่น": "mueang-khonkaen",
+              "บ้านดู่": "baandu", "หน้า มฟล.": "mfu", "ตัวเมืองเชียงราย": "mueang-chiangrai",
+              "UD Town": "udtown", "หนองประจักษ์": "nongprajak", "เซ็นทรัลอุดร": "central-udon", "ตัวเมืองอุดร": "mueang-udon",
+              "ตัวเมืองลำปาง": "mueang-lampang"
+            };
+            const dynProvList = window.dynamicZonesByProvince?.[provSlug] || [];
+            const cleanPrimary = primaryZone.replace(/\.+$/, "").toLowerCase();
+            let dynZoneObj = null;
+            for (let zi = 0; zi < dynProvList.length; zi++) {
+              const zItem = dynProvList[zi];
+              if (zItem.thai.replace(/\.+$/, "").toLowerCase() === cleanPrimary) {
+                dynZoneObj = zItem;
+                break;
+              }
+              if (Array.isArray(zItem.match) && zItem.match.some(m => m.replace(/\.+$/, "").toLowerCase() === cleanPrimary)) {
+                dynZoneObj = zItem;
+                break;
+              }
+            }
+            const zSlug = dynZoneObj?.slug || miniZoneMap[primaryZone] || miniZoneMap[primaryZone.replace(/\.+$/, "")] || "";
+            backTargetUrl = zSlug ? `/location/${provSlug}/${zSlug}` : `/location/${provSlug}`;
+            backLinkLabel = isEn
+              ? `View all models in ${primaryZone} →`
+              : `ดูน้องๆ รับงานโซน${primaryZone} (${pProvText}) ทั้งหมด →`;
+          }
+
           relatedMore.innerHTML = `
-            <a href="${zoneLinkUrl}" style="color: #7C3AED; font-size: 11.5px; font-weight: 800; text-decoration: none;">
-              ${isEn ? `View all models in ${primaryZone} →` : `ดูน้องๆ รับงานโซน${primaryZone} (${pProvText}) ทั้งหมด →`}
+            <a href="${escapeHTML(backTargetUrl)}" style="color: #7C3AED; font-size: 11.5px; font-weight: 800; text-decoration: none;">
+              ${escapeHTML(backLinkLabel)}
             </a>
           `;
         }
-      }
+        }
 
       const faqSection = document.getElementById("lightboxFaqSection");
       const faqList = document.getElementById("lightboxFaqList");
@@ -2916,7 +2968,13 @@ function initDockAutoHide() {
       return;
     }
 
-    const hasInitialQuery = Boolean(domCache.searchInput && domCache.searchInput.value.trim());
+    const initUrlParams = new URLSearchParams(window.location.search);
+    const hasInitialQuery = Boolean(
+      (domCache.searchInput && domCache.searchInput.value.trim()) ||
+      initUrlParams.get("style") ||
+      initUrlParams.get("avail") ||
+      (initUrlParams.get("sort") && initUrlParams.get("sort") !== "featured")
+    );
     const hasExistingSSR = domCache.profilesDisplayArea && domCache.profilesDisplayArea.children.length > 0;
     if (isInitial && hasExistingSSR) {
       const routeMatch = rawPath.match(/^\/(?:location|province)\/([^/]+)/i);
@@ -3044,6 +3102,9 @@ function initDockAutoHide() {
     const urlParams = new URLSearchParams(window.location.search);
     const initialQueryQ = urlParams.get("q");
     const initialQueryZone = urlParams.get("zone");
+    const initialQueryStyle = urlParams.get("style");
+    const initialQueryAvail = urlParams.get("avail");
+    const initialQuerySort = urlParams.get("sort");
     if (initialQueryZone && !window.currentZoneSlug) {
       window.currentZoneSlug = initialQueryZone.trim();
     }
@@ -3051,6 +3112,20 @@ function initDockAutoHide() {
       domCache.searchInput.value = initialQueryQ;
       const clearBtn = document.getElementById("clear-search-btn");
       if (clearBtn) clearBtn.style.display = "block";
+    }
+    if (initialQueryStyle) {
+      appState.activePillTag = initialQueryStyle.trim();
+      const sEl = document.getElementById("search-style");
+      if (sEl) sEl.value = appState.activePillTag;
+      document.querySelectorAll(".filter-pill-tab").forEach(p => {
+        p.classList.toggle("active", (p.getAttribute("data-tag") || "") === appState.activePillTag);
+      });
+    }
+    if (initialQueryAvail && domCache.availabilitySelect) {
+      domCache.availabilitySelect.value = initialQueryAvail.trim();
+    }
+    if (initialQuerySort && domCache.sortSelect) {
+      domCache.sortSelect.value = initialQuerySort.trim();
     }
 
     const menuToggleBtn = document.getElementById("menu-toggle");
@@ -3148,32 +3223,53 @@ function initDockAutoHide() {
         if (typeof window.__hydrateRemainingProfiles === "function") {
           await window.__hydrateRemainingProfiles();
         }
-        const selectedProv = domCache.provinceSelect?.value || "";
-        const selectedZone = document.getElementById("search-zone")?.value || "";
-        const currentProv = (window.currentProvinceSlug || "national").toLowerCase();
-        const currentZoneNow = (window.currentZoneSlug || "").trim();
+        const selectedProv = (domCache.provinceSelect?.value || "").toLowerCase().trim();
+        const selectedZone = (document.getElementById("search-zone")?.value || "").trim();
         const searchKeyword = (domCache.searchInput?.value || "").trim();
+        const selectedStyle = (document.getElementById("search-style")?.value || "").trim();
+        const selectedAvail = (domCache.availabilitySelect?.value || "").trim();
+        const selectedSort = (domCache.sortSelect?.value || "featured").trim();
+
+        const pathSegsNow = window.location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+        const urlProvNow = (pathSegsNow[0] === "location" || pathSegsNow[0] === "province") && pathSegsNow[1]
+          ? decodeURIComponent(pathSegsNow[1]).toLowerCase()
+          : "national";
+        const urlZoneSlugNow = (pathSegsNow[0] === "location" || pathSegsNow[0] === "province") && pathSegsNow[2]
+          ? decodeURIComponent(pathSegsNow[2]).toLowerCase().trim()
+          : "";
+
+        let targetZoneSlug = "";
+        if (selectedProv && selectedZone) {
+          const dynZone = (window.dynamicZonesByProvince?.[selectedProv] || []).find(
+            z => z.thai === selectedZone || z.slug.toLowerCase() === selectedZone.toLowerCase()
+          );
+          targetZoneSlug = dynZone ? dynZone.slug.toLowerCase() : "";
+        }
 
         const params = new URLSearchParams();
         if (searchKeyword) params.set("q", searchKeyword);
+        if (selectedStyle) params.set("style", selectedStyle);
+        if (selectedAvail) params.set("avail", selectedAvail);
+        if (selectedSort && selectedSort !== "featured") params.set("sort", selectedSort);
         const queryParam = params.toString() ? `?${params.toString()}` : "";
 
-      if (selectedProv && selectedProv !== "all" && selectedProv !== "national") {
-          const isDiffProv = selectedProv.toLowerCase() !== currentProv;
-          const isDiffZone = !searchKeyword && selectedZone !== currentZoneNow;
+        if (selectedProv && selectedProv !== "all" && selectedProv !== "national") {
+          const isDiffProv = selectedProv !== urlProvNow;
+          const isDiffZone = targetZoneSlug !== urlZoneSlugNow || (!targetZoneSlug && Boolean(selectedZone) && selectedZone !== (window.currentZoneSlug || "").trim());
           if (isDiffProv || isDiffZone) {
-            let targetUrl = "/location/" + selectedProv;
-            if (!searchKeyword && selectedZone) {
-              const dynZone = (window.dynamicZonesByProvince?.[selectedProv.toLowerCase()] || [])
-                .find(z => z.thai === selectedZone || z.slug === selectedZone);
-              targetUrl += dynZone ? `/${dynZone.slug}` : `?zone=${encodeURIComponent(selectedZone)}`;
+            let targetUrl = `/location/${selectedProv}`;
+            if (targetZoneSlug) {
+              targetUrl += `/${targetZoneSlug}${queryParam}`;
+            } else if (selectedZone) {
+              params.set("zone", selectedZone);
+              targetUrl += `?${params.toString()}`;
             } else if (queryParam) {
               targetUrl += queryParam;
             }
             window.location.href = targetUrl;
             return;
           }
-        } else if (currentProv !== "national" && currentProv !== "all") {
+        } else if (urlProvNow !== "national" && urlProvNow !== "all") {
           window.location.href = "/" + queryParam;
           return;
         }
@@ -3211,9 +3307,13 @@ function initDockAutoHide() {
           domCache.searchInput.blur();
           const popover = document.getElementById("search-suggestions");
           if (popover) popover.style.display = "none";
-          toggleSearchDrawer(false);
-          executeFilterAndRender(true);
-          scrollToProfilesArea();
+          if (applyFilterBtn) {
+            applyFilterBtn.click();
+          } else {
+            toggleSearchDrawer(false);
+            executeFilterAndRender(true);
+            scrollToProfilesArea();
+          }
         }
       });
 
