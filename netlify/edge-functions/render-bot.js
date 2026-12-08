@@ -611,11 +611,18 @@ export default async (req, context) => {
       .replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "")
       .trim();
 
+    const provZones = MASTER_ZONES[provinceKey] || [];
     let extractedZone = firstLocSegment;
-    if (/^(ในตัวเมือง|ตัวเมือง)\s+/.test(extractedZone)) {
-      const afterCityPrefix = extractedZone.replace(/^(ในตัวเมือง|ตัวเมือง)\s+/, "").trim();
+    const cityPrefixRegex = new RegExp(`^(?:ในตัวเมือง|ตัวเมือง|ในเมือง)(?:${cleanProvince})?(?:\\s+|$)`, "i");
+    if (cityPrefixRegex.test(extractedZone)) {
+      const afterCityPrefix = extractedZone.replace(cityPrefixRegex, "").trim();
       if (afterCityPrefix && afterCityPrefix !== cleanProvince) {
-        extractedZone = afterCityPrefix;
+        const matchedFirstZone = provZones.find(
+          (z) => !z.deprecated && z.match.some((m) => afterCityPrefix.toLowerCase().includes(m.toLowerCase()))
+        );
+        extractedZone = matchedFirstZone ? matchedFirstZone.thai : afterCityPrefix.split(/\s+/)[0];
+      } else {
+        extractedZone = `ในเมือง${cleanProvince}`;
       }
     }
 
@@ -631,8 +638,6 @@ export default async (req, context) => {
     const cleanZoneKey = primaryZone.trim().replace(/[\r\n\t]+/g, "").replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "");
     const zoneKeyLower = cleanZoneKey.toLowerCase();
     let matchedSlugPart = "";
-
-    const provZones = MASTER_ZONES[provinceKey] || [];
     let resolvedZoneObj = resolveZone(provinceKey, cleanZoneKey).zone;
 
     if (!resolvedZoneObj) {
@@ -706,8 +711,8 @@ export default async (req, context) => {
       </div>` : ""}
       ${heightWeightText ? `
       <div class="fmh-spec-tile">
-          <span class="fmh-spec-tile-label">${heightDisplay && weightDisplay ? "ส่วนสูง / น้ำหนัก" : (heightDisplay ? "ส่วนสูง" : "น้ำหนัก")}</span>
-          <strong class="fmh-spec-tile-val">${escapeHTML(heightWeightText)}</strong>
+          <span class="fmh-spec-tile-label">${heightDisplay && weightDisplay ? "สูง / น้ำหนัก" : (heightDisplay ? "ส่วนสูง" : "น้ำหนัก")}</span>
+          <strong class="fmh-spec-tile-val" style="white-space: nowrap; font-size: clamp(11.5px, 3.2vw, 13px);">${escapeHTML(heightWeightText)}</strong>
       </div>` : ""}
       ${ageDisplay ? `
       <div class="fmh-spec-tile">
@@ -1046,30 +1051,53 @@ export default async (req, context) => {
             <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? `โซน${escapeHTML(zoneLinkLabel)}` : `${escapeHTML(cleanProvince)}`}</span>
           </a>
         </header>
-        <script>
+      <script>
           (function() {
             try {
               var btn = document.getElementById("profile-back-btn");
               var lbl = document.getElementById("profile-back-label");
-              if (!btn || !lbl || !document.referrer) return;
-              var ref = new URL(document.referrer);
-              if (ref.origin !== window.location.origin) return;
-              var refPath = ref.pathname.replace(new RegExp("/+$"), "") || "/";
-              var curPath = window.location.pathname.replace(new RegExp("/+$"), "") || "/";
-              if (refPath === curPath || refPath.indexOf("/sideline/") === 0) return;
+              if (!btn || !lbl) return;
 
+              var curPath = window.location.pathname.replace(new RegExp("/+$"), "") || "/";
+              var sourcePath = "";
+              var hasDirectListReferrer = false;
+              var wasModalPushed = false;
+
+              try {
+                wasModalPushed = sessionStorage.getItem("fmh_modal_pushed") === "1";
+                sessionStorage.removeItem("fmh_modal_pushed");
+              } catch (_) {}
+
+              if (!wasModalPushed && document.referrer) {
+                var ref = new URL(document.referrer);
+                if (ref.origin === window.location.origin) {
+                  var refPath = ref.pathname.replace(new RegExp("/+$"), "") || "/";
+                  if (refPath !== curPath && refPath.indexOf("/sideline/") !== 0) {
+                    sourcePath = refPath + ref.search;
+                    hasDirectListReferrer = true;
+                    try { sessionStorage.setItem("fmh_last_list_path", sourcePath); } catch (_) {}
+                  }
+                }
+              }
+
+              if (!sourcePath) {
+                try { sourcePath = sessionStorage.getItem("fmh_last_list_path") || ""; } catch (_) {}
+              }
+              if (!sourcePath) return;
+
+              var cleanSource = sourcePath.split("?")[0].replace(new RegExp("/+$"), "") || "/";
               var provNames = ${JSON.stringify(PROVINCE_NAME_MAP).replace(/</g, "\\u003c")};
-              var zoneNames = ${JSON.stringify(Object.fromEntries(provZones.map((z) => [z.slug, z.thai]))).replace(/</g, "\\u003c")};
+              var zoneNames = ${JSON.stringify(Object.fromEntries(Object.values(MASTER_ZONES).flat().filter((z) => !z.deprecated).map((z) => [z.slug, z.thai]))).replace(/</g, "\\u003c")};
               var nextText = "";
 
-              if (refPath === "/") {
+              if (cleanSource === "/") {
                 nextText = "ย้อนกลับหน้าแรก";
-              } else if (refPath === "/profiles") {
+              } else if (cleanSource === "/profiles") {
                 nextText = "ย้อนกลับรวมน้องๆ";
-              } else if (refPath === "/locations") {
+              } else if (cleanSource === "/locations") {
                 nextText = "ย้อนกลับพื้นที่ทั้งหมด";
               } else {
-                var segs = refPath.split("/").filter(Boolean);
+                var segs = cleanSource.split("/").filter(Boolean);
                 if (segs[0] === "location" && segs.length === 2) {
                   nextText = "ย้อนกลับ" + (provNames[segs[1]] || "จังหวัด");
                 } else if (segs[0] === "location" && segs.length >= 3) {
@@ -1080,18 +1108,19 @@ export default async (req, context) => {
 
               if (nextText) {
                 lbl.textContent = nextText;
-                btn.setAttribute("href", ref.pathname + ref.search);
-                btn.addEventListener("click", function(e) {
-                  if (window.history.length > 1) {
-                    e.preventDefault();
-                    window.history.back();
-                  }
-                });
+                btn.setAttribute("href", sourcePath);
+                if (hasDirectListReferrer) {
+                  btn.addEventListener("click", function(e) {
+                    if (window.history.length > 1) {
+                      e.preventDefault();
+                      window.history.back();
+                    }
+                  });
+                }
               }
             } catch (_) {}
           })();
         </script>
-
         <nav aria-label="breadcrumb">
           <ol style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 1rem 0; font-size: 12px;">
             <li><a href="/" style="color: #475569; text-decoration: none;">หน้าแรก</a></li>
@@ -1145,12 +1174,12 @@ export default async (req, context) => {
                         <div class="time-label">1 ชม.</div>
                         <strong class="price-val">${rateNumber.toLocaleString()}.-</strong>
                       </div>
-                      <div class="fmh-rate-col">
-                        <div class="time-label">2 ชม. <span style="font-size:9.5px; font-weight:700; color:#8B5CF6;">(ประมาณการ)</span></div>
+                     <div class="fmh-rate-col">
+                        <div class="time-label">2 ชม. <span style="font-size:9.5px; font-weight:700; color:#6D28D9;">(ประมาณการ)</span></div>
                         <strong class="price-val">${(Math.round((rateNumber * 1.8) / 100) * 100).toLocaleString()}.-</strong>
                       </div>
                       <div class="fmh-rate-col">
-                        <div class="time-label">ค้างคืน <span style="font-size:9.5px; font-weight:700; color:#8B5CF6;">(เริ่มต้น)</span></div>
+                        <div class="time-label">ค้างคืน <span style="font-size:9.5px; font-weight:700; color:#6D28D9;">(เริ่มต้น)</span></div>
                         <strong class="price-val">${(Math.round((rateNumber * 4.5) / 500) * 500).toLocaleString()}.-</strong>
                       </div>
                     </div>
@@ -1193,6 +1222,11 @@ export default async (req, context) => {
 
         <footer style="text-align: center; padding: 2rem 1rem; color: #64748B; font-size: 11.5px; line-height: 1.6;">
           <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} ${CONFIG.BRAND_NAME} - ศูนย์รวมเพื่อนเที่ยวฟิวแฟน ปลอดภัย จ่ายหน้างาน 100%</p>
+          <p style="margin: 0 0 6px 0; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+            <a href="/privacy-policy" style="color: #6D28D9; text-decoration: none; font-weight: 700;">นโยบายความเป็นส่วนตัว</a>
+            <a href="/about" style="color: #6D28D9; text-decoration: none; font-weight: 700;">เกี่ยวกับเรา &amp; ความปลอดภัย</a>
+            <a href="/faq" style="color: #6D28D9; text-decoration: none; font-weight: 700;">คำถามที่พบบ่อย</a>
+          </p>
           <div style="font-size: 10px; color: #64748B; max-width: 580px; margin: 8px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 8px;">
             <strong>Content &amp; Copyright Notice:</strong> FirstModelHub operates purely as an online directory and information service. All promotional listings, profiles, and associated images are provided and updated independently by individual third-party advertisers. We do not claim ownership, control, or responsibility for any user-generated content. For immediate copyright verification or removal requests, please officially reach out to us at: <a href="/about" style="color: #7C3AED; text-decoration: underline;">abuse [at] firstmodelhub.com</a>.
           </div>
@@ -1242,10 +1276,10 @@ export default async (req, context) => {
           <i class="fas fa-share-alt" style="font-size: 15px;"></i>
         </button>
       </div>
-
 ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
-      <a href="${escapeHTML(liveAdminLine)}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 28px; display: flex; align-items: center; justify-content: center;">
-        <i class="fas fa-headset" style="color: #7C3AED; margin-right: 4px;"></i> ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span>
+      <a href="${escapeHTML(liveAdminLine)}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px;">
+        <i class="fas fa-headset" style="color: #7C3AED;"></i>
+        <span>ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span></span>
       </a>` : ""}
     </div>
 

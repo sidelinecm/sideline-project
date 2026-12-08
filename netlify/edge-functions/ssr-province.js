@@ -944,7 +944,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   
   const canonicalProfileSlug = getCanonicalProfileSlug(p);
   const profileUrl = `/sideline/${encodeURIComponent(canonicalProfileSlug)}`;
-  const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด"].some(s => (p.availability || "").toLowerCase().includes(s));
+ const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some(s => (p.availability || "").toLowerCase().includes(s));
   const availStatus = p.availability || (isAvail ? "รับงาน" : "สอบถามคิว");
   const rawAgeDigits = (p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()))
     ? String(p.age).replace(/\D/g, "")
@@ -1553,10 +1553,10 @@ export default async (req, context) => {
         const loc = escapeHTML(rawLocText || pProvName);
         const slug = encodeURIComponent(getCanonicalProfileSlug(p));
         const img = optimizeImg(p.imagePath || p.image_url || "", 300);
-        const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด"].some(s => (p.availability || "").toLowerCase().includes(s));
+        const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some(s => (p.availability || "").toLowerCase().includes(s));
         return `
           <div class="vip-card-item ${i === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
-            <span class="vip-status-chip"><span aria-hidden="true">🟢</span> ${isAvail ? "รับงาน" : "สอบถาม"}</span>
+            <span class="vip-status-chip"><span aria-hidden="true">${isAvail ? "🟢" : "🟡"}</span> ${isAvail ? "รับงาน" : "สอบถาม"}</span>
             <span class="hot-rank-badge">#${i + 1} HOT</span>
          <img src="${img}" alt="น้อง${cleanName} (${escapeHTML(pProvName)})" width="175" height="245" loading="${i < 2 ? "eager" : "lazy"}" fetchpriority="${i === 0 ? "high" : (i === 1 ? "auto" : "low")}" decoding="async" onerror="this.onerror=null; this.src='https://firstmodelhub.com/images/firstmodelhub.webp';">
             <div class="vip-card-overlay"></div>
@@ -1715,12 +1715,13 @@ const canonicalUrl = isEnglishHome
       .map(z => sanitizeThaiText(z))
       .join(" ");
 
+    const dirPageDescNote = (isProfilesDirectory && pageNumForProfiles > 1) ? ` หน้า ${pageNumForProfiles}` : "";
     const metaDescription = isEnglishHome
       ? `Premium verified escorts and sidelines across Thailand (${totalCount} profiles). 100% real photos, pay directly on arrival, zero advance deposit.`
       : (zoneSlug
           ? `ค้นหาโปรไฟล์ น้องๆสาวๆรับงาน${zoneSlug} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง100% ตรงปก สแตนด์บายพร้อมดูแล นัดเจอง่ายจ่ายหน้างาน ไม่มีการโอนมัดจำล่วงหน้าทุกกรณี [อัปเดต ${realFreshnessDate}]`
           : (isNational
-              ? `ศูนย์รวม สาวๆรับงานไซด์ไลน์ เด็กเอ็น ทั่วไทย (${totalCount} โปรไฟล์) คัดรูปจริง 100% นัดเจอง่าย จ่ายเงินหน้างานตรงกับน้อง ปลอดภัย ไร้มัดจำ [อัปเดต ${realFreshnessDate}]`
+              ? `ศูนย์รวม สาวๆรับงานไซด์ไลน์ เด็กเอ็น ทั่วไทย (${totalCount} โปรไฟล์)${dirPageDescNote} คัดรูปจริง 100% นัดเจอง่าย จ่ายเงินหน้างานตรงกับน้อง ปลอดภัย ไร้มัดจำ [อัปเดต ${realFreshnessDate}]`
               : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} (${totalCount} โปรไฟล์ล่าสุด) รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`));
 
     const cleanMetaDesc = stripHTML(metaDescription);
@@ -2547,7 +2548,7 @@ finalHtml = finalHtml.replace(
         rawImg = CONFIG.DEFAULT_OG_IMAGE;
       }
       const sImg = optimizeImg(rawImg, "thumb");
-      const isAvailStory = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด"].some(s => (p.availability || "").toLowerCase().includes(s));
+      const isAvailStory = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some(s => (p.availability || "").toLowerCase().includes(s));
 
       return `
         <a href="/sideline/${sSlug}" class="story-item-el interactive-card" data-profile-id="${p.id}" data-profile-slug="${sSlug}" aria-label="ดูโปรไฟล์ น้อง${sName} (${escapeHTML(sProvName)})">
@@ -2918,6 +2919,13 @@ finalHtml = finalHtml.replace(
     window.currentZoneSlug = ${JSON.stringify(zoneSlug || "")};
     window.currentZoneKey = ${JSON.stringify(safeZoneSlugPart || "")};
     window.currentZoneLocationParen = ${JSON.stringify(zoneLocationParen || "")};
+    try {
+      var curListPath = window.location.pathname.replace(new RegExp("/+$"), "") || "/";
+      if (curListPath.indexOf("/sideline/") !== 0) {
+        sessionStorage.setItem("fmh_last_list_path", curListPath + window.location.search);
+      }
+      sessionStorage.removeItem("fmh_modal_pushed");
+    } catch (_) {}
   </script>
 `;
 
@@ -2997,7 +3005,9 @@ finalHtml = finalHtml.replace(
     "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
     "Netlify-Vary": "query=page|refresh",
     "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
-    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload"
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Content-Type-Options": "nosniff"
   };
 
   if (!isForceRefresh) {
