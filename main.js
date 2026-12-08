@@ -35,17 +35,17 @@ function updateLiveRelativeTimestamps() {
     const time = new Date(dt).getTime();
     if (isNaN(time)) return;
     const diffMin = Math.floor((now - time) / (1000 * 60));
-    let text = enMode ? "Today" : "วันนี้";
-    if (diffMin < 5) text = enMode ? "Active just now" : "ออนไลน์เมื่อสักครู่";
-    else if (diffMin < 60) text = enMode ? `Updated ${Math.max(1, diffMin)} mins ago` : `อัปเดตเมื่อ ${Math.max(1, diffMin)} นาทีที่แล้ว`;
+    let text = isEN ? "Today" : "วันนี้";
+    if (diffMin < 5) text = isEN ? "Active just now" : "ออนไลน์เมื่อสักครู่";
+    else if (diffMin < 60) text = isEN ? `Updated ${Math.max(1, diffMin)} mins ago` : `อัปเดตเมื่อ ${Math.max(1, diffMin)} นาทีที่แล้ว`;
     else {
       const diffHours = Math.floor(diffMin / 60);
-      if (diffHours < 24) text = enMode ? `Updated ${diffHours} hrs ago` : `อัปเดตเมื่อ ${diffHours} ชั่วโมงที่แล้ว`;
+      if (diffHours < 24) text = isEN ? `Updated ${diffHours} hrs ago` : `อัปเดตเมื่อ ${diffHours} ชั่วโมงที่แล้ว`;
       else {
         const diffDays = Math.floor(diffHours / 24);
-        if (diffDays === 1) text = enMode ? "Updated yesterday" : "อัปเดตเมื่อวานนี้";
-        else if (diffDays < 7) text = enMode ? `Updated ${diffDays} days ago` : `อัปเดตเมื่อ ${diffDays} วันที่แล้ว`;
-        else text = enMode
+        if (diffDays === 1) text = isEN ? "Updated yesterday" : "อัปเดตเมื่อวานนี้";
+        else if (diffDays < 7) text = isEN ? `Updated ${diffDays} days ago` : `อัปเดตเมื่อ ${diffDays} วันที่แล้ว`;
+        else text = isEN
           ? `Updated ${new Date(time).toLocaleDateString("en-US", { day: "numeric", month: "short" })}`
           : `อัปเดตเมื่อ ${new Date(time).toLocaleDateString("th-TH", { day: "numeric", month: "short" })}`;
       }
@@ -531,7 +531,7 @@ window.optimizeImg = optimizeImg;
       .filter(Boolean);
 
     const availabilityStatus = raw.availability || raw.status || (isEN ? "Available" : "รับงาน");
-    const isAvail = !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "off", "busy"].some(s => availabilityStatus.toLowerCase().includes(s));
+    const isAvail = !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม", "off", "busy"].some(s => availabilityStatus.toLowerCase().includes(s));
 
     let rawLineVal = (raw.line_id || raw.lineId || raw.line || raw.line_url || raw.contact_line || "").toString().trim();
     
@@ -836,7 +836,9 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
   const locationText = isEN ? (PROVINCE_EN_MAP[pKey] || pKey) : (p.location || p.provinceNameThai || "ทั่วไทย");
   const slug = encodeURIComponent(p.slug || p.id);
   const imgSrc = p.images[0]?.src || DEFAULT_FALLBACK_IMG;
-  const isOnline = p.isAvailable !== undefined ? p.isAvailable : !(p.availability || "").toLowerCase().includes("ไม่ว่าง");
+  const isOnline = p.isAvailable !== undefined
+    ? Boolean(p.isAvailable)
+    : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม", "busy", "off"].some(s => String(p.availability || p.status || "").toLowerCase().includes(s));
   const statusLabel = isEN ? (isOnline ? "Available" : "Inquire") : (isOnline ? "รับงาน" : "สอบถาม");
 
   // ✅ ให้รูปแรกสุดรูปเดียวเท่านั้นที่เป็น high เพื่อไม่แย่งเน็ต
@@ -844,7 +846,7 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
 
   return `
     <div class="vip-card-item ${idx === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
-      <span class="vip-status-chip"><span aria-hidden="true">🟢</span> ${statusLabel}</span>
+      <span class="vip-status-chip"><span aria-hidden="true">${isOnline ? "🟢" : "🟡"}</span> ${statusLabel}</span>
       <span class="hot-rank-badge">${rankBadge}</span>
       <img src="${imgSrc}" 
            alt="${escapeHTML(p.displayName)} ฟิวแฟน${escapeHTML(locationText)}" 
@@ -1178,6 +1180,8 @@ if (activeProvince !== "all" && activeProvince !== "national") {
 
     if (zoneDropdownEl) {
       window.currentZoneSlug = (zoneDropdownEl.value || "").trim();
+      const matchedDynZ = findDynamicZone(window.currentZoneSlug);
+      window.currentZoneKey = matchedDynZ ? matchedDynZ.slug : "";
     }
     renderDisplayArea(results, activeProvince !== "all" || Boolean(currentCriteria.text) || Boolean(currentCriteria.zone) || appState.activePillTag !== "all", totalMatchingCount);
     appState.currentFilters = currentCriteria;
@@ -1713,10 +1717,10 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
 
     const isOnline = p.isAvailable !== undefined 
       ? Boolean(p.isAvailable) 
-      : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "busy", "off"].some(s => String(p.availability || p.status || "").toLowerCase().includes(s));
+      : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม", "busy", "off"].some(s => String(p.availability || p.status || "").toLowerCase().includes(s));
       
     const statusClass = isOnline ? "status-online" : "status-busy";
-    const availText = isEN ? (isOnline ? "Available" : "Inquire") : (isOnline ? "รับงาน" : "สอบถาม");
+    const availText = isEN ? (isOnline ? "Available" : "Inquire") : (isOnline ? "รับงาน" : (p.availability || "สอบถามคิว"));
     const luxuryPrice = formatLuxuryRate(p.rate || p._price || p.price);
     const profileSlug = encodeURIComponent(p.slug || p.id);
 
@@ -2188,6 +2192,12 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     window.__isFromProfiles = window.location.pathname.startsWith("/profiles");
     window.__modalPushDepth = 1;
     window.__closingAllModals = false;
+    try {
+      if (window.__returnPathBeforeModal.indexOf("/sideline/") !== 0) {
+        sessionStorage.setItem("fmh_last_list_path", window.__returnUrlBeforeModal);
+      }
+      sessionStorage.setItem("fmh_modal_pushed", "1");
+    } catch (_) {}
     const nextUrl = `/sideline/${encodeURIComponent(targetProfile.slug || targetProfile.id)}`;
     history.pushState({ fmhModal: true, returnUrl: window.__returnUrlBeforeModal }, "", nextUrl);
     window.openLightboxModal(targetProfile);
@@ -2247,7 +2257,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const isAvail = profile.isAvailable !== undefined
       ? Boolean(profile.isAvailable)
-      : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "busy", "off"].some(s => String(profile.availability || "").toLowerCase().includes(s));
+      : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม", "busy", "off"].some(s => String(profile.availability || "").toLowerCase().includes(s));
     
     const availStatus = isEn 
       ? (isAvail ? "Available Now" : "Inquire Schedule") 
@@ -2355,12 +2365,12 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "1 Hr." : "1 ชม."}</div>
           <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateNum.toLocaleString()}.-</strong>
         </div>
-        <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "2 Hrs." : "2 ชม."} <span style="font-size: 9px; color:#8B5CF6;">${isEn ? "(Est.)" : "(ประมาณการ)"}</span></div>
+       <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
+          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "2 Hrs." : "2 ชม."} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(Est.)" : "(ประมาณการ)"}</span></div>
           <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rate2Hrs.toLocaleString()}.-</strong>
         </div>
         <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "Overnight" : "ค้างคืน"} <span style="font-size: 9px; color:#8B5CF6;">${isEn ? "(From)" : "(เริ่มต้น)"}</span></div>
+          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "Overnight" : "ค้างคืน"} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(From)" : "(เริ่มต้น)"}</span></div>
           <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateOvernight.toLocaleString()}.-</strong>
         </div>
       `;
@@ -2394,7 +2404,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
               <span style="font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${lineBtnText}</span>
               <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
           </a>
-          <button type="button" onclick="window.shareProfile('${escapeHTML(displayName)}', '${canonicalProfileUrl}')" aria-label="แชร์โปรไฟล์" style="width: 48px; height: 48px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+         <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 48px; height: 48px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
               <i class="fas fa-share-alt" style="font-size: 16px;"></i>
           </button>
         </div>
@@ -2612,6 +2622,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     lightboxEl.style.opacity = "0";
 
     isLightboxCurrentlyOpen = false;
+    try { sessionStorage.removeItem("fmh_modal_pushed"); } catch (_) {}
     const dockEl = document.querySelector(".floating-app-dock");
     if (dockEl) dockEl.classList.remove("is-lightbox-hidden");
 
@@ -3147,12 +3158,19 @@ function initDockAutoHide() {
         if (searchKeyword) params.set("q", searchKeyword);
         const queryParam = params.toString() ? `?${params.toString()}` : "";
 
-        if (selectedProv && selectedProv !== "all" && selectedProv !== "national") {
+      if (selectedProv && selectedProv !== "all" && selectedProv !== "national") {
           const isDiffProv = selectedProv.toLowerCase() !== currentProv;
           const isDiffZone = !searchKeyword && selectedZone !== currentZoneNow;
           if (isDiffProv || isDiffZone) {
-            const zoneParam = (!searchKeyword && selectedZone) ? `?zone=${encodeURIComponent(selectedZone)}` : queryParam;
-            window.location.href = "/location/" + selectedProv + zoneParam;
+            let targetUrl = "/location/" + selectedProv;
+            if (!searchKeyword && selectedZone) {
+              const dynZone = (window.dynamicZonesByProvince?.[selectedProv.toLowerCase()] || [])
+                .find(z => z.thai === selectedZone || z.slug === selectedZone);
+              targetUrl += dynZone ? `/${dynZone.slug}` : `?zone=${encodeURIComponent(selectedZone)}`;
+            } else if (queryParam) {
+              targetUrl += queryParam;
+            }
+            window.location.href = targetUrl;
             return;
           }
         } else if (currentProv !== "national" && currentProv !== "all") {
@@ -3647,7 +3665,7 @@ const validProfiles = uniqueStoryProfiles
       
       const isOnline = p.isAvailable !== undefined 
         ? Boolean(p.isAvailable) 
-        : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "busy", "off"].some(s => String(p.availability || "").toLowerCase().includes(s));
+        : !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม", "busy", "off"].some(s => String(p.availability || "").toLowerCase().includes(s));
       
       const statusClass = isOnline ? "online" : "busy";
       const hiddenAttr = isAriaHidden ? 'aria-hidden="true" tabindex="-1" rel="nofollow"' : '';
