@@ -1041,11 +1041,56 @@ export default async (req, context) => {
                 <span class="luxe-hub-badge">HUB</span>
             </a> 
           </div> 
-          <a href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;">
+         <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;">
             <i class="fas fa-arrow-left" style="flex-shrink: 0;"></i>
-            <span style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? `โซน${escapeHTML(zoneLinkLabel)}` : `${escapeHTML(cleanProvince)}`}</span>
+            <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? `โซน${escapeHTML(zoneLinkLabel)}` : `${escapeHTML(cleanProvince)}`}</span>
           </a>
         </header>
+        <script>
+          (function() {
+            try {
+              var btn = document.getElementById("profile-back-btn");
+              var lbl = document.getElementById("profile-back-label");
+              if (!btn || !lbl || !document.referrer) return;
+              var ref = new URL(document.referrer);
+              if (ref.origin !== window.location.origin) return;
+              var refPath = ref.pathname.replace(new RegExp("/+$"), "") || "/";
+              var curPath = window.location.pathname.replace(new RegExp("/+$"), "") || "/";
+              if (refPath === curPath || refPath.indexOf("/sideline/") === 0) return;
+
+              var provNames = ${JSON.stringify(PROVINCE_NAME_MAP).replace(/</g, "\\u003c")};
+              var zoneNames = ${JSON.stringify(Object.fromEntries(provZones.map((z) => [z.slug, z.thai]))).replace(/</g, "\\u003c")};
+              var nextText = "";
+
+              if (refPath === "/") {
+                nextText = "ย้อนกลับหน้าแรก";
+              } else if (refPath === "/profiles") {
+                nextText = "ย้อนกลับรวมน้องๆ";
+              } else if (refPath === "/locations") {
+                nextText = "ย้อนกลับพื้นที่ทั้งหมด";
+              } else {
+                var segs = refPath.split("/").filter(Boolean);
+                if (segs[0] === "location" && segs.length === 2) {
+                  nextText = "ย้อนกลับ" + (provNames[segs[1]] || "จังหวัด");
+                } else if (segs[0] === "location" && segs.length >= 3) {
+                  var zLabel = zoneNames[segs[2]] || decodeURIComponent(segs[2]);
+                  nextText = "ย้อนกลับโซน" + zLabel;
+                }
+              }
+
+              if (nextText) {
+                lbl.textContent = nextText;
+                btn.setAttribute("href", ref.pathname + ref.search);
+                btn.addEventListener("click", function(e) {
+                  if (window.history.length > 1) {
+                    e.preventDefault();
+                    window.history.back();
+                  }
+                });
+              }
+            } catch (_) {}
+          })();
+        </script>
 
         <nav aria-label="breadcrumb">
           <ol style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 1rem 0; font-size: 12px;">

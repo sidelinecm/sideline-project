@@ -1429,33 +1429,32 @@ export default async (req, context) => {
       }
     }
 
-    // 🟢 ระบบคำนวณคะแนนพิกัด: แยกตัวจริงประจำพื้นที่ (Primary = 3 คะแนน) ออกจากคนข้ามโซน (Secondary = 2 คะแนน)
-    function getZoneRelevanceScore(p, targetZone) {
-      if (!p || !targetZone) return 0;
+    
+    function getZoneRelevanceScore(p, targetZoneOrObj) {
+      if (!p || !targetZoneOrObj) return 0;
+      const matchKeywords = (typeof targetZoneOrObj === "object" && Array.isArray(targetZoneOrObj.match))
+        ? targetZoneOrObj.match.map(m => normalizeThai(m).toLowerCase())
+        : [String(targetZoneOrObj).toLowerCase()];
+
       const rawLoc = sanitizeThaiText(p.location || "").toLowerCase();
-      if (!rawLoc) return 0;
+      if (rawLoc) {
+        const firstToken = rawLoc.split(/[,/]|และ/)[0].trim();
+        const primaryLoc = firstToken
+          .replace(/^(ในตัวเมือง|ตัวเมือง|โซน|ย่าน)\s*(\/|และ)?\s*/gi, "")
+          .trim();
 
-      // สกัดเฉพาะพิกัดคำแรกสุดก่อนเครื่องหมายจุลภาค
-      const primaryLoc = rawLoc
-        .replace(/^(ในตัวเมือง|ตัวเมือง|โซน|ย่าน)\s*(\/|และ)?\s*/gi, "")
-        .split(/[,/]|และ/)[0]
-        .trim();
+        if (matchKeywords.some(kw => firstToken.includes(kw) || (primaryLoc && primaryLoc.includes(kw)))) return 3;
+        if (matchKeywords.some(kw => rawLoc.includes(kw))) return 2;
+      }
 
-      // ระดับ 3: พิกัดคำแรกตรงกับย่านนี้โดยตรง (เช่น อยู่นิมมานแท้ๆ)
-      if (primaryLoc.includes(targetZone)) return 3;
-
-      // ระดับ 2: มีชื่อย่านอยู่ในลิสต์ (เช่น "เจ็ดยอด, นิมมาน" เดินทางข้ามมาได้)
-      if (rawLoc.includes(targetZone)) return 2;
-
-      // ระดับ 1: มีแค่ในคำบรรยายหรือแท็ก
       const desc = sanitizeThaiText(p.description || "").toLowerCase();
-     const rawTags = p.styleTags || p.style_tags;
+      const rawTags = p.styleTags || p.style_tags;
       const tags = (Array.isArray(rawTags) ? rawTags.join(" ") : String(rawTags || "")).toLowerCase();
-      if (desc.includes(targetZone) || tags.includes(targetZone)) return 1;
+      if (matchKeywords.some(kw => desc.includes(kw) || tags.includes(kw))) return 1;
 
       return 0;
     }
-
+    
     const baseProvProfiles = provinceProfiles;
     const provMasterZones = MASTER_ZONES[normalizeProvKey(provinceSlug)] || [];
     const activeZonesForPills = (!isNational && provMasterZones.length > 0)
@@ -1474,10 +1473,9 @@ export default async (req, context) => {
     if (!isNational && provinceSlug !== "national" && activeZoneObj) {
       const matchedZoneProfiles = provinceProfiles.filter(p => matchProfileToZone(p, activeZoneObj));
 
-      const cleanZoneLower = activeZoneObj.thai.toLowerCase();
       matchedZoneProfiles.sort((a, b) => {
-        const scoreA = getZoneRelevanceScore(a, cleanZoneLower);
-        const scoreB = getZoneRelevanceScore(b, cleanZoneLower);
+        const scoreA = getZoneRelevanceScore(a, activeZoneObj);
+        const scoreB = getZoneRelevanceScore(b, activeZoneObj);
         if (scoreA !== scoreB) return scoreB - scoreA;
 
         const featA = (a.isfeatured || a.is_featured) ? 1 : 0;
@@ -1523,7 +1521,7 @@ export default async (req, context) => {
     };
 
     
-    const hotPool = isNational ? deduplicatedProfiles : provinceProfiles;
+    const hotPool = isNational ? deduplicatedProfiles : (activeZoneObj ? profilesList : provinceProfiles);
     const hotCandidates = hotPool
       .filter(isFiwfanProfile)
       .sort((a, b) => {
@@ -2575,12 +2573,16 @@ finalHtml = finalHtml.replace(
         /<div id="vip-swiper-container"[^>]*>[\s\S]*?<\/div>/i, 
         () => `<div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ">${hotSwiperCardsHtml}</div>`
       );
-      const hotTitle = isNational 
-        ? "น้องๆ ไซด์ไลน์ HOT 🔥 ฟิวแฟนยอดนิยมทั่วไทย" 
-        : `น้องๆ ไซด์ไลน์ HOT 🔥 ประจำเดือน จ.${escapeHTML(provinceNameThai)}`;
-      const hotPill = isNational 
-        ? "ประจำเดือน #ฟิวแฟน" 
-        : `ประจำเดือน จ.${escapeHTML(provinceNameThai)} #ฟิวแฟน`;
+      const hotTitle = isNational
+        ? "น้องๆ ไซด์ไลน์ HOT 🔥 ฟิวแฟนยอดนิยมทั่วไทย"
+        : (zoneSlug
+            ? `น้องๆ ไซด์ไลน์ HOT 🔥 โซน${escapeHTML(zoneSlug)}`
+            : `น้องๆ ไซด์ไลน์ HOT 🔥 ประจำเดือน จ.${escapeHTML(provinceNameThai)}`);
+      const hotPill = isNational
+        ? "ประจำเดือน #ฟิวแฟน"
+        : (zoneSlug
+            ? `โซน${escapeHTML(zoneSlug)} #ฟิวแฟน`
+            : `ประจำเดือน จ.${escapeHTML(provinceNameThai)} #ฟิวแฟน`);
 
 
       finalHtml = finalHtml.replace(/<h2 id="hot-profiles-heading"[^>]*>[\s\S]*?<\/h2>/i, `<h2 id="hot-profiles-heading" class="hot-main-title">${hotTitle}</h2>`);
@@ -2721,9 +2723,9 @@ finalHtml = finalHtml.replace(
     );
 
     let topModelCandidates = profilesList;
-    if (zoneSlug) {
+   if (zoneSlug) {
       const cleanZ = zoneSlug.toLowerCase().replace(/^(โซน|ย่าน)/, "").trim();
-      const primaryZoneModels = profilesList.filter(p => getZoneRelevanceScore(p, cleanZ) === 3);
+      const primaryZoneModels = profilesList.filter(p => getZoneRelevanceScore(p, activeZoneObj || cleanZ) === 3);
       if (primaryZoneModels.length > 0) {
         topModelCandidates = primaryZoneModels;
       }
@@ -2880,6 +2882,28 @@ finalHtml = finalHtml.replace(
       return true;
     });
 
+  const dynamicZonesByProvince = {};
+  for (const [mProvKey, mZones] of Object.entries(MASTER_ZONES)) {
+    const provModels = deduplicatedProfiles.filter(
+      (p) => (p.provinceKey || "").toLowerCase() === mProvKey
+    );
+    if (provModels.length === 0) continue;
+
+    const liveZones = mZones
+      .filter((z) => !z.deprecated)
+      .map((z) => ({
+        slug: z.slug,
+        thai: z.thai,
+        match: z.match || [z.thai],
+        count: provModels.filter((p) => matchProfileToZone(p, z)).length
+      }))
+      .filter((z) => z.count > 0);
+
+    if (liveZones.length > 0) {
+      dynamicZonesByProvince[mProvKey] = liveZones;
+    }
+  }
+
   const serializedProfilesJson = JSON.stringify(initialClientProfiles).replace(/</g, "\\u003c");
 
   const ssrDataScript = `
@@ -2888,6 +2912,7 @@ finalHtml = finalHtml.replace(
     window.__ssrSanitized = true;
     window.totalProfilesCount = ${totalCount};
     window.provincesData = ${JSON.stringify(serializedProvinces).replace(/</g, "\\u003c")};
+    window.dynamicZonesByProvince = ${JSON.stringify(dynamicZonesByProvince).replace(/</g, "\\u003c")};
     window.currentProvinceSlug = ${JSON.stringify(provinceSlug)};
     window.currentProvinceName = ${JSON.stringify(provinceNameThai)};
     window.currentZoneSlug = ${JSON.stringify(zoneSlug || "")};
