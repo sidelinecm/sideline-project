@@ -929,7 +929,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   let rawLoc = sanitizeThaiText(p.location || "").replace(/[\r\n\t]+/g, " ").trim();
   const locTokens = rawLoc
     .split(/[,/]|และใกล้เคียง|และ/)
-    .map(s => s.replace(/^(โซน|ย่าน)\s*/gi, "").replace(/\.+$/, "").trim())
+    .map(s => s.replace(/^(โซน|ย่าน)\s*/gi, "").replace(/(?:และ)?(?:ในพื้นที่)?ใกล้เคียง/gi, "").replace(/\.+$/, "").trim())
     .filter(s => s && !JUNK_LOCS.includes(s));
 
   let firstPart = locTokens[0] || "";
@@ -994,6 +994,15 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
   const rawLikes = Number(p.likes_count ?? p.likes ?? 0) || 0;
   const likesText = rawLikes >= 10 ? `${rawLikes} 💗` : "แนะนำ 💗";
+
+  const cardRevCount = Number(p.review_count || 0);
+  const cardRevAvg = Number(p.rating_avg || p.rating || 5.0);
+  const cardRatingBadgeHtml = cardRevCount > 0
+    ? `<span class="social-badge-rating" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.7); color: #F59E0B; padding: 2px 7.5px; border-radius: 100px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;">
+        <span>⭐</span> <span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span>
+      </span>`
+    : "";
+
   const altText = generateNaturalAlt(cleanName, provinceName, displayLoc);
 
   return `
@@ -1020,7 +1029,8 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
         <div class="profile-card-info-content">
           <div class="profile-card-tags-row">${vibeTagsHtml}</div>
-          <div class="profile-card-social-strip">
+          <div class="profile-card-social-strip" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 4px; width: 100%;">
+            ${cardRatingBadgeHtml}
             <span class="social-badge-likes">
               <i class="fas fa-heart" aria-hidden="true"></i>
               <span>${likesText}</span>
@@ -1692,7 +1702,7 @@ const canonicalUrl = isEnglishHome
                    <span class="h1-line-2">คัดรูปจริงตรงปก ${liveTotalProfiles} โปรไฟล์ จ่ายหน้างาน ไม่มีมัดจำ</span>`;
       dynamicSubheadline = `สารบัญโปรไฟล์ทั้งหมด ${liveTotalProfiles} คนทั่วไทย`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย เด็กเอ็นฟิวแฟน รูปจริงตรงปก ไม่มีมัดจำ`;
+      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย ฟิวแฟน ตรงปก 100% | ${CONFIG.BRAND_NAME}`;
       ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
                    <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`; 
       dynamicSubheadline = "สาวรับงานไซด์ไลน์ ฟิวแฟนทั่วไทย";
@@ -2831,6 +2841,8 @@ finalHtml = finalHtml.replace(
       stats: p.stats || "",
       line_id: formatLineUrl(p.line_id || p.line || p.lineId, liveAdminLine),
       likes_count: p.likes_count || p.likes || 0,
+      rating_avg: p.rating_avg || 5.0,
+      review_count: p.review_count || 0,
       availability: p.availability || "รับงาน",
       isfeatured: Boolean(p.isfeatured),
       verified: Boolean(p.verified),

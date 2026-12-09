@@ -456,6 +456,22 @@ export default async (req, context) => {
     }
 
     const profile = foundRecord;
+
+    // ดึงรีวิวที่ผ่านการอนุมัติแล้ว (approved) ของน้องคนนี้
+    const { data: profileApprovedReviews } = await supabase
+      .from("profile_reviews")
+      .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
+      .eq("profile_id", profile.id)
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    const ssrReviewsList = profileApprovedReviews || [];
+    const ssrReviewCount = ssrReviewsList.length;
+    const ssrReviewAvg = ssrReviewCount > 0
+      ? (ssrReviewsList.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ssrReviewCount).toFixed(1)
+      : "5.0";
+
     const trueCanonicalSlug = getCanonicalProfileSlug(profile);
     const canonicalPath = `/sideline/${encodeURIComponent(trueCanonicalSlug)}`;
     if (segments.length !== 2 || rawSlug !== trueCanonicalSlug || url.pathname.endsWith("/")) {
@@ -1208,11 +1224,48 @@ export default async (req, context) => {
                   </div>
                 </section>
 
-                <section class="profile-bio-wrapper" style="margin-top: 1.25rem; margin-bottom: 1.25rem;">
+               <section class="profile-bio-wrapper" style="margin-top: 1.25rem; margin-bottom: 1.25rem;">
                   <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0 0 8px 0;">
                     ข้อมูลส่วนตัวและสไตล์การดูแลของ${escapeHTML(displayName)}
                   </h2>
                   ${naturalDesc}
+                </section>
+
+                <!-- กล่องรีวิวจากผู้ใช้จริงแสดงต่อจากข้อมูลส่วนตัว -->
+                <section id="profile-reviews-section" style="margin-top: 1.25rem; margin-bottom: 1.25rem; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
+                  <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 10px; margin-bottom: 12px;">
+                    <div>
+                      <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0;">⭐ รีวิวจากผู้ใช้บริการจริง</h2>
+                      <span style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${ssrReviewAvg}</strong> / 5.0 (${ssrReviewCount} รีวิว)</span>
+                    </div>
+                    <button type="button" onclick="window.openWriteReviewModal('${profile.id}', '${escapeHTML(displayName)}')" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
+                      ✍️ เขียนรีวิว
+                    </button>
+                  </div>
+                  <div id="reviewsListContainer">
+                    ${ssrReviewsList.length === 0 ? `
+                      <p style="font-size: 12px; color: #64748B; text-align: center; margin: 10px 0;">มีประสบการณ์นัดพบกับ${escapeHTML(displayName)}? ร่วมแบ่งปันความประทับใจเป็นคนแรกได้เลยค่ะ ✨</p>
+                    ` : ssrReviewsList.map(r => `
+                      <div style="background: #FAF8FD; border: 1px solid rgba(124, 58, 237, 0.1); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                          <strong style="color: #140F22; font-size: 12.5px;">${escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}</strong>
+                          <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}</span>
+                        </div>
+                        ${r.tags && r.tags.length ? `
+                          <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                            ${r.tags.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${escapeHTML(t)}</span>`).join("")}
+                          </div>
+                        ` : ""}
+                        <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${escapeHTML(r.comment || "")}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94A3B8;">
+                          <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "เมื่อเร็วๆ นี้"}</span>
+                          <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
+                            👍 มีประโยชน์ (${r.helpful_count || 0})
+                          </button>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
                 </section>
 
                 ${relatedCardsHtml}
@@ -1228,8 +1281,11 @@ export default async (req, context) => {
             <a href="/about" style="color: #6D28D9; text-decoration: none; font-weight: 700;">เกี่ยวกับเรา &amp; ความปลอดภัย</a>
             <a href="/faq" style="color: #6D28D9; text-decoration: none; font-weight: 700;">คำถามที่พบบ่อย</a>
           </p>
-          <div style="font-size: 10px; color: #64748B; max-width: 580px; margin: 8px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 8px;">
-            <strong>Content &amp; Copyright Notice:</strong> FirstModelHub operates purely as an online directory and information service. All promotional listings, profiles, and associated images are provided and updated independently by individual third-party advertisers. We do not claim ownership, control, or responsibility for any user-generated content. For immediate copyright verification or removal requests, please officially reach out to us at: <a href="/about" style="color: #7C3AED; text-decoration: underline;">abuse [at] firstmodelhub.com</a>.
+          <div data-nosnippet style="font-size: 10px; color: #64748B; max-width: 580px; margin: 8px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 8px;">
+            <strong>
+                Content &amp; Copyright Notice:
+            </strong>
+                  FirstModelHub operates purely as an online directory and information service. All promotional listings, profiles, and associated images are provided and updated independently by individual third-party advertisers. We do not claim ownership, control, or responsibility for any user-generated content. For immediate copyright verification or removal requests, please officially reach out to us at: <a href="/about" style="color: #7C3AED; text-decoration: underline;">abuse [at] firstmodelhub.com</a>.
           </div>
         </footer>
     </div>
@@ -1283,9 +1339,60 @@ ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
         <span>ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span></span>
       </a>` : ""}
     </div>
+<div id="fmhReviewModal" class="fmh-review-modal-backdrop" aria-hidden="true" style="display: none;">
+      <div class="fmh-review-modal-box">
+        <div class="fmh-review-modal-header">
+          <div>
+            <h3 style="font-size: 15px; font-weight: 800; color: #140F22; margin: 0;">เขียนรีวิวให้ <span id="reviewTargetName">${escapeHTML(displayName)}</span></h3>
+            <p style="font-size: 11px; color: #64748B; margin: 2px 0 0 0;">รีวิวของคุณจะแสดงผลหลังผ่านการตรวจสอบ</p>
+          </div>
+          <button type="button" onclick="window.closeReviewModal()" class="sheet-close-btn" aria-label="ปิด"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="fmh-review-modal-body">
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ให้คะแนนความประทับใจ</div>
+            <div id="reviewStarPicker" style="display: flex; justify-content: center; gap: 8px; font-size: 32px; color: #CBD5E1; cursor: pointer; user-select: none;">
+              <span data-star="1" onclick="window.selectReviewStar(1)">★</span>
+              <span data-star="2" onclick="window.selectReviewStar(2)">★</span>
+              <span data-star="3" onclick="window.selectReviewStar(3)">★</span>
+              <span data-star="4" onclick="window.selectReviewStar(4)">★</span>
+              <span data-star="5" onclick="window.selectReviewStar(5)">★</span>
+            </div>
+            <input type="hidden" id="reviewStarValue" value="5">
+          </div>
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">แท็กความประทับใจ (เลือกได้หลายข้อ)</div>
+            <div class="fmh-review-tags-picker" id="reviewTagsPicker">
+              <button type="button" class="rev-tag-pill active" onclick="this.classList.toggle('active')">✦ ตรงปก 100%</button>
+              <button type="button" class="rev-tag-pill active" onclick="this.classList.toggle('active')">💖 ฟิวแฟนดีมาก</button>
+              <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">⏰ ตรงเวลา</button>
+              <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">🥰 เอาใจเก่ง</button>
+              <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">💬 คุยสนุก</button>
+              <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">🛡️ จ่ายหน้างานจริง</button>
+            </div>
+          </div>
+          <div style="margin-bottom: 12px;">
+            <label for="reviewCommentText" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ความคิดเห็นของคุณ</label>
+            <textarea id="reviewCommentText" rows="3" placeholder="เล่าความประทับใจ เช่น การดูแล ความตรงปก บรรยากาศ (ห้ามใส่เบอร์โทร หรือ ID LINE)..." class="search-input-field" style="height: auto; padding: 10px; font-size: 13px;"></textarea>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+            <div style="flex: 1; margin-right: 10px;">
+              <input type="text" id="reviewUserName" placeholder="ชื่อเล่นของคุณ (เช่น คุณเอ)" class="search-input-field" style="height: 38px; font-size: 13px;">
+            </div>
+            <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #475569; cursor: pointer; white-space: nowrap;">
+              <input type="checkbox" id="reviewIsAnon" checked onchange="document.getElementById('reviewUserName').disabled = this.checked;"> ไม่ระบุชื่อ
+            </label>
+          </div>
+          <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" style="width: 100%; height: 44px; background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; border-radius: 100px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);">
+            ส่งรีวิว
+          </button>
+        </div>
+      </div>
+    </div>
 
     <script>
       if ('serviceWorker' in navigator) {
+    
         window.addEventListener('load', function() {
           const CURRENT_SW_VER = '${ASSET_VERSION}';
           navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER).catch(function() {});
