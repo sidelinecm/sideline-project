@@ -4,7 +4,7 @@
  */
 
 const swUrl = new URL(self.location);
-const CURRENT_SW_VER = swUrl.searchParams.get('v') || 'v_20261204_01';
+const CURRENT_SW_VER = swUrl.searchParams.get('v') || 'v_20261207_01';
 const CACHE_NAME = `firstmodelhub-cache-${CURRENT_SW_VER}`;
 
 const STATIC_ASSETS = [

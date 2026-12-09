@@ -2731,3 +2731,79 @@ i.fab, i.far, i.fas {
 .dock-divider {
   background: rgba(124, 58, 237, 0.12) !important;
 }
+
+/* ========================================================
+   🌟 FMH REVIEW MODAL & RATING SYSTEM (DIRECT SUPABASE)
+   ======================================================== */
+.fmh-review-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(15, 10, 26, 0.75) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  z-index: 100030 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease !important;
+}
+
+.fmh-review-modal-backdrop.is-active {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.fmh-review-modal-box {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.2) !important;
+  border-radius: 24px !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: 90dvh !important;
+}
+
+.fmh-review-modal-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 16px 20px !important;
+  border-bottom: 1px dashed rgba(124, 58, 237, 0.15) !important;
+  background: #FAF8FD !important;
+}
+
+.fmh-review-modal-body {
+  padding: 18px 20px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.fmh-review-tags-picker {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.rev-tag-pill {
+  background: #F8F6FC !important;
+  border: 1px solid rgba(124, 58, 237, 0.2) !important;
+  color: #475569 !important;
+  padding: 5px 12px !important;
+  border-radius: 100px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.rev-tag-pill.active {
+  background: rgba(124, 58, 237, 0.12) !important;
+  border-color: #7C3AED !important;
+  color: #7C3AED !important;
+}
