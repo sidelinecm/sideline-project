@@ -1173,8 +1173,8 @@ export default async (req, context) => {
       });
     }
 
-    // 🟢 4. ข้ามไฟล์ Static และ SSR Bypass
-    if (req.headers.get("x-ssr-bypass") === "true" || STATIC_EXT_REGEX.test(url.pathname)) {
+    // 🟢 4. ข้ามไฟล์ Static, API และ SSR Bypass
+    if (url.pathname.startsWith("/api/") || req.headers.get("x-ssr-bypass") === "true" || STATIC_EXT_REGEX.test(url.pathname)) {
       return await context.next();
     }
 

@@ -1,14 +1,78 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import { CONFIG } from "./shared-config.js";
 
+const RATE_LIMIT_MAP = new Map();
+const MAX_RATE_ENTRIES = 500;
+
+function getEnv(name) {
+  try {
+    if (typeof Netlify !== "undefined" && Netlify?.env?.get) {
+      return Netlify.env.get(name) || "";
+    }
+    if (typeof Deno !== "undefined" && Deno?.env?.get) {
+      return Deno.env.get(name) || "";
+    }
+  } catch (_) {}
+  return "";
+}
+
+function jsonResponse(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...extraHeaders
+    }
+  });
+}
+
+function getClientIp(req) {
+  return (
+    req.headers.get("x-nf-client-connection-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}
+
+function checkRateLimit(key, maxHits, windowMs) {
+  const now = Date.now();
+  if (RATE_LIMIT_MAP.size >= MAX_RATE_ENTRIES) {
+    for (const [k, v] of RATE_LIMIT_MAP.entries()) {
+      if (now > v.resetAt) RATE_LIMIT_MAP.delete(k);
+    }
+    if (RATE_LIMIT_MAP.size >= MAX_RATE_ENTRIES) {
+      const oldestKey = RATE_LIMIT_MAP.keys().next().value;
+      if (oldestKey) RATE_LIMIT_MAP.delete(oldestKey);
+    }
+  }
+  const entry = RATE_LIMIT_MAP.get(key);
+  if (!entry || now > entry.resetAt) {
+    RATE_LIMIT_MAP.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxHits) return false;
+  entry.count += 1;
+  return true;
+}
+
+function thaiDigitsToAscii(str) {
+  const thaiNums = "๐๑๒๓๔๕๖๗๘๙";
+  return String(str || "").replace(/[๐-๙]/g, (d) => String(thaiNums.indexOf(d)));
+}
+
 export default async (req) => {
   const url = new URL(req.url);
-  const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+  const serviceKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const isReviewSubmit = req.method === "POST" && !url.pathname.endsWith("/helpful");
+  const activeKey = (isReviewSubmit && serviceKey) ? serviceKey : CONFIG.SUPABASE_KEY;
+  const supabase = createClient(CONFIG.SUPABASE_URL, activeKey);
 
-  // 1. GET: ดึงเฉพาะรีวิวที่ approved แล้วของน้องคนนั้นมาแสดง
+  // 1. GET: ดึงรีวิวที่ approved แล้ว
   if (req.method === "GET") {
-    const profileId = url.searchParams.get("profileId");
-    if (!profileId) return new Response(JSON.stringify({ error: "Missing profileId" }), { status: 400 });
+    const profileId = Number(url.searchParams.get("profileId"));
+    if (!Number.isInteger(profileId) || profileId <= 0) {
+      return jsonResponse({ error: "Invalid profileId" }, 400, { "Cache-Control": "no-store" });
+    }
 
     const { data: reviews, error } = await supabase
       .from("profile_reviews")
@@ -18,51 +82,119 @@ export default async (req) => {
       .order("created_at", { ascending: false })
       .limit(20);
 
-    if (error) return new Response(JSON.stringify({ reviews: [], avg: 5.0, count: 0 }), { status: 200 });
+    if (error || !Array.isArray(reviews)) {
+      if (error) console.error("reviews-api GET error:", error.code, error.message);
+      return jsonResponse({ reviews: [], avg: "5.0", count: 0 }, 200, { "Cache-Control": "no-store" });
+    }
 
     const count = reviews.length;
-    const avg = count > 0 ? (reviews.reduce((acc, r) => acc + r.rating, 0) / count).toFixed(1) : "5.0";
+    const avg = count > 0
+      ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / count).toFixed(1)
+      : "5.0";
 
-    return new Response(JSON.stringify({ reviews, avg, count }), {
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, s-maxage=60" }
-    });
+    return jsonResponse(
+      { reviews, avg, count },
+      200,
+      { "Cache-Control": "public, max-age=15, s-maxage=30" }
+    );
   }
 
-  // 2. POST /helpful: กดปุ่มมีประโยชน์
+  // 2. POST /api/reviews/helpful: กดปุ่มมีประโยชน์
   if (req.method === "POST" && url.pathname.endsWith("/helpful")) {
-    const body = await req.json().catch(() => ({}));
-    const reviewId = Number(body.reviewId);
-    if (reviewId > 0) {
-      await supabase.rpc("increment_review_helpful", { review_id_to_update: reviewId });
+    const ip = getClientIp(req);
+    if (ip !== "unknown" && !checkRateLimit(`help:${ip}`, 20, 5 * 60 * 1000)) {
+      return jsonResponse({ error: "กดบ่อยเกินไป กรุณารอสักครู่ค่ะ" }, 429);
     }
-    return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
+
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return jsonResponse({ error: "Invalid JSON" }, 400);
+    }
+
+    const reviewId = Number(body?.reviewId);
+    if (!Number.isInteger(reviewId) || reviewId <= 0) {
+      return jsonResponse({ error: "Invalid reviewId" }, 400);
+    }
+
+    const { error: rpcErr } = await supabase.rpc("increment_review_helpful", {
+      review_id_to_update: reviewId
+    });
+    if (rpcErr) {
+      console.error("reviews-api helpful RPC error:", rpcErr.code, rpcErr.message);
+      return jsonResponse({ error: "ไม่สามารถบันทึกคะแนนได้" }, 500);
+    }
+
+    return jsonResponse({ success: true }, 200, { "Cache-Control": "no-store" });
   }
 
-  // 3. POST: รับรีวิวใหม่จากลูกค้า (ตรวจกันสแปม/เบอร์โทร/LINE แล้วบันทึกเป็น pending)
+  // 3. POST /api/reviews: รับรีวิวใหม่
   if (req.method === "POST") {
+    const ip = getClientIp(req);
+    if (ip !== "unknown" && !checkRateLimit(`rev:${ip}`, 3, 10 * 60 * 1000)) {
+      return jsonResponse(
+        { error: "คุณส่งรีวิวถี่เกินไป กรุณารอสักครู่แล้วลองใหม่นะคะ" },
+        429,
+        { "Cache-Control": "no-store" }
+      );
+    }
+
+    let body;
     try {
-      const body = await req.json();
-      const profileId = Number(body.profileId);
-      const rating = Math.min(5, Math.max(1, Number(body.rating) || 5));
-      const title = String(body.title || "").trim().slice(0, 80);
-      const comment = String(body.comment || "").trim().slice(0, 400);
-      const isAnon = Boolean(body.isAnon);
-      const name = isAnon ? "ผู้ใช้ไม่ประสงค์ออกนาม" : (String(body.name || "ผู้ใช้บริการ").trim().slice(0, 30));
-      const tags = Array.isArray(body.tags) ? body.tags.slice(0, 5) : [];
+      body = await req.json();
+    } catch {
+      return jsonResponse({ error: "รูปแบบข้อมูลไม่ถูกต้อง" }, 400);
+    }
 
-      if (!profileId || comment.length < 5) {
-        return new Response(JSON.stringify({ error: "กรุณากรอกความคิดเห็นอย่างน้อย 5 ตัวอักษรค่ะ" }), { status: 400 });
-      }
+    if (!body || typeof body !== "object") {
+      return jsonResponse({ error: "ข้อมูลไม่ถูกต้อง" }, 400);
+    }
 
-      // ดักจับห้ามใส่ลิงก์, เบอร์โทร, ID LINE (กันมิจฉาชีพ)
-      const hasUrl = /(https?:\/\/|www\.|\.com|\.me|\.in|\.net)/i.test(comment + " " + title);
-      const hasPhone = /(0\d{1,2}-?\d{3,4}-?\d{4})/i.test(comment + " " + title);
-      const hasLine = /(id\s*line|line:?|ไลน์:?|@\w+)/i.test(comment + " " + title);
+    const profileId = Number(body.profileId);
+    const rating = Math.min(5, Math.max(1, Math.round(Number(body.rating) || 5)));
+    const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    const comment = String(body.comment || "").replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 400);
+    const isAnon = Boolean(body.isAnon);
+    const name = isAnon
+      ? "ผู้ใช้ไม่ประสงค์ออกนาม"
+      : (String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 30) || "ผู้ใช้บริการ");
+    const tags = Array.isArray(body.tags)
+      ? [...new Set(body.tags.map((t) => String(t).trim()).filter(Boolean))].slice(0, 6)
+      : [];
 
-      if (hasUrl || hasPhone || hasLine) {
-        return new Response(JSON.stringify({ error: "เพื่อความปลอดภัย ไม่อนุญาตให้ระบุเบอร์โทรศัพท์, ID LINE หรือลิงก์ภายนอกในรีวิวค่ะ" }), { status: 400 });
-      }
+    if (!Number.isInteger(profileId) || profileId <= 0) {
+      return jsonResponse({ error: "ไม่พบข้อมูลโปรไฟล์ที่ต้องการรีวิว" }, 400);
+    }
+    if (comment.length < 5) {
+      return jsonResponse({ error: "กรุณากรอกความคิดเห็นอย่างน้อย 5 ตัวอักษรค่ะ" }, 400);
+    }
 
+    // กันสแปม 1 โปรไฟล์ต่อ 1 IP ส่งซ้ำติดๆ กัน
+    if (ip !== "unknown" && !checkRateLimit(`rev:${ip}:${profileId}`, 1, 3 * 60 * 1000)) {
+      return jsonResponse(
+        { error: "คุณเพิ่งส่งรีวิวให้น้องคนนี้ไปเมื่อสักครู่ กรุณารอสัก 3 นาทีนะคะ" },
+        429,
+        { "Cache-Control": "no-store" }
+      );
+    }
+
+    const rawCheckText = `${comment} ${title} ${isAnon ? "" : name}`;
+    const asciiCheckText = thaiDigitsToAscii(rawCheckText);
+
+    const hasUrl = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|me|in|th|co|info|ly|xyz|vip|io|site|club|top|click)\b)/i.test(asciiCheckText);
+    const hasPhone = /(?:(?:\+?66|0)[\s.-]?[689]\d[\s.-]?\d{3}[\s.-]?\d{4}|0\d{1,2}[\s.-]\d{3,4}[\s.-]\d{4})/.test(asciiCheckText);
+    const hasLine = /((?:id\s*line|line\s*id|ไอดี\s*ไลน์|แอดไลน์|line\s*:|ไลน์\s*:)\s*[:=@]?\s*[a-z0-9._-]{3,}|@[a-z0-9._-]{3,})/i.test(asciiCheckText);
+
+    if (hasUrl || hasPhone || hasLine) {
+      return jsonResponse(
+        { error: "เพื่อความปลอดภัย ไม่อนุญาตให้ระบุเบอร์โทรศัพท์, ID LINE หรือลิงก์ภายนอกในรีวิวค่ะ" },
+        400,
+        { "Cache-Control": "no-store" }
+      );
+    }
+
+    try {
       const { error: insErr } = await supabase.from("profile_reviews").insert([{
         profile_id: profileId,
         reviewer_name: name,
@@ -71,23 +203,32 @@ export default async (req) => {
         title: title || "รีวิวความประทับใจ",
         comment,
         tags,
-        status: "pending" // รอแอดมินตรวจใน Supabase ก่อน
+        status: "pending"
       }]);
 
-      if (insErr) throw insErr;
+      if (insErr) {
+        console.error("reviews-api insert error:", insErr.code, insErr.message, insErr.details);
+        if (insErr.code === "23503") {
+          return jsonResponse({ error: "ไม่พบโปรไฟล์นี้ในระบบ" }, 404);
+        }
+        return jsonResponse({ error: "เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่อีกครั้ง" }, 500);
+      }
 
-      return new Response(JSON.stringify({ 
-        success: true, 
-        message: "ส่งรีวิวเรียบร้อยแล้วค่ะ! แอดมินกำลังตรวจสอบความเรียบร้อยก่อนแสดงผลบนหน้าเว็บนะคะ" 
-      }), {
-        headers: { "Content-Type": "application/json; charset=utf-8" }
-      });
+      return jsonResponse(
+        {
+          success: true,
+          message: "ส่งรีวิวเรียบร้อยแล้วค่ะ! แอดมินกำลังตรวจสอบความเรียบร้อยก่อนแสดงผลบนหน้าเว็บนะคะ"
+        },
+        200,
+        { "Cache-Control": "no-store" }
+      );
     } catch (e) {
-      return new Response(JSON.stringify({ error: "เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่อีกครั้ง" }), { status: 500 });
+      console.error("reviews-api unexpected error:", e?.message || e);
+      return jsonResponse({ error: "เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่อีกครั้ง" }, 500);
     }
   }
 
   return new Response("Method not allowed", { status: 405 });
 };
 
-export const config = { path: "/api/reviews*" };
+export const config = { path: ["/api/reviews", "/api/reviews/*"] };
