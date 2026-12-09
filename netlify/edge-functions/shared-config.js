@@ -20,7 +20,7 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20261209_01",
+  ASSET_VERSION: "v_20261204_01",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam",
@@ -506,9 +506,12 @@ export function matchProfileToZone(p, zoneObj) {
   if (typeof rawTags === "string") {
     try { rawTags = JSON.parse(rawTags); } catch { rawTags = rawTags.split(",").map((s) => s.trim()); }
   }
+  
   const tagsStr = Array.isArray(rawTags) ? rawTags.join(" ") : String(rawTags || "");
+  const cleanDesc = sanitizeThaiText(p.description || "")
+    .replace(/(?:ไม่รับ|งด|ไม่ไป|ไม่สะดวก|ย้ายมาจาก)[^\n,.]*/gi, "");
   const combined = normalizeThai(
-    `${sanitizeThaiText(p.location || "")} ${sanitizeThaiText(p.description || "")} ${tagsStr}`
+    `${sanitizeThaiText(p.location || "")} ${cleanDesc} ${tagsStr}`
   ).toLowerCase();
   const combinedNoDot = combined.replace(/\./g, "");
 
