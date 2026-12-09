@@ -23,6 +23,20 @@ function parseRateToNumber(rate) {
 }
 window.parseRateToNumber = parseRateToNumber;
 
+window.__setLayerA11y = function(el, isOpen) {
+  if (!el) return;
+  if (isOpen) {
+    el.removeAttribute("inert");
+    el.setAttribute("aria-hidden", "false");
+  } else {
+    if (el.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    el.setAttribute("aria-hidden", "true");
+    el.setAttribute("inert", "");
+  }
+};
+
 
 function updateLiveRelativeTimestamps() {
   const elements = document.querySelectorAll("time.fmh-relative-time");
@@ -2206,6 +2220,8 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
   // ==============================================================================
   // 🟢 LIGHTBOX MODAL ENGINE (OPTIMIZED FOR ZERO-REFLOW & ULTRA-FAST INP < 40ms)
   // ==============================================================================
+  
+
   let isLightboxCurrentlyOpen = false;
 
   function openProfileWithHistory(targetProfile) {
@@ -2243,7 +2259,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     lightboxEl.style.transition = "opacity 0.18s ease";
     lightboxEl.style.visibility = "visible";
     lightboxEl.style.pointerEvents = "auto";
-    lightboxEl.setAttribute("aria-hidden", "false");
+    window.__setLayerA11y(lightboxEl, true);
     lightboxEl.classList.add("active");
     lightboxEl.style.opacity = "1";
     
@@ -2686,10 +2702,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const wasModalOpen = isLightboxCurrentlyOpen || lightboxEl.classList.contains("active");
 
-    // ปลดโฟกัสปุ่มภายใน modal ก่อนซ่อนด้วย aria-hidden ป้องกัน Warning บนเบราว์เซอร์
-    if (lightboxEl.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
-      document.activeElement.blur();
-    }
+    window.__setLayerA11y(lightboxEl, false);
 
     if (contentWrapperEl) {
       contentWrapperEl.style.transition = "transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease";
@@ -3109,6 +3122,18 @@ function initDockAutoHide() {
         }
       });
 
+      const revSection = document.getElementById("profile-reviews-section");
+      if (revSection && revSection.dataset.profileId) {
+        const runRefresh = () => setTimeout(() => window.refreshStandaloneReviews(revSection.dataset.profileId), 800);
+        if (document.readyState === "complete") runRefresh();
+        else window.addEventListener("load", runRefresh, { once: true });
+      }
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const modal = document.getElementById("fmhReviewModal");
+          if (modal && modal.classList.contains("is-active")) window.closeReviewModal();
+        }
+      });
       return; // 🛑 จบการทำงานหน้านี้ทันที ไม่ดึง DB ทั้งเว็บ
     }
 
@@ -3167,6 +3192,7 @@ function initDockAutoHide() {
       }
       document.body.style.overflow = isOpen ? "hidden" : "";
       if (sidebarMenuEl) {
+        window.__setLayerA11y(sidebarMenuEl, isOpen);
         sidebarMenuEl.classList.toggle("active", isOpen);
         sidebarMenuEl.style.visibility = isOpen ? "visible" : "hidden";
       }
@@ -3218,6 +3244,7 @@ function initDockAutoHide() {
       }
 
       if (searchBottomSheetEl) {
+        window.__setLayerA11y(searchBottomSheetEl, isOpen);
         searchBottomSheetEl.classList.toggle("active", isOpen);
         searchBottomSheetEl.style.pointerEvents = isOpen ? "auto" : "none";
         searchBottomSheetEl.style.visibility = isOpen ? "visible" : "hidden";
@@ -3228,7 +3255,7 @@ function initDockAutoHide() {
         searchDrawerOverlayEl.style.visibility = isOpen ? "visible" : "hidden";
       }
     };
-
+    
     if (openFilterDockBtn) {
       openFilterDockBtn.onclick = (e) => {
         e.preventDefault();
@@ -4160,6 +4187,7 @@ const validProfiles = uniqueStoryProfiles
 
       if (deltaY > 80) {
         if (typeof window.triggerHaptic === "function") window.triggerHaptic("light");
+        window.__setLayerA11y(sheetEl, false);
         sheetEl.classList.remove("active");
         sheetEl.style.pointerEvents = "none";
         sheetEl.style.visibility = "hidden";
@@ -4257,60 +4285,154 @@ document.addEventListener("error", function (e) {
 }, true);
 
 // ==========================================================================
-// 🌟 DIRECT SUPABASE CLIENT-SIDE REVIEW ENGINE (NO API REQUIRED)
+// 🌟 FMH REVIEW MODAL & RATING SYSTEM (API FIRST + SUPABASE FALLBACK)
 // ==========================================================================
 window.__currentReviewProfileId = null;
+window.__lastReviewTriggerEl = null;
+
+const REVIEW_MOOD_LABELS = {
+  1: "ไม่ประทับใจ 😕",
+  2: "ควรปรับปรุงนิดหน่อย 🤔",
+  3: "โอเค พอใช้ได้ 🙂",
+  4: "ดีมาก แนะนำเลย ✨",
+  5: "ประทับใจมาก ตรงปกสุดๆ 😍"
+};
+
+window.syncReviewAnonState = function() {
+  const isAnon = document.getElementById("reviewIsAnon")?.checked ?? true;
+  const wrap = document.getElementById("reviewUserNameWrap");
+  const nameInput = document.getElementById("reviewUserName");
+  if (wrap) wrap.style.display = isAnon ? "none" : "block";
+  if (nameInput) {
+    nameInput.disabled = isAnon;
+    if (!isAnon) setTimeout(() => nameInput.focus(), 60);
+  }
+};
+
+function showReviewFeedback(msg, isError = true) {
+  const box = document.getElementById("reviewFormFeedback");
+  if (!box) return;
+  if (!msg) {
+    box.className = "fmh-review-feedback";
+    box.textContent = "";
+    return;
+  }
+  box.className = isError ? "fmh-review-feedback is-error" : "fmh-review-feedback";
+  box.textContent = msg;
+}
 
 window.selectReviewStar = function(val) {
   const rating = Math.min(5, Math.max(1, Number(val) || 5));
   const hiddenInput = document.getElementById("reviewStarValue");
-  if (hiddenInput) hiddenInput.value = rating;
-  
-  const stars = document.querySelectorAll("#reviewStarPicker span");
-  stars.forEach((s, idx) => {
-    s.style.color = (idx < rating) ? "#F59E0B" : "#CBD5E1";
+  if (hiddenInput) hiddenInput.value = String(rating);
+
+  document.querySelectorAll("#reviewStarPicker .fmh-review-star-btn").forEach((btn, idx) => {
+    btn.classList.toggle("is-lit", idx < rating);
+    btn.setAttribute("aria-checked", idx + 1 === rating ? "true" : "false");
   });
+
+  const moodEl = document.getElementById("reviewMoodLabel");
+  if (moodEl) moodEl.textContent = REVIEW_MOOD_LABELS[rating] || REVIEW_MOOD_LABELS[5];
 };
 
 window.openWriteReviewModal = function(profileId, profileName) {
   window.__currentReviewProfileId = profileId;
+  window.__lastReviewTriggerEl = document.activeElement;
+
   const modal = document.getElementById("fmhReviewModal");
   const nameEl = document.getElementById("reviewTargetName");
   if (nameEl) nameEl.textContent = profileName || "น้อง";
-  
+
   window.selectReviewStar(5);
+
+  const formBody = document.getElementById("reviewFormBody");
+  const successView = document.getElementById("reviewSuccessView");
+  if (formBody) formBody.style.display = "flex";
+  if (successView) successView.classList.remove("is-visible");
+
   const commentBox = document.getElementById("reviewCommentText");
-  if (commentBox) commentBox.value = "";
-  
+  if (commentBox) {
+    commentBox.value = "";
+    if (!commentBox.dataset.counterBound) {
+      commentBox.dataset.counterBound = "true";
+      commentBox.addEventListener("input", () => {
+        const cnt = document.getElementById("reviewCharCount");
+        if (cnt) cnt.textContent = `${commentBox.value.length} / 400`;
+      });
+    }
+  }
+  const cntEl = document.getElementById("reviewCharCount");
+  if (cntEl) cntEl.textContent = "0 / 400";
+
+  const anonCheckbox = document.getElementById("reviewIsAnon");
   const nameInput = document.getElementById("reviewUserName");
+  if (anonCheckbox) anonCheckbox.checked = true;
   if (nameInput) nameInput.value = "";
+  window.syncReviewAnonState();
+  showReviewFeedback("");
+
+  document.querySelectorAll("#reviewTagsPicker .rev-tag-pill").forEach((btn, i) => {
+    const defActive = i < 2;
+    btn.classList.toggle("active", defActive);
+    btn.setAttribute("aria-pressed", String(defActive));
+  });
 
   if (modal) {
+    window.__setLayerA11y(modal, true);
     modal.style.display = "flex";
-    requestAnimationFrame(() => modal.classList.add("is-active"));
-    modal.setAttribute("aria-hidden", "false");
+    modal.classList.add("is-open");
+    requestAnimationFrame(() => {
+      modal.classList.add("is-active");
+      const closeBtn = modal.querySelector(".sheet-close-btn");
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    });
     document.body.style.overflow = "hidden";
   }
 };
 
 window.closeReviewModal = function() {
   const modal = document.getElementById("fmhReviewModal");
-  if (modal) {
-    modal.classList.remove("is-active");
-    modal.setAttribute("aria-hidden", "true");
-    setTimeout(() => { modal.style.display = "none"; }, 250);
-    document.body.style.overflow = "";
+  if (!modal) return;
+
+  window.__setLayerA11y(modal, false);
+  modal.classList.remove("is-active");
+
+  setTimeout(() => {
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+  }, 240);
+
+  document.body.style.overflow = "";
+  if (window.__lastReviewTriggerEl && typeof window.__lastReviewTriggerEl.focus === "function") {
+    try { window.__lastReviewTriggerEl.focus({ preventScroll: true }); } catch (_) {}
   }
+  window.__lastReviewTriggerEl = null;
 };
 
+if (!window.__fmhReviewClickBound) {
+  window.__fmhReviewClickBound = true;
+  document.addEventListener("click", (e) => {
+    const modal = document.getElementById("fmhReviewModal");
+    if (modal && e.target === modal) {
+      window.closeReviewModal();
+      return;
+    }
+    const openBtn = e.target.closest('[data-action="open-review-modal"]');
+    if (openBtn) {
+      e.preventDefault();
+      window.openWriteReviewModal(openBtn.dataset.profileId, openBtn.dataset.profileName);
+    }
+  });
+}
+
 window.sendReviewData = async function() {
-  const profileId = window.__currentReviewProfileId;
-  if (!profileId) {
-    alert("ไม่พบข้อมูลโปรไฟล์ที่ต้องการรีวิวค่ะ");
+  const profileId = Number(window.__currentReviewProfileId);
+  if (!Number.isInteger(profileId) || profileId <= 0) {
+    showReviewFeedback("ไม่พบข้อมูลโปรไฟล์ที่ต้องการรีวิว กรุณาปิดแล้วเปิดใหม่อีกครั้งค่ะ");
     return;
   }
 
-  const rating = Number(document.getElementById("reviewStarValue")?.value) || 5;
+  const rating = Math.min(5, Math.max(1, Number(document.getElementById("reviewStarValue")?.value) || 5));
   const commentEl = document.getElementById("reviewCommentText");
   const comment = (commentEl?.value || "").trim();
   const isAnon = document.getElementById("reviewIsAnon")?.checked ?? true;
@@ -4318,21 +4440,25 @@ window.sendReviewData = async function() {
   const name = isAnon ? "ผู้ใช้ไม่ประสงค์ออกนาม" : ((nameInput?.value || "").trim() || "ผู้ใช้บริการ");
 
   const tagEls = document.querySelectorAll("#reviewTagsPicker .rev-tag-pill.active");
-  const tags = Array.from(tagEls).map(el => el.textContent.replace(/^✦|💖|⏰|🥰|💬|🛡️/g, "").trim());
+  const tags = Array.from(tagEls)
+    .map(el => el.textContent.replace(/^[✦💖⏰🥰💬🛡️]\s*/u, "").trim())
+    .filter(Boolean);
+
+  showReviewFeedback("");
 
   if (comment.length < 5) {
-    alert("กรุณากรอกความคิดเห็นอย่างน้อย 5 ตัวอักษรค่ะ");
+    showReviewFeedback("กรุณาพิมพ์ความคิดเห็นอย่างน้อย 5 ตัวอักษรนะคะ");
     commentEl?.focus();
     return;
   }
 
-  // ป้องกันมิจฉาชีพใส่ลิงก์หรือเบอร์โทร
-  const hasUrl = /(https?:\/\/|www\.|\.com|\.me|\.in|\.net)/i.test(comment);
-  const hasPhone = /(0\d{1,2}-?\d{3,4}-?\d{4})/i.test(comment);
-  const hasLine = /(id\s*line|line:?|ไลน์:?|@\w+)/i.test(comment);
+  const asciiCheck = `${comment} ${isAnon ? "" : name}`.replace(/[๐-๙]/g, d => String("๐๑๒๓๔๕๖๗๘๙".indexOf(d)));
+  const hasUrl = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|me|in|th|co|info|ly|xyz|vip|io|site|club|top|click)\b)/i.test(asciiCheck);
+  const hasPhone = /(?:(?:\+?66|0)[\s.-]?[689]\d[\s.-]?\d{3}[\s.-]?\d{4}|0\d{1,2}[\s.-]\d{3,4}[\s.-]\d{4})/.test(asciiCheck);
+  const hasLineId = /((?:id\s*line|line\s*id|ไอดี\s*ไลน์|แอดไลน์|line\s*:|ไลน์\s*:)\s*[:=@]?\s*[a-z0-9._-]{3,}|@[a-z0-9._-]{3,})/i.test(asciiCheck);
 
-  if (hasUrl || hasPhone || hasLine) {
-    alert("เพื่อความปลอดภัย ไม่อนุญาตให้ระบุเบอร์โทรศัพท์, ID LINE หรือลิงก์ภายนอกในรีวิวค่ะ");
+  if (hasUrl || hasPhone || hasLineId) {
+    showReviewFeedback("เพื่อความปลอดภัย งดระบุเบอร์โทรศัพท์, ID LINE หรือลิงก์ภายนอกในรีวิวนะคะ");
     return;
   }
 
@@ -4343,36 +4469,70 @@ window.sendReviewData = async function() {
   }
 
   try {
-    const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews`, {
-      method: "POST",
-      headers: {
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify({
-        profile_id: Number(profileId),
-        rating: Number(rating),
-        title: "รีวิวความประทับใจ",
-        comment: comment,
-        is_anonymous: isAnon,
-        reviewer_name: name,
-        tags: tags,
-        status: "pending" // สถานะรอแอดมินตรวจ
-      })
-    });
+    let savedOk = false;
+    let errMsg = "";
+    let tryDirectFallback = false;
 
-    if (!res.ok) throw new Error("Insert failed");
+    try {
+      const apiRes = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileId, rating, title: "รีวิวความประทับใจ", comment, isAnon, name, tags })
+      });
+      if (apiRes.ok) {
+        savedOk = true;
+      } else if (apiRes.status === 404) {
+        tryDirectFallback = true;
+      } else {
+        const apiData = await apiRes.json().catch(() => ({}));
+        errMsg = apiData?.error || "";
+      }
+    } catch (_) {
+      tryDirectFallback = true;
+    }
 
-    alert("ส่งรีวิวเรียบร้อยแล้วค่ะ! แอดมินกำลังตรวจสอบความเรียบร้อยก่อนแสดงผลบนหน้าเว็บนะคะ");
-    window.closeReviewModal();
+    if (!savedOk && tryDirectFallback) {
+      const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          profile_id: profileId,
+          rating,
+          title: "รีวิวความประทับใจ",
+          comment,
+          is_anonymous: isAnon,
+          reviewer_name: name,
+          tags,
+          status: "pending"
+        })
+      });
+      if (res.ok) {
+        savedOk = true;
+      } else {
+        const errBody = await res.json().catch(() => ({}));
+        console.error("Supabase review insert error:", res.status, errBody);
+      }
+    }
+
+    if (!savedOk) {
+      throw new Error(errMsg || "ไม่สามารถบันทึกรีวิวได้ในขณะนี้ กรุณาลองใหม่อีกครั้งนะคะ");
+    }
+
+    const formBody = document.getElementById("reviewFormBody");
+    const successView = document.getElementById("reviewSuccessView");
+    if (formBody) formBody.style.display = "none";
+    if (successView) successView.classList.add("is-visible");
   } catch (err) {
-    alert("ไม่สามารถบันทึกรีวิวได้ กรุณาลองใหม่อีกครั้งค่ะ");
+    showReviewFeedback(err?.message || "ไม่สามารถบันทึกรีวิวได้ในขณะนี้ กรุณาลองใหม่อีกครั้งนะคะ");
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "ส่งรีวิว";
+      btn.textContent = "ส่งรีวิวเลย ✨";
     }
   }
 };
@@ -4400,6 +4560,51 @@ window.likeHelpfulReview = async function(reviewId, btnEl) {
   } catch (_) {}
 };
 
+function renderReviewCardsHtml(reviews) {
+  if (!Array.isArray(reviews) || reviews.length === 0) return "";
+  return reviews.slice(0, 10).map(r => {
+    const tagList = Array.isArray(r.tags) ? r.tags : [];
+    const esc = (s) => String(s || "").replace(/[&<>'"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[m]));
+    return `
+      <div style="background: #FAF8FD; border: 1px solid rgba(124, 58, 237, 0.1); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <strong style="color: #140F22; font-size: 12.5px;">${esc(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}</strong>
+          <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}</span>
+        </div>
+        ${tagList.length ? `
+          <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+            ${tagList.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${esc(t)}</span>`).join("")}
+          </div>
+        ` : ""}
+        <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${esc(r.comment || "")}</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94A3B8;">
+          <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "เมื่อเร็วๆ นี้"}</span>
+          <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
+            👍 มีประโยชน์ (${r.helpful_count || 0})
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.refreshStandaloneReviews = async function(profileId) {
+  const listEl = document.getElementById("reviewsListContainer");
+  const summaryEl = document.getElementById("reviewsSummaryText");
+  if (!listEl || !profileId) return;
+  try {
+    const res = await fetch(`/api/reviews?profileId=${encodeURIComponent(profileId)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data?.reviews) && data.reviews.length > 0) {
+      listEl.innerHTML = renderReviewCardsHtml(data.reviews);
+      if (summaryEl) {
+        summaryEl.innerHTML = `<span style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${data.avg}</strong> / 5.0 (${data.count} รีวิว)</span>`;
+      }
+    }
+  } catch (_) {}
+};
+
 window.loadReviewsForLightbox = async function(profileId, profileName) {
   const container = document.getElementById("lightboxReviewsSection");
   if (!container) return;
@@ -4421,39 +4626,14 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
 
     const reviews = res.ok ? await res.json() : [];
     const totalCount = reviews.length;
-    const avgScore = totalCount > 0 
-      ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / totalCount).toFixed(1) 
+    const avgScore = totalCount > 0
+      ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / totalCount).toFixed(1)
       : "5.0";
 
-    let reviewsListHtml = "";
-    if (reviews.length === 0) {
-      reviewsListHtml = `
-        <div style="text-align: center; padding: 16px 10px; color: #64748B; font-size: 12px;">
-          ยังไม่มีรีวิวสำหรับน้องคนนี้ เป็นคนแรกที่ให้คะแนนรีวิวน้องเลยนะคะ ✨
-        </div>
-      `;
-    } else {
-      reviewsListHtml = reviews.slice(0, 5).map(r => `
-        <div style="background: #FAF8FD; border: 1px solid rgba(124, 58, 237, 0.1); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <strong style="color: #140F22; font-size: 12.5px;">${escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}</strong>
-            <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}</span>
-          </div>
-          ${r.tags && r.tags.length ? `
-            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
-              ${r.tags.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${escapeHTML(t)}</span>`).join("")}
-            </div>
-          ` : ""}
-          <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${escapeHTML(r.comment || "")}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94A3B8;">
-            <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "เมื่อเร็วๆ นี้"}</span>
-            <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
-              👍 มีประโยชน์ (${r.helpful_count || 0})
-            </button>
-          </div>
-        </div>
-      `).join("");
-    }
+    const esc = (s) => String(s || "").replace(/[&<>'"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[m]));
+    const reviewsListHtml = totalCount === 0
+      ? `<div style="text-align: center; padding: 16px 10px; color: #64748B; font-size: 12px;">ยังไม่มีรีวิวสำหรับน้องคนนี้ เป็นคนแรกที่ให้คะแนนรีวิวน้องเลยนะคะ ✨</div>`
+      : renderReviewCardsHtml(reviews.slice(0, 5));
 
     container.innerHTML = `
       <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
@@ -4462,14 +4642,14 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
             <div style="font-size: 13.5px; font-weight: 900; color: #140F22;">⭐ คะแนนรีวิวจากผู้ใช้จริง</div>
             <div style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${avgScore}</strong> / 5.0 (${totalCount} รีวิว)</div>
           </div>
-          <button type="button" onclick="window.openWriteReviewModal('${profileId}', '${profileName}')" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
+          <button type="button" data-action="open-review-modal" data-profile-id="${esc(profileId)}" data-profile-name="${esc(profileName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
             ✍️ เขียนรีวิว
           </button>
         </div>
         ${reviewsListHtml}
       </div>
     `;
-  } catch (err) {
+  } catch (_) {
     container.style.display = "none";
   }
 };

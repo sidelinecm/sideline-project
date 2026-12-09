@@ -43,7 +43,8 @@
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   
-   <link rel="preconnect" href="https://res.cloudinary.com">
+  <!-- Network Preconnect & Font Preload -->
+  <link rel="preconnect" href="https://res.cloudinary.com">
   <link rel="dns-prefetch" href="https://res.cloudinary.com">
   <link rel="preconnect" href="https://zxetzqwjaiumqhrpumln.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://zxetzqwjaiumqhrpumln.supabase.co">
@@ -564,8 +565,8 @@
     </div>
   </footer>
 
-  <!-- 🟢 ย้าย aside เมนูนำทางมาไว้หลัง footer เพื่อให้บอท Google อ่านเนื้อหาหน้าเว็บก่อนเมนูซ่อน -->
-  <aside id="sidebar-menu" aria-label="เมนูนำทางเคลื่อนที่">
+ 
+ <aside id="sidebar-menu" aria-label="เมนูนำทางเคลื่อนที่" aria-hidden="true" inert>
     <div class="sidebar-header-div">
       <span class="sidebar-title">Navigation Hub</span>
       <button id="close-menu-btn" aria-label="ปิดเมนูนำทาง" class="sidebar-close-btn" type="button"><i class="fas fa-times" aria-hidden="true"></i></button>
@@ -588,7 +589,7 @@
   <div id="sidebar-overlay" class="drawer-backdrop"></div>
 
   <!-- Lightbox Modal -->
-  <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-profile-name-main" style="display: none;" aria-hidden="true" data-nosnippet>
+ <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-profile-name-main" style="display: none;" aria-hidden="true" inert data-nosnippet>
     <div id="lightbox-content-wrapper-el">
       <div class="sheet-drag-pill-bar" id="lightbox-drag-bar" aria-hidden="true"></div>
       <div class="lightbox-top-brand" style="position: absolute !important; top: 12px !important; left: 12px !important; right: auto !important; width: fit-content !important; max-width: fit-content !important; z-index: 60 !important; background: transparent !important; padding: 0 !important; margin: 0 !important;">
@@ -686,7 +687,7 @@
 
   <!-- Search Bottom Sheet -->
   <div id="search-drawer-overlay" class="drawer-backdrop"></div>
-  <div id="search-bottom-sheet" class="search-bottom-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="ตัวกรองการค้นหา" data-nosnippet>
+  <div id="search-bottom-sheet" class="search-bottom-sheet" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="ตัวกรองการค้นหา" data-nosnippet>
     <div class="sheet-drag-handle"></div>
     <div class="sheet-header">
       <div style="display: flex; align-items: center; gap: 8px;">
@@ -752,63 +753,82 @@
     </div>
   </div>
 
-  <!-- 🟢 หน้าต่างเขียนรีวิว iOS Modal (เปิดเมื่อกดปุ่ม ✍️ เขียนรีวิว) -->
-  <div id="fmhReviewModal" class="fmh-review-modal-backdrop" aria-hidden="true" style="display: none;" data-nosnippet>
+  <!-- 🟢 หน้าต่างเขียนรีวิว Bottom Sheet / Modal -->
+  <div id="fmhReviewModal" class="fmh-review-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" aria-hidden="true" inert style="display: none;" data-nosnippet>
     <div class="fmh-review-modal-box">
+      <div class="fmh-review-sheet-handle" aria-hidden="true"></div>
       <div class="fmh-review-modal-header">
         <div>
-          <h3 style="font-size: 15px; font-weight: 800; color: #140F22; margin: 0;">เขียนรีวิวให้ <span id="reviewTargetName">น้อง</span></h3>
-          <p style="font-size: 11px; color: #64748B; margin: 2px 0 0 0;">รีวิวของคุณจะแสดงผลหลังผ่านการตรวจสอบ</p>
+          <h3 id="reviewModalTitle" style="font-size: 16px; font-weight: 900; color: #140F22; margin: 0;">✍️ เขียนรีวิวให้ <span id="reviewTargetName" style="color: #7C3AED;">น้อง</span></h3>
+          <p style="font-size: 11.5px; color: #64748B; margin: 2px 0 0 0;">ความคิดเห็นจะแสดงผลหลังผ่านการตรวจสอบค่ะ</p>
         </div>
-        <button type="button" onclick="window.closeReviewModal()" class="sheet-close-btn" aria-label="ปิด"><i class="fas fa-times"></i></button>
+        <button type="button" onclick="window.closeReviewModal()" class="sheet-close-btn" aria-label="ปิดหน้าต่างเขียนรีวิว"><i class="fas fa-times" aria-hidden="true"></i></button>
       </div>
 
-      <div class="fmh-review-modal-body">
+      <div id="reviewFormBody" class="fmh-review-modal-body">
         <!-- 1. ให้คะแนนดาว -->
-        <div style="text-align: center; margin-bottom: 12px;">
-          <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ให้คะแนนความประทับใจ</div>
-          <div id="reviewStarPicker" style="display: flex; justify-content: center; gap: 8px; font-size: 32px; color: #CBD5E1; cursor: pointer; user-select: none;">
-            <span data-star="1" onclick="window.selectReviewStar(1)">★</span>
-            <span data-star="2" onclick="window.selectReviewStar(2)">★</span>
-            <span data-star="3" onclick="window.selectReviewStar(3)">★</span>
-            <span data-star="4" onclick="window.selectReviewStar(4)">★</span>
-            <span data-star="5" onclick="window.selectReviewStar(5)">★</span>
+        <div class="fmh-review-rating-card">
+          <div style="font-size: 12.5px; font-weight: 800; color: #1E1B4B;">ความประทับใจโดยรวม</div>
+          <div id="reviewStarPicker" class="fmh-review-stars-row" role="radiogroup" aria-label="ให้คะแนน 1 ถึง 5 ดาว">
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="1 ดาว" data-star="1" onclick="window.selectReviewStar(1)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="2 ดาว" data-star="2" onclick="window.selectReviewStar(2)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="3 ดาว" data-star="3" onclick="window.selectReviewStar(3)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="4 ดาว" data-star="4" onclick="window.selectReviewStar(4)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="true" aria-label="5 ดาว" data-star="5" onclick="window.selectReviewStar(5)">★</button>
           </div>
+          <div id="reviewMoodLabel" class="fmh-review-mood-badge">ประทับใจมาก ตรงปกสุดๆ 😍</div>
           <input type="hidden" id="reviewStarValue" value="5">
         </div>
 
         <!-- 2. เลือกแท็กความประทับใจ -->
-        <div style="margin-bottom: 12px;">
-          <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">แท็กความประทับใจ (เลือกได้หลายข้อ)</div>
+        <div>
+          <div class="fmh-review-field-label">
+            <span>จุดเด่นที่ประทับใจ</span>
+            <span style="font-size: 11px; color: #64748B; font-weight: 600;">เลือกได้หลายข้อ</span>
+          </div>
           <div class="fmh-review-tags-picker" id="reviewTagsPicker">
-            <button type="button" class="rev-tag-pill active" onclick="this.classList.toggle('active')">✦ ตรงปก 100%</button>
-            <button type="button" class="rev-tag-pill active" onclick="this.classList.toggle('active')">💖 ฟิวแฟนดีมาก</button>
-            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">⏰ ตรงเวลา</button>
-            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">🥰 เอาใจเก่ง</button>
-            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">💬 คุยสนุก</button>
-            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">🛡️ จ่ายหน้างานจริง</button>
+            <button type="button" class="rev-tag-pill active" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">✦ ตรงปก 100%</button>
+            <button type="button" class="rev-tag-pill active" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">💖 ฟิวแฟนดีมาก</button>
+            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">⏰ ตรงเวลา</button>
+            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">🥰 เอาใจเก่ง</button>
+            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">💬 คุยสนุก</button>
+            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">🛡️ จ่ายหน้างานจริง</button>
           </div>
         </div>
 
         <!-- 3. ข้อความรีวิว -->
-        <div style="margin-bottom: 12px;">
-          <label for="reviewCommentText" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ความคิดเห็นของคุณ</label>
-          <textarea id="reviewCommentText" rows="3" placeholder="เล่าความประทับใจ เช่น การดูแล ความตรงปก บรรยากาศ (ห้ามใส่เบอร์โทร หรือ ID LINE)..." class="search-input-field" style="height: auto; padding: 10px; font-size: 13px;"></textarea>
-        </div>
-
-        <!-- 4. ชื่อผู้รีวิว -->
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-          <div style="flex: 1; margin-right: 10px;">
-            <input type="text" id="reviewUserName" placeholder="ชื่อเล่นของคุณ (เช่น คุณเอ)" class="search-input-field" style="height: 38px; font-size: 13px;">
-          </div>
-          <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #475569; cursor: pointer; white-space: nowrap;">
-            <input type="checkbox" id="reviewIsAnon" checked onchange="document.getElementById('reviewUserName').disabled = this.checked;"> ไม่ระบุชื่อ
+        <div>
+          <label for="reviewCommentText" class="fmh-review-field-label">
+            <span>เล่าประสบการณ์ของคุณ</span>
+            <span id="reviewCharCount" style="font-size: 11px; color: #64748B; font-weight: 600;">0 / 400</span>
           </label>
+          <textarea id="reviewCommentText" maxlength="400" rows="3" placeholder="เช่น ความตรงปก การเทคแคร์ บรรยากาศการนัดพบ (งดใส่เบอร์โทร ลิงก์ หรือ ID LINE นะคะ)..." class="fmh-review-textarea"></textarea>
         </div>
 
-        <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" style="width: 100%; height: 44px; background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; border-radius: 100px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);">
-          ส่งรีวิว
+        <!-- 4. ตัวตนผู้รีวิว (ซ่อนช่องชื่อเมื่อเลือกไม่ระบุชื่อ) -->
+        <div>
+          <label class="fmh-review-anon-row">
+            <span style="font-size: 13px; font-weight: 700; color: #1E1B4B;">🕵️ ส่งรีวิวแบบไม่ระบุชื่อ (แนะนำ)</span>
+            <input type="checkbox" id="reviewIsAnon" checked onchange="window.syncReviewAnonState()" style="width: 18px; height: 18px; accent-color: #7C3AED; cursor: pointer;">
+          </label>
+          <div id="reviewUserNameWrap" class="fmh-review-name-wrap" style="display: none;">
+            <input type="text" id="reviewUserName" maxlength="30" placeholder="ระบุชื่อเล่นของคุณ (เช่น คุณเอ, พี่บอย)" class="fmh-review-name-input" disabled>
+          </div>
+        </div>
+
+        <div id="reviewFormFeedback" class="fmh-review-feedback" role="alert"></div>
+
+        <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" class="fmh-review-submit-btn">
+          ส่งรีวิวเลย ✨
         </button>
+      </div>
+
+      <!-- หน้าต่างแสดงผลเมื่อส่งสำเร็จ -->
+      <div id="reviewSuccessView" class="fmh-review-success-box">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #059669; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
+        <h4 style="font-size: 17px; font-weight: 900; color: #140F22; margin: 0 0 6px 0;">ส่งรีวิวเรียบร้อยแล้วค่ะ!</h4>
+        <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px 0;">ขอบคุณที่ร่วมแบ่งปันประสบการณ์นะคะ แอดมินกำลังตรวจสอบความเรียบร้อยก่อนนำขึ้นแสดงผลค่ะ</p>
+        <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
