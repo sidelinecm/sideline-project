@@ -2731,32 +2731,3 @@ i.fab, i.far, i.fas {
 .dock-divider {
   background: rgba(124, 58, 237, 0.12) !important;
 }
-
-/* ========================================================
-   🔥 FIXES: SIDEBAR LAYER & PROFILE STANDALONE PAGE
-   ======================================================== */
-
-/* แก้เมนู Sidebar ให้อยู่เหนือ Floating Dock ลอยล่างสุด */
-#sidebar-overlay { z-index: 100025 !important; }
-#sidebar-menu { z-index: 100030 !important; }
-
-/* จัดการหน้าโปรไฟล์เดี่ยว ไม่ให้โดน .container และ .hero-section ทับจนภาพแตก */
-body.fmh-app-page.is-profile-page {
-  padding-bottom: calc(105px + env(safe-area-inset-bottom, 20px)) !important;
-}
-body.is-profile-page #page-header {
-  position: relative !important;
-  height: auto !important;
-  padding: 10px 16px !important;
-  margin-bottom: 1rem !important;
-}
-.fmh-profile-container {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 1rem 1rem 2rem 1rem;
-}
-.fmh-profile-hero {
-  padding: 0;
-  margin-bottom: 1rem;
-}

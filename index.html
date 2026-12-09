@@ -27,7 +27,6 @@
   
   <meta property="og:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
   <meta property="og:image:secure_url" content="https://firstmodelhub.com/images/firstmodelhub.webp">
-  
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="FirstModelHub ศูนย์รวมสาวรับงานและไซด์ไลน์ฟิวแฟนทั่วไทย">
@@ -36,13 +35,12 @@
   <meta name="twitter:description" content="ศูนย์รวมสาวรับงาน ไซด์ไลน์ เด็กเอ็น เพื่อนเที่ยวฟิวแฟนทั่วไทย ปลอดภัยจ่ายหน้างาน ไม่โอนมัดจำ">
   <meta name="twitter:image" content="https://firstmodelhub.com/images/firstmodelhub.webp">
 
-
-<link rel="icon" href="/images/favicon.ico" sizes="any">
-<link rel="icon" type="image/webp" sizes="32x32" href="/images/favicon-32x32.webp">
+  <link rel="icon" href="/images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/webp" sizes="32x32" href="/images/favicon-32x32.webp">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="92x92" href="/images/favicon-92x92.png">
-<link rel="icon" type="image/png" sizes="180x180" href="/images/favicon-180x180.png">
-<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="92x92" href="/images/favicon-92x92.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="/images/favicon-180x180.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   
   <!-- Network Preconnect & Font Preload -->
@@ -53,7 +51,7 @@
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
  
-   <style>
+  <style>
     @font-face {
       font-family: 'Prompt';
       font-style: normal;
@@ -71,7 +69,7 @@
     .seo-h1-title, .h1-line-1, .h1-line-2 {
       content-visibility: visible !important;
     }
-   .profile-card-new-container {
+    .profile-card-new-container {
       contain: layout style paint;
       content-visibility: auto;
       contain-intrinsic-size: auto 260px;
@@ -91,7 +89,7 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
- <link rel="modulepreload" href="/main.js?v=v_20261209_01">
+  <link rel="modulepreload" href="/main.js?v=v_20261209_01">
   <link rel="stylesheet" href="/styles.css?v=v_20261209_01">
 
   <script type="speculationrules">
@@ -134,84 +132,80 @@
   }
   </script>
 
-<script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){ window.dataLayer.push(arguments); }
-      window.gtag = gtag;
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ window.dataLayer.push(arguments); }
+    window.gtag = gtag;
 
-      (function() {
-        let gtmLoaded = false;
-        const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
+    (function() {
+      let gtmLoaded = false;
+      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
 
-        const loadGTM = function() {
-          if (gtmLoaded) return;
-          gtmLoaded = true;
-
-          EVENTS.forEach(function(ev) {
-            window.removeEventListener(ev, loadGTM);
-          });
-
-          var s = document.createElement('script');
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
-          s.async = true;
-          document.head.appendChild(s);
-          gtag('js', new Date());
-          gtag('config', 'G-PG0QFDWTTG', {
-            'send_page_view': true,
-            'cookie_flags': 'SameSite=None;Secure'
-          });
-        };
-
-        window.__ensureGtmLoaded = loadGTM;
+      const loadGTM = function() {
+        if (gtmLoaded) return;
+        gtmLoaded = true;
 
         EVENTS.forEach(function(ev) {
-          window.addEventListener(ev, loadGTM, { once: true, passive: true });
+          window.removeEventListener(ev, loadGTM);
         });
 
-        window.addEventListener('load', function() {
-          setTimeout(loadGTM, 1800);
-        }, { once: true });
-      })();
-    </script>
+        var s = document.createElement('script');
+        s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
+        s.async = true;
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-PG0QFDWTTG', {
+          'send_page_view': true,
+          'cookie_flags': 'SameSite=None;Secure'
+        });
+      };
 
+      window.__ensureGtmLoaded = loadGTM;
+
+      EVENTS.forEach(function(ev) {
+        window.addEventListener(ev, loadGTM, { once: true, passive: true });
+      });
+
+      window.addEventListener('load', function() {
+        setTimeout(loadGTM, 1800);
+      }, { once: true });
+    })();
+  </script>
 </head>
 <body class="fmh-app-page">
     
-<nav class="floating-app-dock" aria-label="แถบควบคุมลอยตัวสำหรับมือถือ">
- 
-  <a href="/" class="dock-item" id="dock-item-home">
-    <div class="dock-icon-box">
-      <i class="fas fa-home"></i>
-    </div>
-    <span class="dock-label">หน้าแรก</span>
-  </a>
+  <nav class="floating-app-dock" aria-label="แถบควบคุมลอยตัวสำหรับมือถือ">
+    <a href="/" class="dock-item" id="dock-item-home">
+      <div class="dock-icon-box">
+        <i class="fas fa-home"></i>
+      </div>
+      <span class="dock-label">หน้าแรก</span>
+    </a>
 
+    <button type="button" id="open-filter-dock-btn" class="dock-item">
+      <span class="dock-icon-box">
+        <i class="fas fa-sliders-h"></i>
+      </span>
+      <span class="dock-label">ตัวกรอง</span>
+    </button>
 
-  <button type="button" id="open-filter-dock-btn" class="dock-item">
-    <span class="dock-icon-box">
-      <i class="fas fa-sliders-h"></i>
-    </span>
-    <span class="dock-label">ตัวกรอง</span>
-  </button>
+    <a href="/profiles" class="dock-item">
+      <div class="dock-icon-box">
+        <i class="fas fa-user-friends"></i>
+      </div>
+      <span class="dock-label">รวมน้องๆ</span>
+    </a>
 
-  
-  <a href="/profiles" class="dock-item">
-    <div class="dock-icon-box">
-      <i class="fas fa-user-friends"></i>
-    </div>
-    <span class="dock-label">รวมน้องๆ</span>
-  </a>
+    <!-- เส้นคั่นกลาง -->
+    <div class="dock-divider" aria-hidden="true"></div>
 
-  <!-- เส้นคั่นกลาง -->
-  <div class="dock-divider" aria-hidden="true"></div>
-
-  <!-- 4. ปุ่มติดต่อ LINE -->
-  <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="dock-btn-line" onclick="event.stopPropagation();">
-    <span class="status-dot-live"></span>
-    <i class="fab fa-line"></i>
-    <span class="dock-btn-text">ติดต่อ</span>
-  </a>
-</nav>
+    <!-- ปุ่มติดต่อ LINE -->
+    <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="dock-btn-line" onclick="event.stopPropagation();">
+      <span class="status-dot-live"></span>
+      <i class="fab fa-line"></i>
+      <span class="dock-btn-text">ติดต่อ</span>
+    </a>
+  </nav>
 
   <header id="page-header">
     <a href="/" class="brand-luxe-logo" id="header-brand-logo" aria-label="FirstModelHub หน้าแรก">
@@ -238,6 +232,10 @@
         <a href="/faq">คำถามที่พบบ่อย</a>
         <a href="/about">เกี่ยวกับเรา</a>
       </nav>
+      <!-- 🟢 ปุ่มค้นหาสำหรับคอมพิวเตอร์ (Desktop) -->
+      <button id="open-filter-header-btn" class="desktop-search-btn" type="button" aria-label="ค้นหาและตัวกรอง">
+        <i class="fas fa-search" aria-hidden="true"></i> <span>ค้นหา</span>
+      </button>
       <a href="/index-en" class="lang-micro-toggle" aria-label="Switch to English"><span style="font-size: 13px; line-height: 1;">🇬🇧</span> EN </a>
       <button id="menu-toggle" class="circle-btn-el" type="button" aria-label="เปิดเมนูนำทางสำหรับมือถือ"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
@@ -254,28 +252,6 @@
       </div>
     </div>
   </div>
-
-  <aside id="sidebar-menu" aria-label="เมนูนำทางเคลื่อนที่">
-    <div class="sidebar-header-div">
-      <span class="sidebar-title">Navigation Hub</span>
-      <button id="close-menu-btn" aria-label="ปิดเมนูนำทาง" class="sidebar-close-btn" type="button"><i class="fas fa-times" aria-hidden="true"></i></button>
-    </div>
-    <div class="sidebar-links-wrapper">
-      <a href="/"><i class="fas fa-home icon-purple"></i> หน้าแรก</a>
-      <a href="/#featured-profiles"><i class="fas fa-user-check icon-green"></i> สาวๆที่แนะนำ</a>
-      <a href="/locations"><i class="fas fa-map-marked-alt icon-gold"></i> พื้นที่บริการทั่วไทย</a>
-      <a href="/profiles"><i class="fas fa-gem icon-pink"></i> โปรไฟล์สาวๆ ทั้งหมด</a>
-      <a href="/blog"><i class="fas fa-newspaper icon-blue"></i> บทความ & คู่มือนัดหมาย</a>
-      <a href="/about"><i class="fas fa-shield-alt icon-lightpurple"></i> เกี่ยวกับเรา & ความปลอดภัย</a>
-      <a href="/faq"><i class="fas fa-question-circle icon-red"></i> คำถามที่พบบ่อย (FAQ)</a>
-      <a href="/privacy-policy"><i class="fas fa-user-lock icon-gray"></i> นโยบายความเป็นส่วนตัว</a>
-      <a href="/index-en" class="sidebar-lang-link"><i class="fas fa-globe icon-purple"></i> English Version (EN)</a>
-    </div>
-    <div class="sidebar-footer-cta">
-      <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="sidebar-line-btn"><i class="fab fa-line"></i> แอดไลน์จองคิวหรือสอบถามรายละเอียด </a>
-    </div>
-  </aside>
-  <div id="sidebar-overlay" class="drawer-backdrop"></div>
 
   <main class="container" id="main-content">
     <div id="breadcrumb-wrapper" style="display: none; padding: 0.75rem 0 0.25rem 0;">
@@ -294,7 +270,7 @@
           <span class="laser-orbit-glow" aria-hidden="true"></span>
           <div class="kiss-laser-inner">
             <span class="spinning-star" aria-hidden="true">🔥</span>
-           <span class="kiss-txt-main">FirstModelHub✦</span>
+            <span class="kiss-txt-main">FirstModelHub✦</span>
             <span class="kiss-pipe-sep" aria-hidden="true"></span>
             <span class="kiss-verified-pill"><i class="fas fa-check-circle"></i>🇹🇭</span>
           </div>
@@ -335,25 +311,23 @@
         </div>
         <div class="hot-swipe-cue"><i class="fas fa-chevron-left"></i> เลื่อนดู <i class="fas fa-chevron-right"></i></div>
       </div>
-  <div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ"></div>
+      <div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ"></div>
     </section>
 
     <div class="filter-pills-scroll-row" id="quick-filter-pills">
       <button class="filter-pill-tab active" type="button" data-tag="all">✨ ทั้งหมด</button>
       
-     
       <a href="/location/chiangmai" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์เชียงใหม่ รับงานเชียงใหม่ ฟิวแฟน">📍 เชียงใหม่</a>
       <a href="/location/chiangrai" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์เชียงราย รับงานเชียงราย ฟิวแฟน">📍 เชียงราย</a>
       <a href="/location/lampang" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์ลำปาง รับงานลำปาง ฟิวแฟน">📍 ลำปาง</a>
 
-      <!-- 🟢 2. ภาคอีสาน -->
+      <!-- 2. ภาคอีสาน -->
       <a href="/location/khon-kaen" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์ขอนแก่น รับงานขอนแก่น ฟิวแฟน">📍 ขอนแก่น</a>
       <a href="/location/udonthani" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์อุดรธานี รับงานอุดรธานี ฟิวแฟน">📍 อุดรธานี</a>
 
-      <!-- 🟢 3. ภาคใต้ -->
+      <!-- 3. ภาคใต้ -->
       <a href="/location/phuket" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์ภูเก็ต รับงานภูเก็ต ฟิวแฟน">📍 ภูเก็ต</a>
 
-      
       <button class="filter-pill-tab" type="button" data-tag="ฟิวแฟน">☕ เพื่อนเที่ยว (GFE)</button>
       <button class="filter-pill-tab" type="button" data-tag="เอ็นเตอร์เทน">🥂 เด็กเอ็นปาร์ตี้ (EN)</button>
       <button class="filter-pill-tab" type="button" data-tag="ค้างคืน">🌙 ดูแลค้างคืน</button>
@@ -422,7 +396,7 @@
           </div>
         </div>
 
-       <!-- Lifestyle & Vibes Bento -->
+        <!-- Lifestyle & Vibes Bento -->
         <div class="vibes-bento-wrapper" style="margin-top: 32px; margin-bottom: 24px;">
           <div class="bento-header-center">
             <span class="bento-tag-pill" style="background: rgba(225, 29, 72, 0.1); color: #E11D48; border: 1px solid rgba(225, 29, 72, 0.2);">
@@ -454,7 +428,7 @@
           </div>
         </div>
         
-       <div id="seo-drawer-wrapper" class="seo-drawer-wrapper" style="margin-top: 24px; margin-bottom: 24px;">
+        <div id="seo-drawer-wrapper" class="seo-drawer-wrapper" style="margin-top: 24px; margin-bottom: 24px;">
           <div class="seo-content-inner" style="font-size: 12.5px; color: #334155; line-height: 1.75;">
             <h2 style="font-size: 15px; font-weight: 800; color: #4C1D95; margin: 0 0 8px 0;">ข้อมูลการหาน้องๆรับงานเพื่อนเที่ยวและน้องๆ ไซด์ไลน์ทั่วไทย (ปลอดภัย ไร้มัดจำ)</h2>
             <p style="margin: 0 0 10px 0;">FirstModelHub เป็นสื่อกลางลงประกาศรวมโปรไฟล์สำหรับผู้ที่ต้องการ<strong>หาน้องๆรับงานเพื่อนเที่ยว</strong>และน้องๆ <strong>เด็กเอ็นเตอร์เทน</strong> เหมาะสำหรับนัดทานข้าว คาเฟ่ เพื่อนร่วมงานเลี้ยงสังสรรค์ หรือคลายเหงาระหว่างเดินทางท่องเที่ยว โดยเน้นการดูแลสไตล์เพื่อนสนิทและฟิวแฟนที่เป็นกันเอง สุภาพ และให้เกียรติซึ่งกันและกัน</p>
@@ -468,9 +442,9 @@
           </div>
         </div>
         
-       <div id="faq-wrapper-block">
+        <div id="faq-wrapper-block">
           <h2 class="section-title-mini" style="color: var(--violet-main);">❓ คำถามที่พบบ่อย (FAQ)</h2>
-         <!--SSR:FAQ_START--><div id="faq-container-list" class="faq-list-wrapper"></div><!--SSR:FAQ_END-->
+          <!--SSR:FAQ_START--><div id="faq-container-list" class="faq-list-wrapper"></div><!--SSR:FAQ_END-->
         </div>
 
         <!-- Trust & Safety Reporting Center -->
@@ -496,7 +470,7 @@
             </p>
           </div>
 
-      <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="btn-concierge-line" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 11px 16px; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);">
+          <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="btn-concierge-line" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 11px 16px; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);">
             <i class="fab fa-line" style="font-size: 18px;"></i>
             <span>แอดไลน์ติดต่อสอบถาม / แจ้งเรื่องร้องเรียน (ฟรี)</span>
           </a>
@@ -505,90 +479,17 @@
     </section>
 
     <section id="map-section" aria-label="แผนที่พื้นที่ให้บริการ" style="min-height: 350px;">
-  <iframe id="google-map" src="about:blank" data-src="https://maps.google.com/maps?q=%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2&t=&z=6&ie=UTF8&iwloc=&output=embed" title="แผนที่พื้นที่ให้บริการ FirstModelHub" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width: 100%; height: 100%; border: 0; min-height: 350px;"></iframe>
-</section>
+      <iframe id="google-map" src="about:blank" data-src="https://maps.google.com/maps?q=%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2&t=&z=6&ie=UTF8&iwloc=&output=embed" title="แผนที่พื้นที่ให้บริการ FirstModelHub" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width: 100%; height: 100%; border: 0; min-height: 350px;"></iframe>
+    </section>
   </main>
-
-  <div id="search-drawer-overlay" class="drawer-backdrop"></div>
-  <div id="search-bottom-sheet" class="search-bottom-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="ตัวกรองการค้นหา" data-nosnippet>
-      
-    <div class="sheet-drag-handle"></div>
-   <div class="sheet-header">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <i class="fas fa-sliders-h icon-purple" style="font-size: 14px;"></i>
-        <div class="modal-title" style="font-size: 15px; font-weight: 800; color: #140F22; margin: 0;">ตัวกรองการค้นหา</div>
-      </div>
-    
-      <button type="button" id="close-search-drawer-btn" class="sheet-close-btn" aria-label="ปิดหน้าต่างตัวกรอง"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="sheet-body-content">
-      <form id="search-form" autocomplete="off" onsubmit="return false;" role="search" aria-label="ค้นหาและคัดกรองโปรไฟล์น้องๆ">
-        <div class="search-inputs-row">
-          <!-- 1. ค้นหาคีย์เวิร์ด -->
-          <div class="search-control" style="position: relative;">
-<input id="search-keyword" name="q" type="search" placeholder="🔍 ค้นชื่อ, นิมมาน, 36-25-35, 1500..." class="search-input-field" aria-label="คำค้นหา">
-            <button type="button" id="clear-search-btn" style="display: none;" aria-label="ล้างข้อความ"><i class="fas fa-times-circle"></i></button>
-            <div id="search-suggestions" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; z-index: 50;"></div>
-          </div>
-
-          <!-- 2. เลือกจังหวัด -->
-          <div class="search-control">
-            <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัด">
-              <option value="">🗺️ เลือกจังหวัด (ทั้งหมด)</option>
-            </select>
-          </div>
-
-          <!-- 🟢 3. เพิ่มใหม่: เลือกโซน/ย่าน (เปลี่ยนตามจังหวัดที่เลือกอัตโนมัติ) -->
-          <div class="search-control">
-            <select id="search-zone" name="zone" class="search-select-field" aria-label="เลือกโซน">
-              <option value="">📍 ทุกโซน / ทุกย่าน</option>
-            </select>
-          </div>
-
-          <!-- 🟢 4. เพิ่มใหม่: เลือกสไตล์การดูแล -->
-          <div class="search-control">
-            <select id="search-style" name="style" class="search-select-field" aria-label="เลือกสไตล์">
-              <option value="">💖 ทุกสไตล์ (#ฟิวแฟน, #เด็กเอ็น)</option>
-              <option value="ฟิวแฟน">💖 สไตล์ฟิวแฟน (GFE)</option>
-              <option value="ตรงปก">✦ การันตีตรงปก 100%</option>
-              <option value="เอ็นเตอร์เทน">🥂 เด็กเอ็นปาร์ตี้ (EN VIP)</option>
-              <option value="ตัวเล็ก">🎀 สเปกตัวเล็ก น่ารัก</option>
-              <option value="ผิวขาว">✨ สเปกผิวขาว ออร่า</option>
-              <option value="ค้างคืน">🌙 ดูแลค้างคืน (Overnight)</option>
-            </select>
-          </div>
-
-          <!-- 5. สถานะรับงาน -->
-          <div class="search-control">
-            <select id="search-availability" name="availability" class="search-select-field" aria-label="สถานะรับงาน">
-              <option value="">✅ สถานะรับงาน (ทั้งหมด)</option>
-              <option value="รับงาน">🟢 พร้อมรับงานทันที</option>
-              <option value="สอบถามคิว">🔴 สอบถามคิวล่วงหน้า</option>
-            </select>
-          </div>
-
-          <!-- 6. จัดเรียง -->
-          <div class="search-control">
-            <select id="sort-select" name="sort" class="search-select-field" aria-label="เรียงลำดับ">
-              <option value="featured">🔥 เรียงตามความนิยม</option>
-              <option value="name_asc">🔤 เรียงตามชื่อ (ก - ฮ)</option>
-              <option value="rating">❤️ เรตติ้งสูงสุด</option>
-            </select>
-          </div>
-        </div>
-        <div class="sheet-action-footer">
-          <button type="button" id="reset-search-btn" class="sheet-reset-btn">🔄 ล้างค่า</button>
-          <button type="button" id="apply-filter-btn" class="sheet-apply-btn">✨ แสดงผลลัพธ์</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- Editorial Digest -->
   <section class="editorial-digest-section" aria-label="บทความและคู่มือความปลอดภัย">
     <div class="editorial-digest-card">
       <div class="digest-header-row">
-        <span class="digest-header-badge"><i class="fas fa-feather-alt" aria-hidden="true"></i><span>EDITORIAL &amp; GUIDES</span></span>
+        <h2 class="digest-header-badge" style="margin: 0; font-size: 11px; font-weight: 800; color: #7c3aed; display: inline-flex; align-items: center; gap: 5px;">
+          <i class="fas fa-feather-alt" aria-hidden="true"></i><span>EDITORIAL &amp; GUIDES</span>
+        </h2>
         <a href="/blog" class="digest-header-link" aria-label="ดูบทความทั้งหมด"> ดูทั้งหมด <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
       </div>
       <nav class="digest-links-list" aria-label="บทความแนะนำ">
@@ -625,7 +526,7 @@
             <span class="luxe-hub-badge">HUB</span>
           </a>
           <p class="footer-brand-desc"><strong>FirstModelHub</strong> ไดเรกทอรีรวบรวมข้อมูลเพื่อนเที่ยวและสาวรับงาน ข้อมูลจัดส่งโดยผู้ลงประกาศ ชำระค่าบริการโดยตรง ณ สถานที่นัดหมาย</p>
-<div class="footer-social-wrapper">
+          <div class="footer-social-wrapper">
             <span class="footer-social-label">OFFICIAL CHANNELS:</span>
             <div class="footer-social-icons">
               <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="social-btn line" title="LINE Official" aria-label="LINE Official"><svg viewBox="0 0 24 24"><path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992z"></path></svg></a>
@@ -655,13 +556,38 @@
           <a href="/privacy-policy">Privacy Policy</a>
           <a href="/about">Terms & Safe Protocol</a>
         </div>
-        <div style="font-size: 12px; color: #334155; max-width: 580px; margin: 10px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.2); padding-top: 8px; text-align: center; line-height: 1.5;">
+        <!-- 🟢 ใส่ data-nosnippet ป้องกัน Google ดึงข้อความกฎหมายอังกฤษไปโชว์แทนภาษาไทย -->
+        <div data-nosnippet style="font-size: 12px; color: #334155; max-width: 580px; margin: 10px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.2); padding-top: 8px; text-align: center; line-height: 1.5;">
           <strong>Content & Copyright Notice:</strong> FirstModelHub operates purely as an online directory and information service. All promotional listings, profiles, and associated images are provided and updated independently by individual third-party advertisers. We do not claim ownership, control, or responsibility for any user-generated content. For immediate copyright verification or removal requests, please officially reach out to us at: <a href="/about" style="color: #7C3AED; text-decoration: underline;">abuse [at] firstmodelhub.com</a>.
         </div>
       </div>
     </div>
   </footer>
 
+  <!-- 🟢 ย้าย aside เมนูนำทางมาไว้หลัง footer เพื่อให้บอท Google อ่านเนื้อหาหน้าเว็บก่อนเมนูซ่อน -->
+  <aside id="sidebar-menu" aria-label="เมนูนำทางเคลื่อนที่">
+    <div class="sidebar-header-div">
+      <span class="sidebar-title">Navigation Hub</span>
+      <button id="close-menu-btn" aria-label="ปิดเมนูนำทาง" class="sidebar-close-btn" type="button"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="sidebar-links-wrapper">
+      <a href="/"><i class="fas fa-home icon-purple"></i> หน้าแรก</a>
+      <a href="/#featured-profiles"><i class="fas fa-user-check icon-green"></i> สาวๆที่แนะนำ</a>
+      <a href="/locations"><i class="fas fa-map-marked-alt icon-gold"></i> พื้นที่บริการทั่วไทย</a>
+      <a href="/profiles"><i class="fas fa-gem icon-pink"></i> โปรไฟล์สาวๆ ทั้งหมด</a>
+      <a href="/blog"><i class="fas fa-newspaper icon-blue"></i> บทความ & คู่มือนัดหมาย</a>
+      <a href="/about"><i class="fas fa-shield-alt icon-lightpurple"></i> เกี่ยวกับเรา & ความปลอดภัย</a>
+      <a href="/faq"><i class="fas fa-question-circle icon-red"></i> คำถามที่พบบ่อย (FAQ)</a>
+      <a href="/privacy-policy"><i class="fas fa-user-lock icon-gray"></i> นโยบายความเป็นส่วนตัว</a>
+      <a href="/index-en" class="sidebar-lang-link"><i class="fas fa-globe icon-purple"></i> English Version (EN)</a>
+    </div>
+    <div class="sidebar-footer-cta">
+      <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="sidebar-line-btn"><i class="fab fa-line"></i> แอดไลน์จองคิวหรือสอบถามรายละเอียด </a>
+    </div>
+  </aside>
+  <div id="sidebar-overlay" class="drawer-backdrop"></div>
+
+  <!-- Lightbox Modal -->
   <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-profile-name-main" style="display: none;" aria-hidden="true" data-nosnippet>
     <div id="lightbox-content-wrapper-el">
       <div class="sheet-drag-pill-bar" id="lightbox-drag-bar" aria-hidden="true"></div>
@@ -686,21 +612,18 @@
       <div class="lightbox-scroll-body" id="lightboxScrollBody" style="-webkit-overflow-scrolling: touch;">
         <div class="lightbox-grid-layout">
           <div class="lightbox-image-column">
-            
             <div class="lightbox-hero-container">
-  
-  <img id="lightboxHeroImage" 
-       src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20560'%3E%3Crect%20width='400'%20height='560'%20fill='%23F8F6FC'/%3E%3C/svg%3E" 
-       alt="รูปโปรไฟล์ตัวจริงตรงปก" 
-       width="400" 
-       height="560" 
-       loading="lazy"
-       decoding="async"
-       style="width: 100%; height: 100%; object-fit: cover;">
-  <div id="lightbox-dots-indicator" class="lightbox-dots-wrapper" style="display: none;"></div>
-  <div id="lightbox-photo-counter" class="lightbox-photo-counter-badge" style="display: none;"></div>
-</div>
-
+              <img id="lightboxHeroImage" 
+                   src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20560'%3E%3Crect%20width='400'%20height='560'%20fill='%23F8F6FC'/%3E%3C/svg%3E" 
+                   alt="รูปโปรไฟล์ตัวจริงตรงปก" 
+                   width="400" 
+                   height="560" 
+                   loading="lazy"
+                   decoding="async"
+                   style="width: 100%; height: 100%; object-fit: cover;">
+              <div id="lightbox-dots-indicator" class="lightbox-dots-wrapper" style="display: none;"></div>
+              <div id="lightbox-photo-counter" class="lightbox-photo-counter-badge" style="display: none;"></div>
+            </div>
             <div id="lightboxThumbnailStrip"></div>
           </div>
           
@@ -731,7 +654,10 @@
               <div id="lightboxDescriptionContent" style="font-size: 12px; color: var(--text-sub); line-height: 1.6; white-space: pre-wrap;"></div>
             </div>
 
-           <div id="lightboxExtendedSections" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 16px;">
+            <!-- 🟢 กล่องรีวิวจากผู้ใช้จริงใน Lightbox (วางต่อจากข้อมูลส่วนตัว) -->
+            <section id="lightboxReviewsSection" style="display: none;"></section>
+
+            <div id="lightboxExtendedSections" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 16px;">
               <div id="lightboxRelatedSection" style="padding-top: 0.25rem;">
                 <div id="lightboxRelatedTitle" class="modal-title" style="color: #7C3AED; font-size: 13.5px; font-weight: 900; margin: 0 0 10px 0; text-align: center;">น้องๆ แนะนำเพิ่มเติม</div>
                 <div id="lightboxRelatedGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;"></div>
@@ -758,7 +684,134 @@
     </div>
   </div>
 
+  <!-- Search Bottom Sheet -->
+  <div id="search-drawer-overlay" class="drawer-backdrop"></div>
+  <div id="search-bottom-sheet" class="search-bottom-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="ตัวกรองการค้นหา" data-nosnippet>
+    <div class="sheet-drag-handle"></div>
+    <div class="sheet-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <i class="fas fa-sliders-h icon-purple" style="font-size: 14px;"></i>
+        <div class="modal-title" style="font-size: 15px; font-weight: 800; color: #140F22; margin: 0;">ตัวกรองการค้นหา</div>
+      </div>
+      <button type="button" id="close-search-drawer-btn" class="sheet-close-btn" aria-label="ปิดหน้าต่างตัวกรอง"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="sheet-body-content">
+      <form id="search-form" autocomplete="off" onsubmit="return false;" role="search" aria-label="ค้นหาและคัดกรองโปรไฟล์น้องๆ">
+        <div class="search-inputs-row">
+          <div class="search-control" style="position: relative;">
+            <input id="search-keyword" name="q" type="search" placeholder="🔍 ค้นชื่อ, นิมมาน, 36-25-35, 1500..." class="search-input-field" aria-label="คำค้นหา">
+            <button type="button" id="clear-search-btn" style="display: none;" aria-label="ล้างข้อความ"><i class="fas fa-times-circle"></i></button>
+            <div id="search-suggestions" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; z-index: 50;"></div>
+          </div>
 
+          <div class="search-control">
+            <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัด">
+              <option value="">🗺️ เลือกจังหวัด (ทั้งหมด)</option>
+            </select>
+          </div>
+
+          <div class="search-control">
+            <select id="search-zone" name="zone" class="search-select-field" aria-label="เลือกโซน">
+              <option value="">📍 ทุกโซน / ทุกย่าน</option>
+            </select>
+          </div>
+
+          <div class="search-control">
+            <select id="search-style" name="style" class="search-select-field" aria-label="เลือกสไตล์">
+              <option value="">💖 ทุกสไตล์ (#ฟิวแฟน, #เด็กเอ็น)</option>
+              <option value="ฟิวแฟน">💖 สไตล์ฟิวแฟน (GFE)</option>
+              <option value="ตรงปก">✦ การันตีตรงปก 100%</option>
+              <option value="เอ็นเตอร์เทน">🥂 เด็กเอ็นปาร์ตี้ (EN VIP)</option>
+              <option value="ตัวเล็ก">🎀 สเปกตัวเล็ก น่ารัก</option>
+              <option value="ผิวขาว">✨ สเปกผิวขาว ออร่า</option>
+              <option value="ค้างคืน">🌙 ดูแลค้างคืน (Overnight)</option>
+            </select>
+          </div>
+
+          <div class="search-control">
+            <select id="search-availability" name="availability" class="search-select-field" aria-label="สถานะรับงาน">
+              <option value="">✅ สถานะรับงาน (ทั้งหมด)</option>
+              <option value="รับงาน">🟢 พร้อมรับงานทันที</option>
+              <option value="สอบถามคิว">🔴 สอบถามคิวล่วงหน้า</option>
+            </select>
+          </div>
+
+          <div class="search-control">
+            <select id="sort-select" name="sort" class="search-select-field" aria-label="เรียงลำดับ">
+              <option value="featured">🔥 เรียงตามความนิยม</option>
+              <option value="name_asc">🔤 เรียงตามชื่อ (ก - ฮ)</option>
+              <option value="rating">❤️ เรตติ้งสูงสุด</option>
+            </select>
+          </div>
+        </div>
+        <div class="sheet-action-footer">
+          <button type="button" id="reset-search-btn" class="sheet-reset-btn">🔄 ล้างค่า</button>
+          <button type="button" id="apply-filter-btn" class="sheet-apply-btn">✨ แสดงผลลัพธ์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 🟢 หน้าต่างเขียนรีวิว iOS Modal (เปิดเมื่อกดปุ่ม ✍️ เขียนรีวิว) -->
+  <div id="fmhReviewModal" class="fmh-review-modal-backdrop" aria-hidden="true" style="display: none;" data-nosnippet>
+    <div class="fmh-review-modal-box">
+      <div class="fmh-review-modal-header">
+        <div>
+          <h3 style="font-size: 15px; font-weight: 800; color: #140F22; margin: 0;">เขียนรีวิวให้ <span id="reviewTargetName">น้อง</span></h3>
+          <p style="font-size: 11px; color: #64748B; margin: 2px 0 0 0;">รีวิวของคุณจะแสดงผลหลังผ่านการตรวจสอบ</p>
+        </div>
+        <button type="button" onclick="window.closeReviewModal()" class="sheet-close-btn" aria-label="ปิด"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="fmh-review-modal-body">
+        <!-- 1. ให้คะแนนดาว -->
+        <div style="text-align: center; margin-bottom: 12px;">
+          <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ให้คะแนนความประทับใจ</div>
+          <div id="reviewStarPicker" style="display: flex; justify-content: center; gap: 8px; font-size: 32px; color: #CBD5E1; cursor: pointer; user-select: none;">
+            <span data-star="1" onclick="window.selectReviewStar(1)">★</span>
+            <span data-star="2" onclick="window.selectReviewStar(2)">★</span>
+            <span data-star="3" onclick="window.selectReviewStar(3)">★</span>
+            <span data-star="4" onclick="window.selectReviewStar(4)">★</span>
+            <span data-star="5" onclick="window.selectReviewStar(5)">★</span>
+          </div>
+          <input type="hidden" id="reviewStarValue" value="5">
+        </div>
+
+        <!-- 2. เลือกแท็กความประทับใจ -->
+        <div style="margin-bottom: 12px;">
+          <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">แท็กความประทับใจ (เลือกได้หลายข้อ)</div>
+          <div class="fmh-review-tags-picker" id="reviewTagsPicker">
+            <button type="button" class="rev-tag-pill active" onclick="this.classList.toggle('active')">✦ ตรงปก 100%</button>
+            <button type="button" class="rev-tag-pill active" onclick="this.classList.toggle('active')">💖 ฟิวแฟนดีมาก</button>
+            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">⏰ ตรงเวลา</button>
+            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">🥰 เอาใจเก่ง</button>
+            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">💬 คุยสนุก</button>
+            <button type="button" class="rev-tag-pill" onclick="this.classList.toggle('active')">🛡️ จ่ายหน้างานจริง</button>
+          </div>
+        </div>
+
+        <!-- 3. ข้อความรีวิว -->
+        <div style="margin-bottom: 12px;">
+          <label for="reviewCommentText" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">ความคิดเห็นของคุณ</label>
+          <textarea id="reviewCommentText" rows="3" placeholder="เล่าความประทับใจ เช่น การดูแล ความตรงปก บรรยากาศ (ห้ามใส่เบอร์โทร หรือ ID LINE)..." class="search-input-field" style="height: auto; padding: 10px; font-size: 13px;"></textarea>
+        </div>
+
+        <!-- 4. ชื่อผู้รีวิว -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <div style="flex: 1; margin-right: 10px;">
+            <input type="text" id="reviewUserName" placeholder="ชื่อเล่นของคุณ (เช่น คุณเอ)" class="search-input-field" style="height: 38px; font-size: 13px;">
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #475569; cursor: pointer; white-space: nowrap;">
+            <input type="checkbox" id="reviewIsAnon" checked onchange="document.getElementById('reviewUserName').disabled = this.checked;"> ไม่ระบุชื่อ
+          </label>
+        </div>
+
+        <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" style="width: 100%; height: 44px; background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; border-radius: 100px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);">
+          ส่งรีวิว
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
   <script type="module" src="/main.js?v=v_20261209_01"></script>
@@ -785,6 +838,5 @@
       });
     }
   </script>
-  
 </body>
 </html>

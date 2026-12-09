@@ -1782,6 +1782,14 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const rawLikes = Number(p.likes_count || p.likes || 0) || 0;
     const likesText = rawLikes >= 10 ? `${rawLikes} 💗` : "แนะนำ 💗";
 
+    const revCount = Number(p.review_count || 0);
+    const revAvg = Number(p.rating_avg || p.rating || 5.0);
+    const ratingBadgeHtml = revCount > 0
+      ? `<span class="social-badge-rating" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.6); color: #B45309; padding: 2px 7.5px; border-radius: 100px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;">
+          <span>⭐</span> <span>${revAvg.toFixed(1)} (${revCount})</span>
+        </span>`
+      : "";
+
     const article = document.createElement("article");
     article.className = "profile-card-new interactive-card";
     article.setAttribute("data-profile-id", p.id);
@@ -1825,7 +1833,8 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
               ${vibeTagsHtml}
           </div>
           
-          <div class="profile-card-social-strip">
+         <div class="profile-card-social-strip" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 4px; width: 100%;">
+            ${ratingBadgeHtml}
             <span class="social-badge-likes">
               <i class="fas fa-heart" aria-hidden="true"></i>
               <span>${likesText}</span>
@@ -2648,6 +2657,10 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         setTimeout(() => {
           if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
           runDeferredStep2();
+
+          if (typeof window.loadReviewsForLightbox === "function") {
+            window.loadReviewsForLightbox(profile.id, displayName);
+          }
         }, 16);
       }, 0);
     });
@@ -3173,6 +3186,7 @@ function initDockAutoHide() {
     }
 
     const openFilterDockBtn = document.getElementById("open-filter-dock-btn");
+    const openFilterHeaderBtn = document.getElementById("open-filter-header-btn");
     const closeSearchDrawerBtn = document.getElementById("close-search-drawer-btn");
     const applyFilterBtn = document.getElementById("apply-filter-btn");
     const searchBottomSheetEl = document.getElementById("search-bottom-sheet");
@@ -3217,6 +3231,13 @@ function initDockAutoHide() {
 
     if (openFilterDockBtn) {
       openFilterDockBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSearchDrawer(true);
+      };
+    }
+    if (openFilterHeaderBtn) {
+      openFilterHeaderBtn.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
         toggleSearchDrawer(true);
@@ -3528,6 +3549,11 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
 
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          const revModal = document.getElementById("fmhReviewModal");
+          if (revModal && revModal.style.display !== "none") {
+            window.closeReviewModal();
+            return;
+          }
           if (isLightboxCurrentlyOpen) window.closeLightboxModal(true);
           toggleSidebar(false);
           toggleSearchDrawer(false);
@@ -4229,3 +4255,182 @@ document.addEventListener("error", function (e) {
   img.src = "https://firstmodelhub.com/images/firstmodelhub.webp";
   img.style.objectFit = "cover";
 }, true);
+
+// ==========================================================================
+// 🌟 CLIENT-SIDE REVIEW ENGINE (LIGHTBOX & STANDALONE)
+// ==========================================================================
+window.__currentReviewProfileId = null;
+
+window.selectReviewStar = function(val) {
+  const rating = Number(val) || 5;
+  document.getElementById("reviewStarValue").value = rating;
+  const stars = document.querySelectorAll("#reviewStarPicker span");
+  stars.forEach((s, idx) => {
+    s.style.color = (idx < rating) ? "#F59E0B" : "#CBD5E1";
+  });
+};
+
+window.openWriteReviewModal = function(profileId, profileName) {
+  window.__currentReviewProfileId = profileId;
+  const modal = document.getElementById("fmhReviewModal");
+  const nameEl = document.getElementById("reviewTargetName");
+  if (nameEl) nameEl.textContent = profileName || "น้อง";
+  window.selectReviewStar(5);
+  document.getElementById("reviewCommentText").value = "";
+  if (modal) {
+    modal.style.display = "flex";
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+};
+
+window.closeReviewModal = function() {
+  const modal = document.getElementById("fmhReviewModal");
+  if (modal) {
+    modal.style.display = "none";
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+};
+
+window.sendReviewData = async function() {
+  const profileId = window.__currentReviewProfileId;
+  if (!profileId) {
+    alert("ไม่พบข้อมูลโปรไฟล์ที่ต้องการรีวิว");
+    return;
+  }
+
+  const rating = Number(document.getElementById("reviewStarValue").value) || 5;
+  const comment = document.getElementById("reviewCommentText").value.trim();
+  const isAnon = document.getElementById("reviewIsAnon").checked;
+  const name = isAnon ? "ผู้ใช้ไม่ประสงค์ออกนาม" : (document.getElementById("reviewUserName").value.trim() || "ผู้ใช้บริการ");
+
+  const tagEls = document.querySelectorAll("#reviewTagsPicker .rev-tag-pill.active");
+  const tags = Array.from(tagEls).map(el => el.textContent.trim());
+
+  if (comment.length < 5) {
+    alert("กรุณากรอกความคิดเห็นอย่างน้อย 5 ตัวอักษรค่ะ");
+    return;
+  }
+
+  const btn = document.getElementById("submitReviewBtn");
+  btn.disabled = true;
+  btn.textContent = "กำลังส่งรีวิว... ⏳";
+
+  try {
+    const res = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        profileId,
+        rating,
+        comment,
+        isAnon,
+        name,
+        tags
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "เกิดข้อผิดพลาดในการส่งรีวิว");
+      btn.disabled = false;
+      btn.textContent = "ส่งรีวิว";
+      return;
+    }
+
+    alert(data.message || "ส่งรีวิวเรียบร้อยแล้วค่ะ! แอดมินกำลังตรวจสอบความเรียบร้อยก่อนแสดงผลบนหน้าเว็บนะคะ");
+    window.closeReviewModal();
+  } catch (err) {
+    alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "ส่งรีวิว";
+  }
+};
+
+window.likeHelpfulReview = async function(reviewId, btnEl) {
+  if (!reviewId || btnEl.dataset.liked === "true") return;
+  btnEl.dataset.liked = "true";
+  btnEl.style.color = "#059669";
+  btnEl.style.borderColor = "#059669";
+
+  const numMatch = btnEl.textContent.match(/\d+/);
+  const currentCount = numMatch ? parseInt(numMatch[0], 10) : 0;
+  btnEl.textContent = `👍 มีประโยชน์ (${currentCount + 1})`;
+
+  try {
+    await fetch("/api/reviews/helpful", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reviewId })
+    });
+  } catch (_) {}
+};
+
+window.loadReviewsForLightbox = async function(profileId, profileName) {
+  const container = document.getElementById("lightboxReviewsSection");
+  if (!container) return;
+
+  container.style.display = "block";
+  container.innerHTML = `
+    <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin: 12px 0; text-align: center;">
+      <div style="color: #7C3AED; font-size: 13px; font-weight: 800;">กำลังโหลดรีวิวจากผู้ใช้จริง... ⏳</div>
+    </div>
+  `;
+
+  try {
+    const res = await fetch(`/api/reviews?profileId=${encodeURIComponent(profileId)}`);
+    const data = res.ok ? await res.json() : { reviews: [], avg: 5.0, count: 0 };
+    const reviews = data.reviews || [];
+    const avgScore = Number(data.avg || 5.0).toFixed(1);
+    const totalCount = Number(data.count || reviews.length || 0);
+
+    let reviewsListHtml = "";
+    if (reviews.length === 0) {
+      reviewsListHtml = `
+        <div style="text-align: center; padding: 16px 10px; color: #64748B; font-size: 12px;">
+          ยังไม่มีรีวิวสำหรับน้องคนนี้ เป็นคนแรกที่ให้คะแนนรีวิวน้องเลยนะคะ ✨
+        </div>
+      `;
+    } else {
+      reviewsListHtml = reviews.slice(0, 5).map(r => `
+        <div style="background: #FAF8FD; border: 1px solid rgba(124, 58, 237, 0.1); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <strong style="color: #140F22; font-size: 12.5px;">${r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม"}</strong>
+            <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}</span>
+          </div>
+          ${r.tags && r.tags.length ? `
+            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+              ${r.tags.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${t}</span>`).join("")}
+            </div>
+          ` : ""}
+          <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${r.comment || ""}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94A3B8;">
+            <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "เมื่อเร็วๆ นี้"}</span>
+            <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
+              👍 มีประโยชน์ (${r.helpful_count || 0})
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    container.innerHTML = `
+      <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 10px;">
+          <div>
+            <div style="font-size: 13.5px; font-weight: 900; color: #140F22;">⭐ คะแนนรีวิวจากผู้ใช้จริง</div>
+            <div style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${avgScore}</strong> / 5.0 (${totalCount} รีวิว)</div>
+          </div>
+          <button type="button" onclick="window.openWriteReviewModal('${profileId}', '${profileName}')" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
+            ✍️ เขียนรีวิว
+          </button>
+        </div>
+        ${reviewsListHtml}
+      </div>
+    `;
+  } catch (err) {
+    container.style.display = "none";
+  }
+};
