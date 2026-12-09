@@ -135,6 +135,14 @@
   function = "ssr-province"
   path = "/index-en"
 
+[[edge_functions]]
+  function = "reviews-api"
+  path = "/api/reviews"
+
+[[edge_functions]]
+  function = "reviews-api"
+  path = "/api/reviews/*"
+
 # REDIRECTS & CLEAN URLS
 [[redirects]]
   from = "/.well-known/ai-catalog.json"
