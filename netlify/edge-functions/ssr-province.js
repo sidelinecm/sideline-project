@@ -22,7 +22,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261277_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261287_01";
 let GLOBAL_VERSION = ASSET_VERSION;
 const TEMPLATE_HTML_CACHE = new Map();
 const RAM_CACHE_TTL_MS = 60 * 1000;
@@ -314,10 +314,16 @@ function getRealTimeAgo(dateInput) {
   return `อัปเดตเมื่อ ${new Date(updatedTime).toLocaleDateString("th-TH", { day: "numeric", month: "short" })}`;
 }
 
-function formatActualDateText(dateInput) { const d = (dateInput && !isNaN(new Date(dateInput).getTime())) ? new Date(dateInput) : new Date(); const thaiMonthsShort = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]; return `${d.getDate()} ${thaiMonthsShort[d.getMonth()]} ${d.getFullYear()}`; 
+function formatActualDateText(dateInput) {
+  let d = (dateInput && !isNaN(new Date(dateInput).getTime())) ? new Date(dateInput) : new Date();
+  const now = Date.now();
+  if (d.getTime() > now) d = new Date(now);
+  const bkk = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+  const thaiMonthsShort = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  return `${bkk.getUTCDate()} ${thaiMonthsShort[bkk.getUTCMonth()]} ${bkk.getUTCFullYear()}`;
 }
 
-// sanitizeThaiText, escapeHTML, stripHTML, extractCleanNumber ใช้ตัวกลางจาก shared-config.js
+
 
 const replaceGlobal = (str, target, replacement) => str.split(target).join(replacement);
 
@@ -413,8 +419,8 @@ function getDynamicIntro(provinceName, zones, provinceSlug = "chiangmai", zoneSl
     },
     "สันติธรรม": {
       headline: "สาวรับงานสันติธรรม เชียงใหม่ • ไซด์ไลน์สันติธรรม วัยใสน่ารัก ใกล้คูเมือง แหล่งสตรีทฟู้ด",
-      intro: "ศูนย์รวมสาวรับงานสันติธรรมและไซด์ไลน์โซนสันติธรรม ย่านไลฟ์สไตล์ใจกลางเมือง มีชีวิตชีวา นัดทานข้าว ดินเนอร์ นั่งคาเฟ่ หรือพักผ่อนคลายเหงา สไตล์ฟิวแฟน (GFE) อบอุ่น เป็นกันเอง ปลอดภัยไร้มัดจำ ชำระเงินหน้างาน 100% ค่ะ",
-      convenience: "ทำเลใจกลางเมือง ใกล้โซนวงเวียนสันติธรรม ประตูกิ๋นได้ ช้างเผือก และคูเมืองฝั่งเหนือ น้องๆ สแตนด์บายพร้อมบริการทั้งห้องพักส่วนตัว (Incall) และเดินทางไปหาที่โรงแรมในพื้นที่ได้อย่างสะดวกรวดเร็วภายใน 15 นาทีค่ะ"
+     intro: "ศูนย์รวมสาวรับงานสันติธรรมและไซด์ไลน์โซนสันติธรรม ย่านไลฟ์สไตล์ใจกลางเมือง มีชีวิตชีวา นัดทานข้าว ดินเนอร์ นั่งคาเฟ่ หรือพักผ่อนคลายเหงา สไตล์ฟิวแฟน (GFE) อบอุ่น เป็นกันเอง ปลอดภัยไร้มัดจำ ชำระเงินหน้างาน 100% ค่ะ",
+      convenience: "ทำเลใจกลางเมือง ใกล้โซนห้าแยกสันติธรรม วงเวียนสันติธรรม กาดธานินทร์ ช้างเผือก และคูเมืองฝั่งเหนือ น้องๆ สแตนด์บายพร้อมบริการทั้งห้องพักส่วนตัว (Incall) และเดินทางไปหาที่โรงแรมในพื้นที่ได้อย่างสะดวกรวดเร็วภายใน 15 นาทีค่ะ"
     },
     "ช้างเผือก": {
       headline: "สาวรับงานช้างเผือก เชียงใหม่ • ไซด์ไลน์ช้างเผือก ใกล้ ม.ราชภัฏ เดินทางง่าย สะดวกสบาย",
@@ -446,9 +452,9 @@ function getDynamicIntro(provinceName, zones, provinceSlug = "chiangmai", zoneSl
       intro: "ศูนย์รวมสาวสวยรับงานย่านถนนห้วยแก้ว เชียงใหม่ โปรไฟล์พรีเมียม สวย หุ่นดี บุคลิกภาพเด่น เหมาะสำหรับเพื่อนร่วมงานเลี้ยง ดินเนอร์ หรือพักผ่อนส่วนตัวในโรงแรมระดับ 4-5 ดาว เทคแคร์ดุจคนรู้ใจ ไม่เร่งรีบค่ะ",
       convenience: "เส้นทางเชื่อมต่อนิมมานและคูเมือง ใกล้แยกรินคำและห้างเมญ่า นัดหมายสะดวกรวดเร็ว น้องๆ พร้อมเดินทางไปหาถึงที่พักตลอด 24 ชม."
     },
-    "รวมโชค": {
+   "รวมโชค": {
       headline: "สาวรับงานรวมโชค เชียงใหม่ • ไซด์ไลน์รวมโชค-สันทราย มอลล์คอมมูนิตี้ ที่จอดรถสะดวก",
-      intro: "สาวรับงานโซนรวมโชคและไซด์ไลน์แยกรวมโชมอลล์ พิกัดโซนเหนือของเชียงใหม่ เหมาะสำหรับนัดพบนอกตัวเมืองที่เดินทางสะดวก ไม่ติดขัด มีร้านอาหารและคอมมูนิตี้มอลล์ชั้นนำ นัดเจอจ่ายหน้างาน ไร้มัดจำค่ะ",
+      intro: "สาวรับงานโซนรวมโชคและไซด์ไลน์แยกรวมโชค-มีโชคพลาซ่า พิกัดโซนเหนือของเชียงใหม่ เหมาะสำหรับนัดพบนอกตัวเมืองที่เดินทางสะดวก ไม่ติดขัด มีร้านอาหารและคอมมูนิตี้มอลล์ชั้นนำ นัดเจอจ่ายหน้างาน ไร้มัดจำค่ะ",
       convenience: "เชื่อมต่อถนนวงแหวนรอบ 2 และรอบ 3 โรงแรมในย่านรวมโชค-มีโชคพลาซ่าเดินทางง่าย น้องๆ สแตนด์บายพร้อมบริการถึงที่พักอย่างรวดเร็ว"
     },
     "สันทราย": {
@@ -918,8 +924,13 @@ function formatLuxuryRate(rate) {
 }
 
 function generateNaturalAlt(cleanName, provinceName, loc) {
-  const zoneText = loc && loc !== provinceName ? ` โซน${loc}` : "";
-  return `น้อง${cleanName}${zoneText} ${provinceName} - FirstModelHub`;
+  if (!loc || loc === provinceName) {
+    return `น้อง${cleanName} ${provinceName} - FirstModelHub`;
+  }
+  const skipPrefix = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(loc);
+  const zoneText = skipPrefix ? ` ${loc}` : ` โซน${loc}`;
+  const provSuffix = loc.includes(provinceName) ? "" : ` ${provinceName}`;
+  return `น้อง${cleanName}${zoneText}${provSuffix} - FirstModelHub`;
 }
 
 const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชียงใหม่", currentZone = "") => {
@@ -1013,7 +1024,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
              loading="${isPriorityLCP ? "eager" : "lazy"}"
              fetchpriority="${isPriorityLCP ? "high" : "low"}"
              decoding="async"
-             onerror="this.onerror=null; this.src='https://firstmodelhub.com/images/firstmodelhub.webp';" />
+            onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='https://firstmodelhub.com/images/firstmodelhub.webp';" />
         <div class="profile-card-badges-top">
           <div class="badges-left">
             <span class="badge-status ${statusClass}">
@@ -1239,17 +1250,10 @@ export default async (req, context) => {
       return Response.redirect(`${primaryDomain}${targetPath}`, 301);
     }
 
-    // 5.4 ถ้าเข้า URL /location/จังหวัด/โซน ที่เป็นโซนเก่า (deprecated), ภาษาไทย, Legacy Slug หรือจังหวัดสะกดผิด -> 301
-    const TEMP_EMPTY_PROVINCES = new Set([
-      "bangkok", "chonburi", "lamphun", "phitsanulok",
-      "ayutthaya", "korat", "songkhla", "suratthani"
-    ]);
+    
     if (segments[0] === "location" && segments[1]) {
       const rawProv = segments[1];
       const normProv = normalizeProvKey(rawProv);
-      if (TEMP_EMPTY_PROVINCES.has(normProv)) {
-        return Response.redirect(`${primaryDomain}/locations`, 302);
-      }
       if (segments[2]) {
         const cleanZoneRaw = segments[2].replace(/^โซน/g, "").trim();
         const { zone, isLegacy } = resolveZone(normProv, cleanZoneRaw);
@@ -1562,7 +1566,7 @@ export default async (req, context) => {
           <div class="vip-card-item ${i === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
             <span class="vip-status-chip"><span aria-hidden="true">${isAvail ? "🟢" : "🟡"}</span> ${isAvail ? "รับงาน" : "สอบถาม"}</span>
             <span class="hot-rank-badge">#${i + 1} HOT</span>
-         <img src="${img}" alt="น้อง${cleanName} (${escapeHTML(pProvName)})" width="175" height="245" loading="${i < 2 ? "eager" : "lazy"}" fetchpriority="${i === 0 ? "high" : (i === 1 ? "auto" : "low")}" decoding="async" onerror="this.onerror=null; this.src='https://firstmodelhub.com/images/firstmodelhub.webp';">
+         <img src="${img}" alt="น้อง${cleanName} (${escapeHTML(pProvName)})" width="175" height="245" loading="${i < 2 ? "eager" : "lazy"}" fetchpriority="${i === 0 ? "high" : (i === 1 ? "auto" : "low")}" decoding="async" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='https://firstmodelhub.com/images/firstmodelhub.webp';">
             <div class="vip-card-overlay"></div>
             <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"></a>
             <div class="vip-card-info">
@@ -1701,11 +1705,14 @@ const canonicalUrl = isEnglishHome
                    <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`; 
       dynamicSubheadline = "สาวรับงานไซด์ไลน์ ฟิวแฟนทั่วไทย";
 
-    } else if (zoneSlug) {
-      metaTitle = `ไซด์ไลน์${zoneSlug} รับงาน${zoneSlug} ${zoneLocationParen} รูปจริง ไม่มีมัดจำ`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์${escapeHTML(zoneSlug)} รับงาน${escapeHTML(zoneSlug)} <span class="t-chunk">${escapeHTML(zoneLocationParen)}</span></span>
+   } else if (zoneSlug) {
+      const hasProvInZone = zoneSlug.includes(zoneLocationParen);
+      const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
+      const zoneDisplayPhrase = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zoneSlug) ? zoneSlug : `โซน${zoneSlug}`;
+      metaTitle = `ไซด์ไลน์${zoneSlug} รับงาน${zoneSlug}${areaSuffix} รูปจริง ไม่มีมัดจำ`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์${escapeHTML(zoneSlug)} รับงาน${escapeHTML(zoneSlug)}${hasProvInZone ? "" : ` <span class="t-chunk">${escapeHTML(zoneLocationParen)}</span>`}</span>
                    <span class="h1-line-2">รูปจริงตรงปก ไม่มีมัดจำ</span>`;
-      dynamicSubheadline = `สแตนด์บายพร้อมดูแล โซน${escapeHTML(zoneSlug)} ${escapeHTML(zoneLocationParen)}`;
+      dynamicSubheadline = `สแตนด์บายพร้อมดูแล ${escapeHTML(zoneDisplayPhrase)}${hasProvInZone ? "" : ` ${escapeHTML(zoneLocationParen)}`}`;
     } else {
       metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
       ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
@@ -1883,9 +1890,9 @@ const canonicalUrl = isEnglishHome
         }
       ],
       "สันติธรรม": [
-        {
+       {
           q: "นัดพบน้องๆ ย่านสันติธรรม เดินทางเข้า-ออกช่วงค่ำสะดวกไหม?",
-          a: "สันติธรรมเป็นย่านที่มีชีวิตชีวา ใกล้วงเวียนสันติธรรม ประตูกิ๋นได้ ห้าแยก และคูเมืองฝั่งช้างเผือก มีโรงแรมและอพาร์ตเมนต์คุณภาพดีกระจายตัวหนาแน่น เดินทางสะดวกตลอด 24 ชม. ค่ะ"
+          a: "สันติธรรมเป็นย่านที่มีชีวิตชีวา ใกล้ห้าแยกสันติธรรม วงเวียนสันติธรรม กาดธานินทร์ และคูเมืองฝั่งประตูช้างเผือก มีโรงแรมและอพาร์ตเมนต์คุณภาพดีกระจายตัวหนาแน่น เดินทางสะดวกตลอด 24 ชม. ค่ะ"
         },
         {
           q: "บรรยากาศการดูแลของน้องๆ โซนสันติธรรมเป็นสไตล์ไหน?",
@@ -2244,27 +2251,27 @@ const canonicalUrl = isEnglishHome
         name: "ภาคอีสาน",
         icon: "📍",
         provinces: [
-          { key: "khon-kaen", name: "ไซด์ไลน์ขอนแก่น", zones: ["โซนกังสดาล - หลัง มข. - โนนม่วง", "โซนเซ็นทรัล - บึงแก่นนคร"] },
-          { key: "udonthani", name: "ไซด์ไลน์อุดรธานี", zones: ["โซน UD Town - เซ็นทรัลอุดร", "โซนหนองประจักษ์ - ตลาดรังษิณา"] },
-          { key: "korat", name: "ไซด์ไลน์โคราช", zones: ["โซนในเมือง - เซ็นทรัล - มทส."] }
+          { key: "khon-kaen", name: "ไซด์ไลน์ขอนแก่น", zones: ["โซนกังสดาล", "โซนหลัง มข.", "โซนเซ็นทรัลขอนแก่น", "โซนบึงแก่นนคร", "ในตัวเมืองขอนแก่น"] },
+          { key: "udonthani", name: "ไซด์ไลน์อุดรธานี", zones: ["ตัวเมืองอุดร", "โซน UD Town", "โซนหนองประจักษ์", "โซนเซ็นทรัลอุดร"] },
+          { key: "korat", name: "ไซด์ไลน์โคราช", zones: ["ในเมืองโคราช", "โซนเซ็นทรัลโคราช", "โซน มทส."] }
         ]
       },
       {
         name: "ภาคกลาง / ตะวันออก",
         icon: "📍",
         provinces: [
-          { key: "bangkok", name: "ไซด์ไลน์กรุงเทพฯ", zones: ["โซนสุขุมวิท - รัชดา - ห้วยขวาง", "โซนสาทร - ทองหล่อ - พระราม 9"] },
-          { key: "chonburi", name: "ไซด์ไลน์ชลบุรี-พัทยา", zones: ["โซนพัทยา - จอมเทียน - บางแสน"] },
-          { key: "ayutthaya", name: "ไซด์ไลน์อยุธยา", zones: ["โซนโรจนะ - ตัวเมือง"] }
+          { key: "bangkok", name: "ไซด์ไลน์กรุงเทพฯ", zones: ["โซนสุขุมวิท", "โซนรัชดา", "โซนห้วยขวาง", "โซนทองหล่อ", "โซนสาทร", "โซนพระราม 9"] },
+          { key: "chonburi", name: "ไซด์ไลน์ชลบุรี-พัทยา", zones: ["โซนพัทยา", "โซนหาดจอมเทียน", "โซนบางแสน", "โซนศรีราชา"] },
+          { key: "ayutthaya", name: "ไซด์ไลน์อยุธยา", zones: ["โซนโรจนะ", "ตัวเมืองอยุธยา"] }
         ]
       },
       {
         name: "ภาคใต้",
         icon: "📍",
         provinces: [
-          { key: "phuket", name: "ไซด์ไลน์ภูเก็ต", zones: ["โซนตัวเมืองภูเก็ต - ป่าตอง - กะทู้", "โซนบางเทา - เชิงทะเล - ราไวย์"] },
-          { key: "songkhla", name: "ไซด์ไลน์หาดใหญ่", zones: ["โซนตัวเมืองหาดใหญ่ - ม.อ."] },
-          { key: "suratthani", name: "ไซด์ไลน์สุราษฎร์-สมุย", zones: ["โซนตัวเมือง - หาดเฉวง เกาะสมุย"] }
+          { key: "phuket", name: "ไซด์ไลน์ภูเก็ต", zones: ["ตัวเมืองภูเก็ต", "โซนป่าตอง", "โซนกะทู้", "โซนบางเทา", "โซนฉลอง"] },
+          { key: "songkhla", name: "ไซด์ไลน์หาดใหญ่", zones: ["ตัวเมืองหาดใหญ่", "โซน ม.อ.หาดใหญ่"] },
+          { key: "suratthani", name: "ไซด์ไลน์สุราษฎร์-สมุย", zones: ["ตัวเมืองสุราษฎร์", "เกาะสมุย", "โซนเฉวง"] }
         ]
       }
     ];

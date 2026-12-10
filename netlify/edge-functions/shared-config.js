@@ -20,7 +20,7 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20261277_01",
+  ASSET_VERSION: "v_20261287_01",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam",
@@ -572,7 +572,9 @@ export function safeOptimizeImg(imagePath, mode = "card") {
   }
 
   let transform = "f_auto,q_auto:eco,fl_lossy,w_320,h_448,c_fill,g_auto";
-  if (mode === "thumb" || (typeof mode === "number" && mode <= 150)) {
+  if (mode === "galleryThumb") {
+    transform = "f_auto,q_auto:eco,fl_lossy,w_124,h_160,c_fill,g_face";
+  } else if (mode === "thumb" || (typeof mode === "number" && mode <= 150)) {
     transform = "f_auto,q_auto:eco,fl_lossy,w_120,h_120,c_thumb,g_face";
   } else if (mode === "related") {
     transform = "f_auto,q_auto:eco,fl_lossy,w_240,h_300,c_fill,g_auto";

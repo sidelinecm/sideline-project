@@ -19,7 +19,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261277_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261287_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -458,18 +458,26 @@ export default async (req, context) => {
     const profile = foundRecord;
 
     // ดึงรีวิวที่ผ่านการอนุมัติแล้ว (approved) ของน้องคนนี้
-    const { data: profileApprovedReviews } = await supabase
-      .from("profile_reviews")
-      .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
-      .eq("profile_id", profile.id)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(10);
+    const [{ data: profileApprovedReviews }, { data: allRatingRows, count: exactRevCount }] = await Promise.all([
+      supabase
+        .from("profile_reviews")
+        .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
+        .eq("profile_id", profile.id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabase
+        .from("profile_reviews")
+        .select("rating", { count: "exact" })
+        .eq("profile_id", profile.id)
+        .eq("status", "approved")
+    ]);
 
     const ssrReviewsList = profileApprovedReviews || [];
-    const ssrReviewCount = ssrReviewsList.length;
-    const ssrReviewAvg = ssrReviewCount > 0
-      ? (ssrReviewsList.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ssrReviewCount).toFixed(1)
+    const ratingPool = Array.isArray(allRatingRows) && allRatingRows.length > 0 ? allRatingRows : ssrReviewsList;
+    const ssrReviewCount = exactRevCount ?? ratingPool.length;
+    const ssrReviewAvg = ratingPool.length > 0
+      ? (ratingPool.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratingPool.length).toFixed(1)
       : "5.0";
 
     const trueCanonicalSlug = getCanonicalProfileSlug(profile);
@@ -521,7 +529,7 @@ export default async (req, context) => {
       return rpProv === provinceKey || provVariants.includes(rpProv);
     });
     const relatedHeadingText = allSameProvince
-      ? `น้องๆ แนะนำเพิ่มเติมในโซน${escapeHTML(provinceNameThai)}`
+      ? `น้องๆ แนะนำเพิ่มเติมในจังหวัด${escapeHTML(provinceNameThai)}`
       : `น้องๆ แนะนำเพิ่มเติม`;
 
     const relatedCardsHtml = relatedProfiles.length > 0 ? `
@@ -577,7 +585,7 @@ export default async (req, context) => {
       <div class="profile-gallery-strip" id="profile-gallery-strip" style="display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch;">
         ${uniqueGallery.map((imgUrl, i) => `
           <button type="button" class="thumb-slot ${i === 0 ? "active" : ""}" data-full-src="${safeOptimizeImg(imgUrl, 600)}" style="padding: 0; width: 62px; height: 80px; border-radius: 10px; overflow: hidden; flex-shrink: 0; cursor: pointer; border: 2px solid ${i === 0 ? "#7C3AED" : "transparent"}; box-shadow: 0 2px 8px rgba(0,0,0,0.06); background: none;">
-            <img src="${safeOptimizeImg(imgUrl, "thumb")}" alt="${escapeHTML(displayName)} รูปที่ ${i + 1}" width="62" height="80" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy">
+           <img src="${safeOptimizeImg(imgUrl, "galleryThumb")}" alt="${escapeHTML(displayName)} รูปที่ ${i + 1}" width="62" height="80" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy">
           </button>
         `).join("")}
       </div>
@@ -988,7 +996,7 @@ export default async (req, context) => {
 
     <meta property="og:locale" content="th_TH">
     <meta property="og:site_name" content="${CONFIG.BRAND_NAME}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="profile">
     <meta property="og:title" content="${escapeHTML(pageTitle)}">
     <meta property="og:description" content="${escapeHTML(metaDescription)}">
     <meta property="og:url" content="${canonicalUrl}">
@@ -1072,7 +1080,7 @@ export default async (req, context) => {
           </div> 
          <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;">
             <i class="fas fa-arrow-left" style="flex-shrink: 0;"></i>
-            <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? `โซน${escapeHTML(zoneLinkLabel)}` : `${escapeHTML(cleanProvince)}`}</span>
+            <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zoneLinkLabel) ? ` ${escapeHTML(zoneLinkLabel)}` : `โซน${escapeHTML(zoneLinkLabel)}`) : `${escapeHTML(cleanProvince)}`}</span>
           </a>
         </header>
       <script>
@@ -1126,9 +1134,15 @@ if (!sourcePath) {
                 var segs = cleanSource.split("/").filter(Boolean);
                 if (segs[0] === "location" && segs.length === 2) {
                   nextText = "ย้อนกลับ" + (provNames[segs[1]] || "จังหวัด");
-                } else if (segs[0] === "location" && segs.length >= 3) {
-                  var zLabel = zoneNames[segs[2]] || decodeURIComponent(segs[2]);
-                  nextText = "ย้อนกลับโซน" + zLabel;
+               } else if (segs[0] === "location" && segs.length >= 3) {
+                  var zLabel = zoneNames[segs[2]] || "";
+                  if (zLabel) {
+                    nextText = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zLabel)
+                      ? ("ย้อนกลับ " + zLabel)
+                      : ("ย้อนกลับโซน" + zLabel);
+                  } else {
+                    nextText = "ย้อนกลับ" + (provNames[segs[1]] || "พื้นที่");
+                  }
                 }
               }
 
@@ -1165,7 +1179,7 @@ if (!sourcePath) {
             <article class="interactive-card fmh-bento-card">
               <section class="fmh-profile-hero">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
-                      <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน ${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
+                      <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน ${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     ${galleryThumbnailsHtml}
                 </section>
@@ -1270,11 +1284,11 @@ if (!sourcePath) {
                         </div>
                         ${rTags.length ? `
                           <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
-                            ${rTags.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${escapeHTML(t)}</span>`).join("")}
+                            ${rTags.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${escapeHTML(String(t || "").replace(/[\uFE0F\u200D]/g, "").trim())}</span>`).join("")}
                           </div>
                         ` : ""}
                         <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${escapeHTML(r.comment || "")}</p>
-                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94A3B8;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #64748B;">
                           <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }) : "เมื่อเร็วๆ นี้"}</span>
                           <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
                             👍 มีประโยชน์ (${r.helpful_count || 0})
@@ -1386,12 +1400,12 @@ ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
           <span style="font-size: 11px; color: #64748B; font-weight: 600;">เลือกได้หลายข้อ</span>
         </div>
         <div class="fmh-review-tags-picker" id="reviewTagsPicker">
-          <button type="button" class="rev-tag-pill active" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">✦ ตรงปก 100%</button>
-          <button type="button" class="rev-tag-pill active" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💖 ฟิวแฟนดีมาก</button>
-          <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">⏰ ตรงเวลา</button>
-          <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🥰 เอาใจเก่ง</button>
-          <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💬 คุยสนุก</button>
-          <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🛡️ จ่ายหน้างานจริง</button>
+          <button type="button" class="rev-tag-pill active" data-tag="ตรงปก 100%" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">✦ ตรงปก 100%</button>
+          <button type="button" class="rev-tag-pill active" data-tag="ฟิวแฟนดีมาก" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💖 ฟิวแฟนดีมาก</button>
+          <button type="button" class="rev-tag-pill" data-tag="ตรงเวลา" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">⏰ ตรงเวลา</button>
+          <button type="button" class="rev-tag-pill" data-tag="เอาใจเก่ง" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🥰 เอาใจเก่ง</button>
+          <button type="button" class="rev-tag-pill" data-tag="คุยสนุก" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💬 คุยสนุก</button>
+          <button type="button" class="rev-tag-pill" data-tag="จ่ายหน้างานจริง" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🛡️ จ่ายหน้างานจริง</button>
         </div>
       </div>
       <div>

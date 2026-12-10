@@ -74,22 +74,31 @@ export default async (req) => {
       return jsonResponse({ error: "Invalid profileId" }, 400, { "Cache-Control": "no-store" });
     }
 
-    const { data: reviews, error } = await supabase
-      .from("profile_reviews")
-      .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
-      .eq("profile_id", profileId)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(20);
+    const [listRes, statsRes] = await Promise.all([
+      supabase
+        .from("profile_reviews")
+        .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
+        .eq("profile_id", profileId)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase
+        .from("profile_reviews")
+        .select("rating", { count: "exact" })
+        .eq("profile_id", profileId)
+        .eq("status", "approved")
+    ]);
 
+    const { data: reviews, error } = listRes;
     if (error || !Array.isArray(reviews)) {
       if (error) console.error("reviews-api GET error:", error.code, error.message);
       return jsonResponse({ reviews: [], avg: "5.0", count: 0 }, 200, { "Cache-Control": "no-store" });
     }
 
-    const count = reviews.length;
-    const avg = count > 0
-      ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / count).toFixed(1)
+    const ratingRows = Array.isArray(statsRes?.data) && statsRes.data.length > 0 ? statsRes.data : reviews;
+    const count = statsRes?.count ?? ratingRows.length;
+    const avg = ratingRows.length > 0
+      ? (ratingRows.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratingRows.length).toFixed(1)
       : "5.0";
 
     return jsonResponse(
@@ -160,7 +169,11 @@ export default async (req) => {
       ? "ผู้ใช้ไม่ประสงค์ออกนาม"
       : (String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 30) || "ผู้ใช้บริการ");
     const tags = Array.isArray(body.tags)
-      ? [...new Set(body.tags.map((t) => String(t).trim()).filter(Boolean))].slice(0, 6)
+      ? [...new Set(
+          body.tags
+            .map((t) => String(t).replace(/^[^\p{L}\p{N}]+/u, "").replace(/[\uFE0F\u200D]/g, "").trim())
+            .filter(Boolean)
+        )].slice(0, 6)
       : [];
 
     if (!Number.isInteger(profileId) || profileId <= 0) {
