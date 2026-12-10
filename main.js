@@ -165,6 +165,73 @@ async function fetchAllSupabaseProfiles(maxRows = 5000) {
     national: { zones: ["เชียงใหม่", "กรุงเทพฯ", "ชลบุรี", "ภูเก็ต", "ขอนแก่น", "อุดรธานี", "เชียงราย", "ลำปาง"] }
   };
 
+const ZONE_SLUG_MAP = {
+    "nimman": "นิมมาน", "nimmanhaemin": "นิมมาน",
+    "jedyod": "เจ็ดยอด", "jed-yod": "เจ็ดยอด",
+    "santitham": "สันติธรรม",
+    "changphueak": "ช้างเผือก", "changphuak": "ช้างเผือก",
+    "cmu": "หลัง มช.", "langmor": "หลัง มช.", "lang-mor": "หลัง มช.",
+    "front-cmu": "หน้า มช.", "namor": "หน้า มช.", "na-mor": "หน้า มช.",
+    "kumueang": "คูเมือง", "ku-mueang": "คูเมือง",
+    "thapae": "ท่าแพ", "tha-phae": "ท่าแพ",
+    "huaykaew": "ห้วยแก้ว", "huay-kaew": "ห้วยแก้ว",
+    "ruamchok": "รวมโชค", "ruam-chok": "รวมโชค",
+    "sansai": "สันทราย", "san-sai": "สันทราย",
+    "maejo": "แม่โจ้", "mae-jo": "แม่โจ้",
+    "payap": "พายัพ",
+    "centralfest": "เซ็นทรัลเฟส", "centralfestival": "เซ็นทรัลเฟส",
+    "airport-cnx": "สนามบินเชียงใหม่", "cnx-airport": "สนามบินเชียงใหม่",
+    "maerim": "แม่ริม", "mae-rim": "แม่ริม",
+    "hangdong": "หางดง", "hang-dong": "หางดง",
+    "sankamphaeng": "สันกำแพง", "saraphi": "สารภี", "doisaket": "ดอยสะเก็ด",
+    "sukhumvit": "สุขุมวิท", "ratchada": "รัชดา", "huaikhwang": "ห้วยขวาง", "huai-khwang": "ห้วยขวาง",
+    "ladprao": "ลาดพร้าว", "thonglor": "ทองหล่อ", "thong-lor": "ทองหล่อ",
+    "ekkamai": "เอกมัย", "ekamai": "เอกมัย",
+    "sathorn": "สาทร", "silom": "สีลม", "bangna": "บางนา", "bang-na": "บางนา",
+    "ramintra": "รามอินทรา", "rama9": "พระราม 9", "rama-9": "พระราม 9", "ari": "อารีย์",
+    "pattaya": "พัทยา", "pattaya-klang": "พัทยากลาง", "pattaya-tai": "พัทยาใต้",
+    "jomtien": "หาดจอมเทียน", "hat-jomtien": "หาดจอมเทียน",
+    "bangsaen": "บางแสน", "bang-saen": "บางแสน",
+    "sriracha": "ศรีราชา", "sri-racha": "ศรีราชา", "mueang-chonburi": "ตัวเมืองชลบุรี",
+    "amata": "อมตะนคร", "amatanakorn": "อมตะนคร", "laemchabang": "แหลมฉบัง", "bowin": "บ่อวิน",
+    "mueang-phuket": "ตัวเมืองภูเก็ต", "patong": "ป่าตอง", "kathu": "กะทู้", "chalong": "ฉลอง",
+    "karon": "กะรน", "kata": "กะตะ", "bangtao": "บางเทา", "bang-tao": "บางเทา",
+    "rawai": "ราไวย์", "cherngtalay": "เชิงทะเล", "choeng-thale": "เชิงทะเล",
+    "kamala": "กมลา", "phuket-airport": "สนามบินภูเก็ต",
+    "mueang-khonkaen": "ในตัวเมืองขอนแก่น", "kangsadan": "กังสดาล",
+    "kku": "หลัง มข.", "langmor-kku": "หลัง มข.", "lang-mor-kku": "หลัง มข.",
+    "kku-front": "หน้า มข.", "namor-kku": "หน้า มข.",
+    "nonmuang": "โนนม่วง", "non-muang": "โนนม่วง",
+    "central-khonkaen": "เซ็นทรัลขอนแก่น", "buengkaennakhon": "บึงแก่นนคร",
+    "m-phak-area": "ม.ภาค", "m-phak": "ม.ภาค", "mittraphap": "ถนนมิตรภาพ", "sila": "ศิลา",
+    "mueang-chiangrai": "ตัวเมืองเชียงราย",
+    "baandu": "บ้านดู่", "ban-du": "บ้านดู่",
+    "mfu": "หน้า มฟล.", "na-mfu": "หน้า มฟล.", "mae-fah-luang": "หน้า มฟล.",
+    "clock-tower": "หอนาฬิกา", "hor-nalika": "หอนาฬิกา", "night-bazaar": "ไนท์บาซาร์",
+    "den-ha": "เด่นห้า", "rop-wiang": "รอบเวียง", "rim-kok": "ริมกก",
+    "chiangrai-airport": "สนามบินเชียงราย", "maesai": "แม่สาย", "mae-sai": "แม่สาย",
+    "mueang-lampang": "ตัวเมืองลำปาง", "suan-dok": "สวนดอก", "rop-wiang-lampang": "รอบเวียง",
+    "lpru": "ม.ราชภัฏลำปาง", "rajabhat-lampang": "ม.ราชภัฏลำปาง",
+    "sob-tui": "สบตุ๋ย", "sobtui": "สบตุ๋ย",
+    "central-lampang": "เซ็นทรัลลำปาง", "atsavin": "อัศวิน", "kad-kong-ta": "กาดกองต้า", "ko-kha": "เกาะคา",
+    "mueang-lamphun": "ตัวเมืองลำพูน", "nikom-lamphun": "นิคมลำพูน", "wiang-yong": "เวียงยอง",
+    "pa-sang": "ป่าซาง", "mueang-nga": "เหมืองง่า", "ban-klang": "บ้านกลาง",
+    "mueang-phitsanulok": "ตัวเมืองพิษณุโลก", "nu": "รอบ มน.", "rop-nu": "รอบ มน.",
+    "tha-pho": "ท่าโพธิ์", "samo-khae": "สมอแข", "topland": "ท็อปแลนด์", "central-phitsanulok": "เซ็นทรัลพิษณุโลก",
+    "mueang-udon": "ตัวเมืองอุดร", "udtown": "UD Town", "ud-town": "UD Town",
+    "nongprajak": "หนองประจักษ์", "nong-prajak": "หนองประจักษ์", "central-udon": "เซ็นทรัลอุดร",
+    "ban-chan": "บ้านจาน", "pho-si": "โพศรี", "thung-si-mueang": "ทุ่งศรีเมือง",
+    "nong-sim": "หนองสิม", "rangsina": "ตลาดรังษิณา", "high-tech": "สี่แยกไฮเทค",
+    "rojana": "โรจนะ", "mueang-ayutthaya": "ตัวเมืองอยุธยา", "bang-pa-in": "บางปะอิน",
+    "pratu-chai": "ประตูชัย", "sena": "เสนา",
+    "mueang-korat": "ในเมืองโคราช", "central-korat": "เซ็นทรัลโคราช", "themall-korat": "เดอะมอลล์โคราช",
+    "sut": "มทส.", "suranaree": "มทส.", "joho": "จอหอ", "pakchong": "ปากช่อง", "khaoyai": "เขาใหญ่",
+    "hatyai": "ตัวเมืองหาดใหญ่", "mueang-hatyai": "ตัวเมืองหาดใหญ่", "hat-yai": "ตัวเมืองหาดใหญ่", "kho-hong": "คอหงส์",
+    "psu": "ม.อ.หาดใหญ่", "lee-gardens": "ลีการ์เดนส์", "dannok": "ด่านนอก", "mueang-songkhla": "ตัวเมืองสงขลา",
+    "mueang-surat": "ตัวเมืองสุราษฎร์", "samui": "เกาะสมุย", "koh-samui": "เกาะสมุย",
+    "chaweng": "เฉวง", "lamai": "ละไม", "bophut": "บ่อผุด", "phangan": "เกาะพะงัน"
+  };
+
   const appState = {
     rawList: [],
     rawProfileById: new Map(),
@@ -290,6 +357,8 @@ window.handleLineBooking = function(profileId, lineUrl) {
     if (!text || typeof text !== "string") return "";
     return text
       .normalize("NFKC")
+      .replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33")
+      .normalize("NFC")
       .replace(/ตรงปก\s*💯\s*%?/g, "ตรงปก 100%")
       .replace(/ตรงปก\s*100\s*%/g, "ตรงปก 100%")
       .replace(/ตรงปก\s*%/g, "ตรงปก 100%")
@@ -324,14 +393,12 @@ window.handleLineBooking = function(profileId, lineUrl) {
 
   function formatDisplayName(name) {
     if (!name || typeof name !== "string") return "";
-    let clean = name.trim().replace(/^(น้อง\s*)+/gi, "").trim();
+    const clean = name.trim().replace(/^(น้อง\s*)+/gi, "").trim();
     if (!clean) return "";
-    clean = clean.toLowerCase();
-    clean = clean.charAt(0).toUpperCase() + clean.slice(1);
     return isEN ? clean : `น้อง${clean}`;
   }
 
-  // 🟢 ฟังก์ชันล็อกไม่ให้คนชื่อเดียวกันโผล่ซ้ำในหัวข้อ/กริดเดียวกัน
+  
   function deduplicateProfilesByName(list) {
     if (!list || !Array.isArray(list)) return [];
     const seen = new Set();
@@ -918,99 +985,7 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
       return;
     }
 
-    const ZONE_SLUG_MAP = {
-      // --- 1. เชียงใหม่ ---
-      "nimman": "นิมมาน", "nimmanhaemin": "นิมมาน",
-      "jedyod": "เจ็ดยอด", "jed-yod": "เจ็ดยอด",
-      "santitham": "สันติธรรม",
-      "changphueak": "ช้างเผือก", "changphuak": "ช้างเผือก",
-      "cmu": "หลัง มช.", "langmor": "หลัง มช.", "lang-mor": "หลัง มช.",
-      "front-cmu": "หน้า มช.", "namor": "หน้า มช.", "na-mor": "หน้า มช.",
-      "kumueang": "คูเมือง", "ku-mueang": "คูเมือง",
-      "thapae": "ท่าแพ", "tha-phae": "ท่าแพ",
-      "huaykaew": "ห้วยแก้ว", "huay-kaew": "ห้วยแก้ว",
-      "ruamchok": "รวมโชค", "ruam-chok": "รวมโชค",
-      "sansai": "สันทราย", "san-sai": "สันทราย",
-      "maejo": "แม่โจ้", "mae-jo": "แม่โจ้",
-      "payap": "พายัพ",
-      "centralfest": "เซ็นทรัลเฟส", "centralfestival": "เซ็นทรัลเฟส",
-      "airport-cnx": "สนามบินเชียงใหม่", "cnx-airport": "สนามบินเชียงใหม่",
-      "maerim": "แม่ริม", "mae-rim": "แม่ริม",
-      "hangdong": "หางดง", "hang-dong": "หางดง",
-      "sankamphaeng": "สันกำแพง", "saraphi": "สารภี", "doisaket": "ดอยสะเก็ด",
-
-      // --- 2. กรุงเทพมหานคร ---
-      "sukhumvit": "สุขุมวิท", "ratchada": "รัชดา", "huaikhwang": "ห้วยขวาง", "huai-khwang": "ห้วยขวาง",
-      "ladprao": "ลาดพร้าว", "thonglor": "ทองหล่อ", "thong-lor": "ทองหล่อ", 
-      "ekkamai": "เอกมัย", "ekamai": "เอกมัย",
-      "sathorn": "สาทร", "silom": "สีลม", "bangna": "บางนา", "bang-na": "บางนา",
-      "ramintra": "รามอินทรา", "rama9": "พระราม 9", "rama-9": "พระราม 9", "ari": "อารีย์",
-
-      // --- 3. ชลบุรี / พัทยา ---
-      "pattaya": "พัทยา", "pattaya-klang": "พัทยากลาง", "pattaya-tai": "พัทยาใต้",
-      "jomtien": "หาดจอมเทียน", "hat-jomtien": "หาดจอมเทียน", 
-      "bangsaen": "บางแสน", "bang-saen": "บางแสน",
-      "sriracha": "ศรีราชา", "sri-racha": "ศรีราชา", "mueang-chonburi": "ตัวเมืองชลบุรี",
-      "amata": "อมตะนคร", "amatanakorn": "อมตะนคร", "laemchabang": "แหลมฉบัง", "bowin": "บ่อวิน",
-
-      // --- 4. ภูเก็ต ---
-      "mueang-phuket": "ตัวเมืองภูเก็ต", "patong": "ป่าตอง", "kathu": "กะทู้", "chalong": "ฉลอง",
-      "karon": "กะรน", "kata": "กะตะ", "bangtao": "บางเทา", "bang-tao": "บางเทา",
-      "rawai": "ราไวย์", "cherngtalay": "เชิงทะเล", "choeng-thale": "เชิงทะเล",
-      "kamala": "กมลา", "phuket-airport": "สนามบินภูเก็ต",
-
-      // --- 5. ขอนแก่น ---
-      "mueang-khonkaen": "ในตัวเมืองขอนแก่น", "kangsadan": "กังสดาล",
-      "kku": "หลัง มข.", "langmor-kku": "หลัง มข.", "lang-mor-kku": "หลัง มข.",
-      "kku-front": "หน้า มข.", "namor-kku": "หน้า มข.", 
-      "nonmuang": "โนนม่วง", "non-muang": "โนนม่วง",
-      "central-khonkaen": "เซ็นทรัลขอนแก่น", "buengkaennakhon": "บึงแก่นนคร",
-      "m-phak-area": "ม.ภาค", "m-phak": "ม.ภาค", "mittraphap": "ถนนมิตรภาพ", "sila": "ศิลา",
-
-      // --- 6. เชียงราย ---
-      "mueang-chiangrai": "ตัวเมืองเชียงราย", 
-      "baandu": "บ้านดู่", "ban-du": "บ้านดู่",
-      "mfu": "หน้า มฟล.", "na-mfu": "หน้า มฟล.", "mae-fah-luang": "หน้า มฟล.",
-      "clock-tower": "หอนาฬิกา", "hor-nalika": "หอนาฬิกา", "night-bazaar": "ไนท์บาซาร์",
-      "den-ha": "เด่นห้า", "rop-wiang": "รอบเวียง", "rim-kok": "ริมกก",
-      "chiangrai-airport": "สนามบินเชียงราย", "maesai": "แม่สาย", "mae-sai": "แม่สาย",
-
-      // --- 7. ลำปาง ---
-      "mueang-lampang": "ตัวเมืองลำปาง", "suan-dok": "สวนดอก", "rop-wiang-lampang": "รอบเวียง",
-      "lpru": "ม.ราชภัฏลำปาง", "rajabhat-lampang": "ม.ราชภัฏลำปาง", 
-      "sob-tui": "สบตุ๋ย", "sobtui": "สบตุ๋ย",
-      "central-lampang": "เซ็นทรัลลำปาง", "atsavin": "อัศวิน", "kad-kong-ta": "กาดกองต้า", "ko-kha": "เกาะคา",
-
-      // --- 8. ลำพูน ---
-      "mueang-lamphun": "ตัวเมืองลำพูน", "nikom-lamphun": "นิคมลำพูน", "wiang-yong": "เวียงยอง",
-      "pa-sang": "ป่าซาง", "mueang-nga": "เหมืองง่า", "ban-klang": "บ้านกลาง",
-
-      // --- 9. พิษณุโลก ---
-      "mueang-phitsanulok": "ตัวเมืองพิษณุโลก", "nu": "รอบ มน.", "rop-nu": "รอบ มน.",
-      "tha-pho": "ท่าโพธิ์", "samo-khae": "สมอแข", "topland": "ท็อปแลนด์", "central-phitsanulok": "เซ็นทรัลพิษณุโลก",
-
-      // --- 10. อุดรธานี ---
-      "mueang-udon": "ตัวเมืองอุดร", "udtown": "UD Town", "ud-town": "UD Town",
-      "nongprajak": "หนองประจักษ์", "nong-prajak": "หนองประจักษ์", "central-udon": "เซ็นทรัลอุดร",
-      "ban-chan": "บ้านจาน", "pho-si": "โพศรี", "thung-si-mueang": "ทุ่งศรีเมือง",
-      "nong-sim": "หนองสิม", "rangsina": "ตลาดรังษิณา", "high-tech": "สี่แยกไฮเทค",
-
-      // --- 11. อยุธยา ---
-      "rojana": "โรจนะ", "mueang-ayutthaya": "ตัวเมืองอยุธยา", "bang-pa-in": "บางปะอิน",
-      "pratu-chai": "ประตูชัย", "sena": "เสนา",
-
-      // --- 12. โคราช (นครราชสีมา) ---
-      "mueang-korat": "ในเมืองโคราช", "central-korat": "เซ็นทรัลโคราช", "themall-korat": "เดอะมอลล์โคราช",
-      "sut": "มทส.", "suranaree": "มทส.", "joho": "จอหอ", "pakchong": "ปากช่อง", "khaoyai": "เขาใหญ่",
-
-      // --- 13. สงขลา-หาดใหญ่ ---
-      "hatyai": "ตัวเมืองหาดใหญ่", "mueang-hatyai": "ตัวเมืองหาดใหญ่", "hat-yai": "ตัวเมืองหาดใหญ่", "kho-hong": "คอหงส์",
-      "psu": "ม.อ.หาดใหญ่", "lee-gardens": "ลีการ์เดนส์", "dannok": "ด่านนอก", "mueang-songkhla": "ตัวเมืองสงขลา",
-
-      // --- 14. สุราษฎร์ธานี / เกาะสมุย ---
-      "mueang-surat": "ตัวเมืองสุราษฎร์", "samui": "เกาะสมุย", "koh-samui": "เกาะสมุย",
-      "chaweng": "เฉวง", "lamai": "ละไม", "bophut": "บ่อผุด", "phangan": "เกาะพะงัน"
-    };
+    
 
   const dynProvZones = window.dynamicZonesByProvince?.[activeProvince] || [];
   function findDynamicZone(val) {
@@ -1341,7 +1316,7 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
     const isProfilesPage = window.location.pathname.startsWith("/profiles");
     const currentLocSlug = routeMatch
       ? decodeURIComponent(routeMatch[1]).toLowerCase()
-      : (domCache.provinceSelect?.value || (isProfilesPage ? "national" : "chiangmai"));
+      : (domCache.provinceSelect?.value || "national");
    const rawUrlZone = routeMatch && routeMatch[2] ? decodeURIComponent(routeMatch[2]).trim() : "";
     const dynListForTitle = window.dynamicZonesByProvince?.[currentLocSlug] || [];
     const matchedDynTitle = dynListForTitle.find(z => z.slug.toLowerCase() === rawUrlZone.toLowerCase());
@@ -1823,7 +1798,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
            loading="${index < 2 ? "eager" : "lazy"}"
            fetchpriority="auto"
            decoding="async" 
-          onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';" />
+         onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='${DEFAULT_FALLBACK_IMG}';" />
 
     <div class="profile-card-badges-top">
           <div class="badges-left">
@@ -2248,6 +2223,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const wasAlreadyOpen = isLightboxCurrentlyOpen;
     isLightboxCurrentlyOpen = true;
+    document.documentElement.classList.add("lightbox-open");
 
     lightboxEl.style.display = "flex";
     lightboxEl.style.transition = "opacity 0.18s ease";
@@ -2447,7 +2423,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const runDeferredStep2 = () => {
       const relatedTitle = document.getElementById("lightboxRelatedTitle");
       if (relatedTitle) {
-        relatedTitle.textContent = isEn ? `Recommended Models in ${pProvText}` : `น้องๆ แนะนำเพิ่มเติมในโซน${pProvText}`;
+        relatedTitle.textContent = isEn ? `Recommended Models in ${pProvText}` : `น้องๆ แนะนำเพิ่มเติมในจังหวัด${pProvText}`;
       }
 
       const relatedGrid = document.getElementById("lightboxRelatedGrid");
@@ -2519,13 +2495,30 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           };
         }
 
-        if (relatedMore) {
+       if (relatedMore) {
           let originFullUrl = "";
           try {
             originFullUrl = window.__returnUrlBeforeModal || sessionStorage.getItem("fmh_last_list_path") || "";
           } catch (_) {
             originFullUrl = window.__returnUrlBeforeModal || "";
           }
+
+          const safeDecodeUri = (str) => {
+            try { return decodeURIComponent(String(str || "")); }
+            catch (_) { return String(str || ""); }
+          };
+
+          const formatZoneLabel = (zName, provName) => {
+            const cleanZ = String(zName || "").replace(/^โซน\s*/i, "").trim();
+            if (!cleanZ) return provName || "";
+            const skipZonePrefix = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(cleanZ);
+            const zonePhrase = skipZonePrefix ? cleanZ : `โซน${cleanZ}`;
+            if (provName && !cleanZ.includes(provName)) {
+              return `${zonePhrase} (${provName})`;
+            }
+            return zonePhrase;
+          };
+
           const rawOriginPath = originFullUrl.split("?")[0].trim();
           const originPathOnly = rawOriginPath ? (rawOriginPath.replace(/\/+$/, "") || "/") : "";
           const originSegs = originPathOnly.split("/").filter(Boolean);
@@ -2534,7 +2527,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           let backLinkLabel = "";
 
           if (originPathOnly === "/" || originPathOnly === "/index-en") {
-            backTargetUrl = originFullUrl;
+            backTargetUrl = originFullUrl || "/";
             backLinkLabel = isEn ? "View all models in Thailand →" : "ดูน้องๆ รับงานทั่วไทยทั้งหมด →";
           } else if (originPathOnly === "/profiles") {
             backTargetUrl = originFullUrl;
@@ -2543,43 +2536,50 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
             backTargetUrl = originFullUrl;
             backLinkLabel = isEn ? "View all service locations →" : "ดูพื้นที่ให้บริการทั้งหมด →";
           } else if ((originSegs[0] === "location" || originSegs[0] === "province") && originSegs.length === 2) {
-            const origProvSlug = originSegs[1].toLowerCase();
+            const origProvSlug = safeDecodeUri(originSegs[1]).toLowerCase();
             const origProvName = isEn
               ? (PROVINCE_EN_MAP[origProvSlug] || origProvSlug)
               : (appState.provincesMap.get(origProvSlug) || window.currentProvinceName || pProvText);
             backTargetUrl = originFullUrl;
             backLinkLabel = isEn
               ? `View all models in ${origProvName} →`
-              : `ดูน้องๆ รับงาน${origProvName}ทั้งหมด →`;
+              : `ดูน้องๆ รับงานจังหวัด${origProvName}ทั้งหมด →`;
           } else if ((originSegs[0] === "location" || originSegs[0] === "province") && originSegs.length >= 3) {
-            const origProvSlug = originSegs[1].toLowerCase();
-            const origZoneSlug = originSegs[2];
+            const origProvSlug = safeDecodeUri(originSegs[1]).toLowerCase();
+            const origZoneSlug = safeDecodeUri(originSegs[2]).trim();
             const origProvName = isEn
               ? (PROVINCE_EN_MAP[origProvSlug] || origProvSlug)
               : (appState.provincesMap.get(origProvSlug) || window.currentProvinceName || pProvText);
             const dynOrigZones = window.dynamicZonesByProvince?.[origProvSlug] || [];
-            const matchedOrigZone = dynOrigZones.find(z => z.slug === origZoneSlug.toLowerCase());
-            const origZoneLabel = matchedOrigZone?.thai || (window.currentZoneSlug && window.currentZoneKey === origZoneSlug ? window.currentZoneSlug : decodeURIComponent(origZoneSlug));
+            const matchedOrigZone = dynOrigZones.find(z => z.slug.toLowerCase() === origZoneSlug.toLowerCase());
+            const origZoneLabel = matchedOrigZone?.thai ||
+              (window.currentZoneSlug && window.currentZoneKey === origZoneSlug ? window.currentZoneSlug : origZoneSlug);
             backTargetUrl = originFullUrl;
             backLinkLabel = isEn
               ? `View all models in ${origZoneLabel} (${origProvName}) →`
-              : `ดูน้องๆ รับงานโซน${origZoneLabel} (${origProvName}) ทั้งหมด →`;
+              : `ดูน้องๆ รับงาน${formatZoneLabel(origZoneLabel, origProvName)} ทั้งหมด →`;
           }
 
           if (!backTargetUrl) {
             const provSlug = profile.provinceKey || "chiangmai";
             const miniZoneMap = {
               "นิมมาน": "nimman", "เจ็ดยอด": "jedyod", "สันติธรรม": "santitham", "ช้างเผือก": "changphueak",
-              "หลัง มช.": "cmu", "หลังมอ": "cmu", "คูเมือง": "kumueang", "ในเมืองเชียงใหม่": "kumueang", "ในตัวเมืองเชียงใหม่": "kumueang",
-              "แม่โจ้": "maejo", "พายัพ": "payap",
-              "ป่าตอง": "patong", "ตัวเมืองภูเก็ต": "mueang-phuket", "กะทู้": "kathu", "ฉลอง": "chalong",
-              "กังสดาล": "kangsadan", "หลัง มข.": "kku", "เซ็นทรัลขอนแก่น": "central-khonkaen", "บึงแก่นนคร": "buengkaennakhon", "ในตัวเมืองขอนแก่น": "mueang-khonkaen",
-              "บ้านดู่": "baandu", "หน้า มฟล.": "mfu", "ตัวเมืองเชียงราย": "mueang-chiangrai",
-              "UD Town": "udtown", "หนองประจักษ์": "nongprajak", "เซ็นทรัลอุดร": "central-udon", "ตัวเมืองอุดร": "mueang-udon",
-              "ตัวเมืองลำปาง": "mueang-lampang"
+              "หลัง มช.": "cmu", "หลังมอ": "cmu", "หน้า มช.": "cmu", "คูเมือง": "kumueang",
+              "ในเมืองเชียงใหม่": "kumueang", "ในตัวเมืองเชียงใหม่": "kumueang", "แม่โจ้": "maejo", "พายัพ": "payap",
+              "ป่าตอง": "patong", "ตัวเมืองภูเก็ต": "mueang-phuket", "ในเมืองภูเก็ต": "mueang-phuket",
+              "กะทู้": "kathu", "ฉลอง": "chalong", "บางเทา": "bangtao", "ราไวย์": "rawai", "กมลา": "kamala",
+              "กังสดาล": "kangsadan", "หลัง มข.": "kku", "หน้า มข.": "kku", "เซ็นทรัลขอนแก่น": "central-khonkaen",
+              "บึงแก่นนคร": "buengkaennakhon", "ในตัวเมืองขอนแก่น": "mueang-khonkaen", "ในเมืองขอนแก่น": "mueang-khonkaen",
+              "บ้านดู่": "baandu", "หน้า มฟล.": "mfu", "ตัวเมืองเชียงราย": "mueang-chiangrai", "ในเมืองเชียงราย": "mueang-chiangrai",
+              "UD Town": "udtown", "หนองประจักษ์": "nongprajak", "เซ็นทรัลอุดร": "central-udon",
+              "ตัวเมืองอุดร": "mueang-udon", "ในเมืองอุดร": "mueang-udon",
+              "ตัวเมืองลำปาง": "mueang-lampang", "ในเมืองลำปาง": "mueang-lampang",
+              "สุขุมวิท": "sukhumvit", "รัชดา": "ratchada", "ห้วยขวาง": "huaikhwang", "ทองหล่อ": "thonglor",
+              "พัทยา": "pattaya", "หาดจอมเทียน": "jomtien", "บางแสน": "bangsaen", "ศรีราชา": "sriracha",
+              "ตัวเมืองหาดใหญ่": "hatyai", "เกาะสมุย": "samui", "ในเมืองโคราช": "mueang-korat"
             };
             const dynProvList = window.dynamicZonesByProvince?.[provSlug] || [];
-            const cleanPrimary = primaryZone.replace(/\.+$/, "").toLowerCase();
+            const cleanPrimary = primaryZone.replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "").toLowerCase();
             let dynZoneObj = null;
             for (let zi = 0; zi < dynProvList.length; zi++) {
               const zItem = dynProvList[zi];
@@ -2592,20 +2592,33 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
                 break;
               }
             }
-            const zSlug = dynZoneObj?.slug || miniZoneMap[primaryZone] || miniZoneMap[primaryZone.replace(/\.+$/, "")] || "";
+            const cleanLookupKey = primaryZone.replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "").trim();
+            const zSlug = dynZoneObj?.slug || miniZoneMap[primaryZone] || miniZoneMap[cleanLookupKey] || "";
             backTargetUrl = zSlug ? `/location/${provSlug}/${zSlug}` : `/location/${provSlug}`;
+            const hasDistinctFallbackZone = Boolean(primaryZone && primaryZone !== pProvText);
             backLinkLabel = isEn
               ? `View all models in ${primaryZone} →`
-              : `ดูน้องๆ รับงานโซน${primaryZone} (${pProvText}) ทั้งหมด →`;
+              : (hasDistinctFallbackZone
+                  ? `ดูน้องๆ รับงาน${formatZoneLabel(primaryZone, pProvText)} ทั้งหมด →`
+                  : `ดูน้องๆ รับงานจังหวัด${pProvText}ทั้งหมด →`);
           }
 
           relatedMore.innerHTML = `
-            <a href="${escapeHTML(backTargetUrl)}" style="color: #7C3AED; font-size: 11.5px; font-weight: 800; text-decoration: none;">
+            <a href="${escapeHTML(backTargetUrl)}" style="color: #7C3AED; font-size: 11.5px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 10px;">
               ${escapeHTML(backLinkLabel)}
             </a>
           `;
         }
-        }
+      }
+
+      const cleanFaqZone = String(primaryZone || "").replace(/^โซน\s*/i, "").trim();
+      const isSkipPrefix = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(cleanFaqZone);
+      const faqZonePhrase = !cleanFaqZone || cleanFaqZone === pProvText
+        ? `จังหวัด${pProvText}`
+        : (isSkipPrefix ? cleanFaqZone : `โซน${cleanFaqZone}`);
+      const faqZoneWithProv = cleanFaqZone && !cleanFaqZone.includes(pProvText)
+        ? `${faqZonePhrase} (${pProvText})`
+        : faqZonePhrase;
 
       const faqSection = document.getElementById("lightboxFaqSection");
       const faqList = document.getElementById("lightboxFaqList");
@@ -2618,33 +2631,37 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         ] : [
           { q: `นัดพบ${displayName} มีขั้นตอนการชำระเงินอย่างไร?`, a: `สามารถชำระเงินสดหรือโอนตรงให้น้องตอนเจอตัวจริงหน้างานได้เลยค่ะ ทางระบบไม่มีนโยบายโอนมัดจำล่วงหน้า เพื่อความสบายใจ 100% ค่ะ` },
           { q: `หากน้องเดินทางมาถึงแล้วไม่ตรงปก ทำอย่างไรได้บ้าง?`, a: `หากตรวจสอบแล้วตัวจริงไม่ตรงตามรูปโปรไฟล์ สามารถปฏิเสธและยกเลิกงานหน้างานได้ทันทีโดยไม่มีค่าใช้จ่ายใดๆ ทั้งสิ้นค่ะ` },
-          { q: `พิกัดโซน${primaryZone} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} สแตนด์บายอยู่ในโซน${primaryZone} (${pProvText}) มีทั้งห้องส่วนตัวและพร้อมเดินทางไปหาที่โรงแรมหรือคอนโดอย่างรวดเร็วค่ะ` }
+          { q: `พิกัด${faqZonePhrase} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} สแตนด์บายอยู่ใน${faqZoneWithProv} มีทั้งห้องส่วนตัวและพร้อมเดินทางไปหาที่โรงแรมหรือคอนโดอย่างรวดเร็วค่ะ` }
         ];
         faqList.innerHTML = modelFaqs.map(f => `
           <details style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 12px; overflow: hidden; margin-bottom: 6px;">
             <summary style="padding: 10px 12px; font-size: 12px; font-weight: 800; color: #140F22; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none;">
-              <span>Q: ${f.q}</span>
-              <span style="color: #7C3AED; font-size: 10px; margin-left: 6px;">▼</span>
+              <span>Q: ${escapeHTML(f.q)}</span>
+              <span aria-hidden="true" style="color: #7C3AED; font-size: 10px; margin-left: 6px;">▼</span>
             </summary>
             <div style="padding: 0 12px 10px 12px; font-size: 11.5px; color: #475569; line-height: 1.55; border-top: 1px dashed rgba(124, 58, 237, 0.1); padding-top: 6px;">
-              ${f.a}
+              ${escapeHTML(f.a)}
             </div>
           </details>
         `).join("");
       }
 
+      const hasDistinctZoneTitle = Boolean(primaryZone && primaryZone !== pProvText && !primaryZone.includes(pProvText));
+      const zoneTitleParen = hasDistinctZoneTitle ? ` (${primaryZone})` : "";
       const dynamicTitle = isEn
-        ? `${displayName} - VIP Companion in ${pProvText} | FirstModelHub`
-        : `น้อง${cleanName} สาวรับงาน${pProvText} ไซด์ไลน์${primaryZone} รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ`;
+        ? `${displayName}${zoneTitleParen} - VIP Companion in ${pProvText} | FirstModelHub`
+        : `${displayName}${zoneTitleParen} เพื่อนเที่ยวฟิวแฟน${pProvText} จ่ายหน้างาน | FirstModelHub`;
       document.title = dynamicTitle;
 
       const canonicalLink = document.getElementById("canonical-link") || document.querySelector('link[rel="canonical"]');
       if (canonicalLink) canonicalLink.href = canonicalProfileUrl;
+      const ogTitleEl = document.querySelector('meta[property="og:title"]');
+      if (ogTitleEl) ogTitleEl.setAttribute("content", dynamicTitle);
       const ogUrlEl = document.querySelector('meta[property="og:url"]');
       if (ogUrlEl) ogUrlEl.setAttribute("content", canonicalProfileUrl);
 
-      if (typeof gtag === "function") {
-        gtag("event", "page_view", {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "page_view", {
           page_title: dynamicTitle,
           page_location: canonicalProfileUrl,
           page_path: `/sideline/${profileSlug}`
@@ -2707,6 +2724,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     lightboxEl.style.opacity = "0";
 
     isLightboxCurrentlyOpen = false;
+    document.documentElement.classList.remove("lightbox-open");
     try { sessionStorage.removeItem("fmh_modal_pushed"); } catch (_) {}
     const dockEl = document.querySelector(".floating-app-dock");
     if (dockEl) dockEl.classList.remove("is-lightbox-hidden");
@@ -3646,10 +3664,27 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
             continue;
           }
 
-          const rawImg = (raw.img || raw.imagePath || raw.image_url || raw.imageUrl || "").trim().toLowerCase();
-          if (!rawImg || rawImg.includes("firstmodelhub.webp") || rawImg.length < 15) {
+          let candidateImg = (raw.img || raw.imagePath || raw.image_path || raw.image_url || raw.imageUrl || "").trim();
+          if (!candidateImg || candidateImg.includes("firstmodelhub.webp") || candidateImg.length < 10) {
+            let gal = raw.galleryPaths || raw.gallery_paths || raw.gallery || raw.photos || raw.images || [];
+            if (typeof gal === "string") {
+              const t = gal.trim();
+              if (t.startsWith("[")) { try { gal = JSON.parse(t); } catch { gal = []; } }
+              else gal = t.split(/[\r\n]+|,\s*(?=https?:\/\/|\/)/).map(s => s.trim()).filter(Boolean);
+            }
+            if (Array.isArray(gal)) {
+              const foundGal = gal.find(g => {
+                const v = typeof g === "object" && g !== null ? (g.url || g.src || g.imagePath || "") : String(g || "");
+                return v.trim().length >= 10 && !v.includes("firstmodelhub.webp");
+              });
+              if (foundGal) candidateImg = typeof foundGal === "object" ? (foundGal.url || foundGal.src || foundGal.imagePath || "") : String(foundGal).trim();
+            }
+          }
+          const rawImg = candidateImg.toLowerCase();
+          if (!rawImg || rawImg.includes("firstmodelhub.webp") || rawImg.length < 10) {
             continue;
           }
+          if (!raw.imagePath && candidateImg) raw.imagePath = candidateImg;
 
           if (!raw.id) continue;
           const uniqueId = String(raw.id);
@@ -4435,7 +4470,7 @@ window.sendReviewData = async function() {
 
   const tagEls = document.querySelectorAll("#reviewTagsPicker .rev-tag-pill.active");
   const tags = Array.from(tagEls)
-    .map(el => el.textContent.replace(/^[✦💖⏰🥰💬🛡️]\s*/u, "").trim())
+    .map(el => (el.dataset.tag || el.textContent).replace(/^[^\p{L}\p{N}]+/u, "").replace(/[\uFE0F\u200D]/g, "").trim())
     .filter(Boolean);
 
   showReviewFeedback("");
@@ -4542,15 +4577,22 @@ window.likeHelpfulReview = async function(reviewId, btnEl) {
   btnEl.textContent = `👍 มีประโยชน์ (${currentCount + 1})`;
 
   try {
-    await fetch(`${SUPABASE_REST_URL}/rpc/increment_review_helpful`, {
+    const apiRes = await fetch("/api/reviews/helpful", {
       method: "POST",
-      headers: {
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ review_id_to_update: Number(reviewId) })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reviewId: Number(reviewId) })
     });
+    if (apiRes.status === 404) {
+      await fetch(`${SUPABASE_REST_URL}/rpc/increment_review_helpful`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ review_id_to_update: Number(reviewId) })
+      });
+    }
   } catch (_) {}
 };
 
@@ -4571,8 +4613,8 @@ function renderReviewCardsHtml(reviews) {
           </div>
         ` : ""}
         <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${esc(r.comment || "")}</p>
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94A3B8;">
-          <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "เมื่อเร็วๆ นี้"}</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #64748B;">
+          <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }) : "เมื่อเร็วๆ นี้"}</span>
           <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
             👍 มีประโยชน์ (${r.helpful_count || 0})
           </button>
@@ -4611,18 +4653,26 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
   `;
 
   try {
-    const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews?profile_id=eq.${encodeURIComponent(profileId)}&status=eq.approved&select=id,reviewer_name,rating,title,comment,tags,helpful_count,created_at&order=created_at.desc&limit=10`, {
-      headers: {
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-      }
-    });
+    let reviews = [];
+    let totalCount = 0;
+    let avgScore = "5.0";
 
-    const reviews = res.ok ? await res.json() : [];
-    const totalCount = reviews.length;
-    const avgScore = totalCount > 0
-      ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / totalCount).toFixed(1)
-      : "5.0";
+    const apiRes = await fetch(`/api/reviews?profileId=${encodeURIComponent(profileId)}`);
+    if (apiRes.ok) {
+      const apiData = await apiRes.json();
+      reviews = Array.isArray(apiData?.reviews) ? apiData.reviews : [];
+      totalCount = Number(apiData?.count ?? reviews.length) || 0;
+      avgScore = apiData?.avg || "5.0";
+    } else {
+      const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews?profile_id=eq.${encodeURIComponent(profileId)}&status=eq.approved&select=id,reviewer_name,rating,title,comment,tags,helpful_count,created_at&order=created_at.desc&limit=10`, {
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      reviews = res.ok ? await res.json() : [];
+      totalCount = reviews.length;
+      avgScore = totalCount > 0
+        ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / totalCount).toFixed(1)
+        : "5.0";
+    }
 
     const esc = (s) => String(s || "").replace(/[&<>'"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[m]));
     const reviewsListHtml = totalCount === 0

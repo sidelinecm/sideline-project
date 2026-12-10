@@ -90,8 +90,8 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
-  <link rel="modulepreload" href="/main.js?v=v_20261277_01">
-  <link rel="stylesheet" href="/styles.css?v=v_20261277_01">
+  <link rel="modulepreload" href="/main.js?v=v_20261287_01">
+  <link rel="stylesheet" href="/styles.css?v=v_20261287_01">
 
   <script type="speculationrules">
   {
@@ -787,13 +787,13 @@
             <span style="font-size: 11px; color: #64748B; font-weight: 600;">เลือกได้หลายข้อ</span>
           </div>
           <div class="fmh-review-tags-picker" id="reviewTagsPicker">
-            <button type="button" class="rev-tag-pill active" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">✦ ตรงปก 100%</button>
-            <button type="button" class="rev-tag-pill active" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">💖 ฟิวแฟนดีมาก</button>
-            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">⏰ ตรงเวลา</button>
-            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">🥰 เอาใจเก่ง</button>
-            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">💬 คุยสนุก</button>
-            <button type="button" class="rev-tag-pill" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'));">🛡️ จ่ายหน้างานจริง</button>
-          </div>
+          <button type="button" class="rev-tag-pill active" data-tag="ตรงปก 100%" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">✦ ตรงปก 100%</button>
+          <button type="button" class="rev-tag-pill active" data-tag="ฟิวแฟนดีมาก" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💖 ฟิวแฟนดีมาก</button>
+          <button type="button" class="rev-tag-pill" data-tag="ตรงเวลา" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">⏰ ตรงเวลา</button>
+          <button type="button" class="rev-tag-pill" data-tag="เอาใจเก่ง" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🥰 เอาใจเก่ง</button>
+          <button type="button" class="rev-tag-pill" data-tag="คุยสนุก" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💬 คุยสนุก</button>
+          <button type="button" class="rev-tag-pill" data-tag="จ่ายหน้างานจริง" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🛡️ จ่ายหน้างานจริง</button>
+        </div>
         </div>
 
         <!-- 3. ข้อความรีวิว -->
@@ -834,11 +834,11 @@
   </div>
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
-  <script type="module" src="/main.js?v=v_20261277_01"></script>
+  <script type="module" src="/main.js?v=v_20261287_01"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261277_01';
+        const CURRENT_SW_VER = 'v_20261287_01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

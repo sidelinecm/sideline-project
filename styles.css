@@ -71,7 +71,7 @@ body, body.fmh-app-page {
 }
 
 body.fmh-app-page.is-profile-page {
-  padding-bottom: 80px !important;
+  padding-bottom: calc(125px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 img {
@@ -2363,7 +2363,7 @@ body.is-profile-page .floating-app-dock,
 .fmh-rate-col { background: var(--fmh-surface-subtle); border: 1px solid rgba(124, 58, 237, 0.1); padding: 10px 4px; border-radius: 12px; }
 .fmh-rate-col .time-label { color: var(--fmh-text-sub); font-size: 11.5px; font-weight: 800; }
 .fmh-rate-col .price-val { color: var(--fmh-emerald); font-size: 15px; font-weight: 900; }
-.fmh-btn-line-cta { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #059669 0, #10b981 100%); color: #ffffff !important; padding: 13px 0; border-radius: 100px; font-weight: 900; text-decoration: none; font-size: 14px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.32); }
+.fmh-btn-line-cta { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #ffffff !important; padding: 13px 0; border-radius: 100px; font-weight: 900; text-decoration: none; font-size: 14px; box-shadow: 0 4px 15px rgba(4, 120, 87, 0.32); }
 .fmh-btn-share-icon { width: 48px; height: 48px; border-radius: 100px; background: #ffffff; border: 1.5px solid rgba(124, 58, 237, 0.25); color: var(--fmh-primary-purple); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
 /* Responsive Breakpoints */
@@ -2694,14 +2694,13 @@ i.fab, i.far, i.fas {
   border-left: 3px solid #7C3AED !important;
 }
 
-/* ปุ่ม LINE สีเขียวมรกตอัญมณีแบบพรีเมียม */
+/* ปุ่ม LINE สีเขียวมรกตเข้ม (ผ่านเกณฑ์ WCAG Contrast กับตัวหนังสือสีขาว) */
 .lightbox-line-cta,
 .fmh-btn-line-cta {
-  background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3) !important;
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  box-shadow: 0 6px 20px rgba(4, 120, 87, 0.3) !important;
   border: none !important;
 }
-
 
 
 .floating-app-dock {
