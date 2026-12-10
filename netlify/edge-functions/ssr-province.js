@@ -22,7 +22,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261207_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261277_01";
 let GLOBAL_VERSION = ASSET_VERSION;
 const TEMPLATE_HTML_CACHE = new Map();
 const RAM_CACHE_TTL_MS = 60 * 1000;
@@ -998,9 +998,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   const cardRevCount = Number(p.review_count || 0);
   const cardRevAvg = Number(p.rating_avg || p.rating || 5.0);
   const cardRatingBadgeHtml = cardRevCount > 0
-    ? `<span class="social-badge-rating" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.7); color: #F59E0B; padding: 2px 7.5px; border-radius: 100px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;">
-        <span>⭐</span> <span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span>
-      </span>`
+    ? `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span></span>`
     : "";
 
   const altText = generateNaturalAlt(cleanName, provinceName, displayLoc);
@@ -1029,12 +1027,8 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
         <div class="profile-card-info-content">
           <div class="profile-card-tags-row">${vibeTagsHtml}</div>
-          <div class="profile-card-social-strip" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 4px; width: 100%;">
-            ${cardRatingBadgeHtml}
-            <span class="social-badge-likes">
-              <i class="fas fa-heart" aria-hidden="true"></i>
-              <span>${likesText}</span>
-            </span>
+          <div class="profile-card-social-strip">
+            ${cardRatingBadgeHtml || `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${likesText}</span></span>`}
           </div>
           <div class="profile-card-title-row">
             <strong class="profile-card-name">น้อง${cleanName}</strong>
