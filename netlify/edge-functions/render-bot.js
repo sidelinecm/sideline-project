@@ -975,9 +975,16 @@ export default async (req, context) => {
 
     <link rel="modulepreload" href="/main.js?v=${ASSET_VERSION}">
 <link rel="stylesheet" href="/styles.css?v=${ASSET_VERSION}">
-    <link rel="shortcut icon" href="/images/favicon.ico">
-    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest">
+
+   
+  <link rel="icon" href="/images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/webp" sizes="32x32" href="/images/favicon-32x32.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="92x92" href="/images/favicon-92x92.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="/images/favicon-180x180.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  
 
     <meta property="og:locale" content="th_TH">
     <meta property="og:site_name" content="${CONFIG.BRAND_NAME}">
