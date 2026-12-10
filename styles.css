@@ -3015,3 +3015,24 @@ i.fab, i.far, i.fas {
     padding: 20px 24px 24px !important;
   }
 }
+
+/* ป้ายคะแนนดาวบนการ์ดแบบ Dark Gold Luxury */
+.social-badge-rating {
+  background: rgba(15, 10, 26, 0.86) !important;
+  border: 1px solid rgba(251, 191, 36, 0.6) !important;
+  color: #FDE68A !important;
+  padding: 2.5px 8px !important;
+  border-radius: 100px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+.social-badge-rating i.fa-star {
+  color: #FBBF24 !important;
+  font-size: 9.5px !important;
+}

@@ -1799,9 +1799,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const revCount = Number(p.review_count || 0);
     const revAvg = Number(p.rating_avg || p.rating || 5.0);
     const ratingBadgeHtml = revCount > 0
-      ? `<span class="social-badge-rating" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.6); color: #B45309; padding: 2px 7.5px; border-radius: 100px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;">
-          <span>⭐</span> <span>${revAvg.toFixed(1)} (${revCount})</span>
-        </span>`
+      ? `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${revAvg.toFixed(1)} (${revCount})</span></span>`
       : "";
 
     const article = document.createElement("article");
@@ -1847,12 +1845,8 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
               ${vibeTagsHtml}
           </div>
           
-         <div class="profile-card-social-strip" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 4px; width: 100%;">
-            ${ratingBadgeHtml}
-            <span class="social-badge-likes">
-              <i class="fas fa-heart" aria-hidden="true"></i>
-              <span>${likesText}</span>
-            </span>
+        <div class="profile-card-social-strip" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 4px; width: 100%;">
+            ${ratingBadgeHtml || `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${likesText}</span></span>`}
           </div>
 
           <div class="profile-card-title-row"> 
