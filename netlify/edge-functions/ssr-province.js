@@ -2811,7 +2811,7 @@ finalHtml = finalHtml.replace(
 
   const forceAdjucgga = (urlStr) => {
       if (!urlStr || typeof urlStr !== "string") return "";
-      return urlStr.replace(/res\.cloudinary\.com\/(?:adjucgga|dyynjlbuj|drffioary)\//gi, "res.cloudinary.com/dduxw7k4/");
+      return urlStr.replace(/res\.cloudinary\.com\/(?:adjucgga|dyynjlbuj|drffioary)\//gi, "res.cloudinary.com/l7hfxozn/");
     };
 
     const clientProfilesData = profilesList.map(p => {

@@ -14,7 +14,7 @@ export const CONFIG = {
     catch { return ""; }
   },
   PRIMARY_DOMAIN: "https://firstmodelhub.com",
-  CLOUDINARY_BASE_URL: "https://res.cloudinary.com/dduxw7k4/image/upload/",
+  CLOUDINARY_BASE_URL: "https://res.cloudinary.com/l7hfxozn/image/upload/",
   BRAND_NAME: "FirstModelHub",
   BRAND_LEGAL_NAME: "FirstModelHub Co., Ltd.",
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
@@ -568,7 +568,7 @@ export function safeOptimizeImg(imagePath, mode = "card") {
   if (cleanPath.startsWith("data:")) return cleanPath;
 
   if (cleanPath.includes("res.cloudinary.com")) {
-    cleanPath = cleanPath.replace(/res\.cloudinary\.com\/[^\/]+\//i, "res.cloudinary.com/dduxw7k4/");
+    cleanPath = cleanPath.replace(/res\.cloudinary\.com\/[^\/]+\//i, "res.cloudinary.com/l7hfxozn/");
   }
 
   let transform = "f_auto,q_auto:eco,fl_lossy,w_320,h_448,c_fill,g_auto";
