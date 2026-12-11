@@ -19,7 +19,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261287_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261277_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -885,8 +885,7 @@ export default async (req, context) => {
           "addressRegion": stripHTML(cleanProvince),
           "addressCountry": "TH"
         }
-      },
-      ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {})
+      }
     };
 
     if (cleanHeightNum > 0) {
