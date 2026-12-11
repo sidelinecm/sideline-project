@@ -803,12 +803,6 @@ export default async (req, context) => {
       }
     ];
 
-    // 🟢 สร้างฟังก์ชันช่วยตรวจคำขึ้นต้น ไม่ให้มีคำว่า "โซน" ซ้ำซ้อน
-    const formatZoneLabelText = (name) => {
-      const clean = String(name || "").trim();
-      return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
-    };
-
     if (hasValidZoneSlug) {
       breadcrumbItems.push({
         "@type": "ListItem",
