@@ -2396,8 +2396,11 @@ const canonicalUrl = isEnglishHome
         hreflangBlock = `<link rel="alternate" hreflang="th" href="${canonicalUrl}" />\n  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`;
       }
     } else {
+      // 🟢 แก้ไข: หน้าที่มีคนน้อย (noindex) ให้ชี้ Canonical รวมพลังกลับไปที่หน้าจังหวัดหลักเสมอ
+      const parentProvCanonical = `${primaryDomain}/location/${provinceSlug}`;
       finalHtml = finalHtml.replace(/<link\s+rel=["']canonical["'][^>]*>/gi, "");
       finalHtml = finalHtml.replace(/<meta\s+property=["']og:url["'][^>]*>/gi, "");
+      finalHtml = finalHtml.replace(/<\/head>/i, `  <link rel="canonical" id="canonical-link" href="${parentProvCanonical}">\n  <meta property="og:url" content="${parentProvCanonical}">\n</head>`);
     }
     
     finalHtml = finalHtml.replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']*["'][^>]*>\s*/gi, "");
@@ -2977,10 +2980,10 @@ finalHtml = finalHtml.replace(
   }
 
   finalHtml = replaceGlobal(finalHtml, "https://line.me/ti/p/u8Bz9HsaY8", liveAdminLine);
-  finalHtml = finalHtml.replace(/(href=["'])\/?styles\.css(?:\?v=[^"'\s>]+)?/g, `$1/styles.css?v=${ASSET_VERSION}`);
-  finalHtml = finalHtml.replace(/((?:src|href)=["'])\/?main\.js(?:\?v=[^"'\s>]+)?/g, `$1/main.js?v=${ASSET_VERSION}`);
-  finalHtml = finalHtml.replace(/const\s+CURRENT_SW_VER\s*=\s*['"][^'"]+['"]/g, `const CURRENT_SW_VER = '${ASSET_VERSION}'`);
-  finalHtml = finalHtml.replace(/\/sw\.js\?v=[^"'\s>]+/g, `/sw.js?v=${ASSET_VERSION}`);
+  finalHtml = finalHtml.replace(/(href=["'])\/?styles\.css(?:\?v=[^"'\s>]+)?/g, `$1/styles.css?v=${GLOBAL_VERSION}`);
+  finalHtml = finalHtml.replace(/((?:src|href)=["'])\/?main\.js(?:\?v=[^"'\s>]+)?/g, `$1/main.js?v=${GLOBAL_VERSION}`);
+  finalHtml = finalHtml.replace(/const\s+CURRENT_SW_VER\s*=\s*['"][^'"]+['"]/g, `const CURRENT_SW_VER = '${GLOBAL_VERSION}'`);
+  finalHtml = finalHtml.replace(/\/sw\.js\?v=[^"'\s>]+/g, `/sw.js?v=${GLOBAL_VERSION}`);
   
   const activeSelectProvs = serializedProvinces.filter(p => (provinceCounts[p.key] || 0) > 0);
   const selectProvItems = activeSelectProvs.length > 0

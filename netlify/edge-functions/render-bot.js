@@ -782,6 +782,12 @@ export default async (req, context) => {
       </section>
     `;
 
+    
+    const formatZoneLabelText = (name) => {
+      const clean = String(name || "").trim();
+      return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
+    };
+
     const breadcrumbItems = [
       {
         "@type": "ListItem",
@@ -797,11 +803,17 @@ export default async (req, context) => {
       }
     ];
 
+    // 🟢 สร้างฟังก์ชันช่วยตรวจคำขึ้นต้น ไม่ให้มีคำว่า "โซน" ซ้ำซ้อน
+    const formatZoneLabelText = (name) => {
+      const clean = String(name || "").trim();
+      return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
+    };
+
     if (hasValidZoneSlug) {
       breadcrumbItems.push({
         "@type": "ListItem",
         "position": 3,
-        "name": `โซน${stripHTML(zoneLinkLabel)}`,
+        "name": stripHTML(formatZoneLabelText(zoneLinkLabel)),
         "item": `${SITE_DOMAIN}${zoneHubUrl}`
       });
       breadcrumbItems.push({
@@ -820,8 +832,17 @@ export default async (req, context) => {
     }
 
     const schemaPlaceText = hasDistinctZone
-      ? `โซน${stripHTML(primaryZone)} ${stripHTML(cleanProvince)}`
+      ? `${stripHTML(formatZoneLabelText(primaryZone))} ${stripHTML(cleanProvince)}`
       : `${stripHTML(cleanProvince)}`;
+
+    // 2. ข้อมูลดาวรีวิว
+    const reviewRatingData = (ssrReviewCount > 0) ? {
+      "@type": "AggregateRating",
+      "ratingValue": String(ssrReviewAvg),
+      "reviewCount": Number(ssrReviewCount),
+      "bestRating": "5",
+      "worstRating": "1"
+    } : null;
 
     const personSchema = {
       "@type": "Person",
@@ -851,8 +872,11 @@ export default async (req, context) => {
           "unitCode": "HUR"
         },
         "itemOffered": {
-          "@type": "Service",
-          "name": `เพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`
+          // ใช้ ["Product", "Service"] เพื่อให้ Google Rich Results ยอมแจกดาวรีวิว 100%
+          "@type": ["Product", "Service"],
+          "name": `เพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
+          "provider": { "@id": `${canonicalUrl}#person` },
+          ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {})
         },
         "availability": isOnlineNow ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
         "url": canonicalUrl
@@ -867,7 +891,8 @@ export default async (req, context) => {
           "addressRegion": stripHTML(cleanProvince),
           "addressCountry": "TH"
         }
-      }
+      },
+      ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {})
     };
 
     if (cleanHeightNum > 0) {
@@ -981,8 +1006,8 @@ export default async (req, context) => {
       }
     </style>
 
-    <link rel="modulepreload" href="/main.js?v=${ASSET_VERSION}">
-<link rel="stylesheet" href="/styles.css?v=${ASSET_VERSION}">
+    <link rel="modulepreload" href="/main.js?v=${GLOBAL_PROFILE_VERSION}">
+<link rel="stylesheet" href="/styles.css?v=${GLOBAL_PROFILE_VERSION}">
 
    
   <link rel="icon" href="/images/favicon.ico" sizes="any">
@@ -1168,7 +1193,7 @@ if (!sourcePath) {
             <li><a href="${provinceHubUrl}" style="color: #7C3AED; text-decoration: none; font-weight: 600;">${escapeHTML(activeBreadcrumbText)}</a></li>
             ${hasValidZoneSlug ? `
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
-            <li><a href="${zoneHubUrl}" style="color: #7C3AED; text-decoration: none; font-weight: 600;">โซน${escapeHTML(zoneLinkLabel)}</a></li>
+           <li><a href="${zoneHubUrl}" ...>${escapeHTML(formatZoneLabelText(zoneLinkLabel))}</a></li>
             ` : ""}
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
             <li aria-current="page"><span style="color: #140F22; font-weight: 700;">${escapeHTML(displayName)}</span></li>
@@ -1352,7 +1377,7 @@ if (!sourcePath) {
         } catch (_) {}
       };
     </script>
-    <script type="module" src="/main.js?v=${ASSET_VERSION}"></script>
+    <script type="module" src="/main.js?v=${GLOBAL_PROFILE_VERSION}"></script>
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
@@ -1440,7 +1465,7 @@ ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
       if ('serviceWorker' in navigator) {
     
         window.addEventListener('load', function() {
-          const CURRENT_SW_VER = '${ASSET_VERSION}';
+          const CURRENT_SW_VER = '${GLOBAL_PROFILE_VERSION}';
           navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER).catch(function() {});
         });
       }

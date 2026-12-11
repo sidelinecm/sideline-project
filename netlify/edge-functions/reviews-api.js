@@ -195,9 +195,14 @@ export default async (req) => {
     const rawCheckText = `${comment} ${title} ${isAnon ? "" : name}`;
     const asciiCheckText = thaiDigitsToAscii(rawCheckText);
 
+    // 🟢 1. ยุบช่องว่างและอักขระคั่นระหว่างตัวเลขทิ้งก่อน เพื่อกันคนพิมพ์ "0 8 1 2 3 4..."
+    const compactDigitsText = asciiCheckText.replace(/(\d)[\s.-]+(?=\d)/g, "$1");
+
     const hasUrl = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|me|in|th|co|info|ly|xyz|vip|io|site|club|top|click)\b)/i.test(asciiCheckText);
-    const hasPhone = /(?:(?:\+?66|0)[\s.-]?[689]\d[\s.-]?\d{3}[\s.-]?\d{4}|0\d{1,2}[\s.-]\d{3,4}[\s.-]\d{4})/.test(asciiCheckText);
-    const hasLine = /((?:id\s*line|line\s*id|ไอดี\s*ไลน์|แอดไลน์|line\s*:|ไลน์\s*:)\s*[:=@]?\s*[a-z0-9._-]{3,}|@[a-z0-9._-]{3,})/i.test(asciiCheckText);
+    const hasPhone = /(?:(?:\+?66|0)[689]\d{8}|0\d{8,9})/.test(compactDigitsText);
+    
+    // 🟢 2. ดักจับ LINE ให้ครอบคลุมคำเชื่อม เช่น "แอดไลน์มาที่", "ทักไลน์", "ไอดีไลน์"
+    const hasLine = /((?:id\s*line|line\s*id|ไอดี\s*ไลน์|แอดไลน์|ทักไลน์|line|ไลน์)\s*(?:มาที่|หา|นะ|ครับ|ค่ะ|:)*\s*[:=@]?\s*[a-z0-9._-]{3,}|@[a-z0-9._-]{3,})/i.test(asciiCheckText);
 
     if (hasUrl || hasPhone || hasLine) {
       return jsonResponse(
