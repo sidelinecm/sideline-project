@@ -407,8 +407,12 @@ window.handleLineBooking = function(profileId, lineUrl) {
         .replace(/^(น้อง|สาว|พี่)\s*/gi, "")
         .trim()
         .toLowerCase();
-      if (!cleanN || seen.has(cleanN)) return false;
-      seen.add(cleanN);
+      // 🟢 แก้ไข: รวมรหัสจังหวัดเข้าไปเป็น Key ด้วย เพื่อไม่ให้คนละจังหวัดโดนลบทิ้ง
+      const pKey = String(p.provinceKey || p.province_slug || "other").toLowerCase();
+      const uniqueKey = `${cleanN}::${pKey}`;
+      
+      if (!cleanN || seen.has(uniqueKey)) return false;
+      seen.add(uniqueKey);
       return true;
     });
   }
@@ -3401,13 +3405,15 @@ function initDockAutoHide() {
         const queryText = e.target.value;
         const clearBtn = document.getElementById("clear-search-btn");
         if (clearBtn) clearBtn.style.display = queryText ? "block" : "none";
+        
         window.searchTimeout = setTimeout(async () => {
           if (typeof window.__hydrateRemainingProfiles === "function") {
             await window.__hydrateRemainingProfiles();
           }
-          executeFilterAndRender(true);
+          // 🟢 แก้ไข: ขณะกำลังพิมพ์ใน Drawer ให้โชว์เฉพาะคำแนะนำ (Suggestions) 
+          // ไม่ต้อง Re-render การ์ดข้างหลัง ให้รอยืนยันกดปุ่ม "แสดงผลลัพธ์" หรือ Enter เท่านั้น
           showSearchSuggestions(queryText);
-        }, 200);
+        }, 150);
       });
 
       domCache.searchInput.addEventListener("focus", () => {
@@ -4187,7 +4193,10 @@ const validProfiles = uniqueStoryProfiles
     let isDragging = false;
 
     sheetEl.addEventListener("touchstart", (e) => {
-      if (!bodyContent || bodyContent.scrollTop <= 0) {
+      // 🟢 แก้ไข: อนุญาตให้ลากปิดได้เฉพาะตอนเอานิ้วแตะที่ "หัวบาร์ลาก" (.sheet-drag-handle) 
+      // หรือส่วนหัว (.sheet-header) เท่านั้น เพื่อไม่ให้กวนการใช้งานฟอร์มด้านใน
+      const isHeaderArea = e.target.closest(".sheet-drag-handle, .sheet-header");
+      if (isHeaderArea && (!bodyContent || bodyContent.scrollTop <= 0)) {
         touchStartY = e.touches[0].clientY;
         touchCurrentY = touchStartY;
         isDragging = true;
@@ -4499,8 +4508,7 @@ window.sendReviewData = async function() {
 
   try {
     let savedOk = false;
-    let errMsg = "";
-    let tryDirectFallback = false;
+    let errMsg = "ไม่สามารถบันทึกรีวิวได้ในขณะนี้ กรุณาลองใหม่อีกครั้งนะคะ";
 
     try {
       const apiRes = await fetch("/api/reviews", {
@@ -4508,48 +4516,19 @@ window.sendReviewData = async function() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ profileId, rating, title: "รีวิวความประทับใจ", comment, isAnon, name, tags })
       });
+
       if (apiRes.ok) {
         savedOk = true;
-      } else if (apiRes.status === 404) {
-        tryDirectFallback = true;
       } else {
         const apiData = await apiRes.json().catch(() => ({}));
-        errMsg = apiData?.error || "";
+        errMsg = apiData?.error || errMsg;
       }
     } catch (_) {
-      tryDirectFallback = true;
-    }
-
-    if (!savedOk && tryDirectFallback) {
-      const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews`, {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          profile_id: profileId,
-          rating,
-          title: "รีวิวความประทับใจ",
-          comment,
-          is_anonymous: isAnon,
-          reviewer_name: name,
-          tags,
-          status: "pending"
-        })
-      });
-      if (res.ok) {
-        savedOk = true;
-      } else {
-        const errBody = await res.json().catch(() => ({}));
-        console.error("Supabase review insert error:", res.status, errBody);
-      }
+      errMsg = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้งค่ะ";
     }
 
     if (!savedOk) {
-      throw new Error(errMsg || "ไม่สามารถบันทึกรีวิวได้ในขณะนี้ กรุณาลองใหม่อีกครั้งนะคะ");
+      throw new Error(errMsg);
     }
 
     const formBody = document.getElementById("reviewFormBody");
