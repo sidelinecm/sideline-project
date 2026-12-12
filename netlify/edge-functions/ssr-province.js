@@ -2504,20 +2504,22 @@ finalHtml = finalHtml.replace(
     const zoneHeroAreaClean = zoneSlug ? zoneSlug.replace(/^ใน/, "") : "";
 
     const dynamicHeroDesc = isNational
-      ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;"><strong>FirstModelHub</strong> แพลตฟอร์มรวมสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั่วไทย คัดเฉพาะรูปจริงตรงปก 100% ปลอดภัยสูงสุดด้วยนโยบาย <strong>นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำล่วงหน้าทุกกรณี</strong></p>${trustBoxHtml}`
+      ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">คัดสรรโปรไฟล์ยืนยันตัวตนตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีโอนมัดจำ</p>`
       : (zoneSlug
-          ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;">รวมโปรไฟล์สาวรับงานและไซด์ไลน์${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} การันตีรูปจริงตรงปก 100% น้องๆ สแตนด์บายพร้อมเดินทางดูแลถึงโรงแรมและที่พักในพื้นที่${escapeHTML(zoneHeroAreaClean)} <strong>นัดเจอเช็คตัวจริงก่อน จ่ายเงินหน้างาน ไม่มีมัดจำ</strong></p>${trustBoxHtml}`
-          : `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;">รวมโปรไฟล์สาวรับงานและไซด์ไลน์ใน${escapeHTML(provinceNameThai)} คัดตัวจริงตรงปก 100% นัดเจอง่าย สบายใจ <strong>ชำระค่าบริการเมื่อพบผู้ให้บริการหน้างานโดยตรง ไม่โอนมัดจำ</strong></p>${trustBoxHtml}`);
+          ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} รูปจริงตรงปก นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`
+          : `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(provinceNameThai)} รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`);
 
-    finalHtml = finalHtml.replace(/<div class="hero-description-inset">[\s\S]*?<\/div>/i, `<div class="hero-description-inset" style="padding: 12px 14px; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.12); border-radius: 16px; margin: 10px 0;">${dynamicHeroDesc}</div>`);
+    finalHtml = finalHtml.replace(/<div class="hero-description-inset">[\s\S]*?<\/div>/i, `<div class="hero-description-inset">${dynamicHeroDesc}</div>`);
+    if (isNational) {
+      finalHtml = finalHtml.replace(/<section id="map-section"[\s\S]*?<\/section>/i, "");
+    }
 
     
 
     if (!isNational) {
       finalHtml = finalHtml.replace('id="breadcrumb-wrapper" style="display: none;', 'id="breadcrumb-wrapper" style="display: block;');
       
-      // ✅ ถ้ามี zoneSlug: หน้าจังหวัดให้เป็นลิงก์คลิกได้ และโซนย่อยเป็นข้อความปิดท้าย
-      // ✅ ถ้าไม่มี zoneSlug (อยู่หน้าจังหวัด): หน้าจังหวัดต้องเป็นข้อความปิดท้าย ไม่ใส่ลิงก์วนเข้าหาตัวเอง
+      
       let bcHtml = "";
       if (zoneSlug) {
         bcHtml = `<li><a href="/location/${provinceSlug}" style="color: #64748B; text-decoration: none;">ไซด์ไลน์${escapeHTML(provinceNameThai)}</a></li>
@@ -2594,15 +2596,15 @@ finalHtml = finalHtml.replace(
         () => `<div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ">${hotSwiperCardsHtml}</div>`
       );
       const hotTitle = isNational
-        ? "น้องๆ ไซด์ไลน์ HOT 🔥 ฟิวแฟนยอดนิยมทั่วไทย"
+        ? "แนะนำยอดนิยม"
         : (zoneSlug
-            ? `น้องๆ ไซด์ไลน์ HOT 🔥 โซน${escapeHTML(zoneSlug)}`
-            : `น้องๆ ไซด์ไลน์ HOT 🔥 ประจำเดือน จ.${escapeHTML(provinceNameThai)}`);
+            ? `แนะนำยอดนิยม ${escapeHTML(zoneSlug)}`
+            : `แนะนำยอดนิยม ${escapeHTML(provinceNameThai)}`);
       const hotPill = isNational
-        ? "ประจำเดือน #ฟิวแฟน"
+        ? "ฟิวแฟน"
         : (zoneSlug
-            ? `โซน${escapeHTML(zoneSlug)} #ฟิวแฟน`
-            : `ประจำเดือน จ.${escapeHTML(provinceNameThai)} #ฟิวแฟน`);
+            ? `${escapeHTML(zoneSlug)}`
+            : `${escapeHTML(provinceNameThai)}`);
 
 
       finalHtml = finalHtml.replace(/<h2 id="hot-profiles-heading"[^>]*>[\s\S]*?<\/h2>/i, `<h2 id="hot-profiles-heading" class="hot-main-title">${hotTitle}</h2>`);
