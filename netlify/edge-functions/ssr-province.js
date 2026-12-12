@@ -1275,22 +1275,21 @@ export default async (req, context) => {
       }
     }
 
-    // 🟢 6. เส้นทาง Static & ป้องกัน Soft-404
+    
     if (cleanPath === "/index.html") {
       return Response.redirect(`${primaryDomain}/`, 301);
     }
 
-    const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations"];
-    if (BYPASS_ROUTES.some(p => cleanPath === p || cleanPath.startsWith(p + "/"))) {
-      return await context.next();
-    }
+    const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations", "/index-en"];
+  if (BYPASS_ROUTES.some(p => cleanPath === p || cleanPath.startsWith(p + "/"))) {
+    return await context.next();
+  }
 
-    const isAllowedRoute =
-      cleanPath === "/" ||
-      cleanPath === "" ||
-      cleanPath === "/index-en" ||
-      cleanPath === "/profiles" ||
-      (segments[0] === "location" && (segments.length === 2 || segments.length === 3));
+  const isAllowedRoute =
+    cleanPath === "/" ||
+    cleanPath === "" ||
+    cleanPath === "/profiles" ||
+    (segments[0] === "location" && (segments.length === 2 || segments.length === 3));
 
     if (!isAllowedRoute) {
       if (segments[0] === "location" && segments.length > 3) {
@@ -1352,7 +1351,7 @@ export default async (req, context) => {
       isNational
         ? Promise.resolve({ data: { id: 0, nameThai: "ทั่วไทย", key: "national" } })
         : supabase.from("provinces").select("id, nameThai, key").in("key", provinceKeyVariants).limit(1).maybeSingle(),
-      fetchAllActiveProfiles(supabase, "*"),
+      fetchAllActiveProfiles(supabase, "id, slug, name, imagePath, galleryPaths, provinceKey, provinceThai, location, description, quote, rate, age, height, weight, stats, lineId, likes, likes_count, rating_avg, review_count, availability, isfeatured, verified, styleTags, active, created_at, updated_at, image_updated_at"),
       supabase.from("provinces").select("key, nameThai").order("nameThai", { ascending: true }),
       supabase.from("site_settings").select("key, value"),
       getTemplateHtml(url, isForceRefresh)

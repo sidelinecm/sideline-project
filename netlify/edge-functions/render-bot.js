@@ -406,7 +406,7 @@ export default async (req, context) => {
       needRelatedPool
         ? supabase
             .from("profiles")
-            .select("*")
+            .select("id, name, slug, imagePath, galleryPaths, location, provinceKey, provinceThai, description, isfeatured, active, created_at")
             .eq("active", true)
             .order("isfeatured", { ascending: false })
             .order("created_at", { ascending: false })
