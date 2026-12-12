@@ -700,7 +700,11 @@ export default async (req, context) => {
 
     const actualDateText = getProfileActualDate(profile.updated_at || profile.created_at);
     const zoneParen = hasDistinctZone ? ` (${primaryZone})` : "";
-    const zoneLabel = hasDistinctZone ? ` โซน${primaryZone}` : "";
+    const isRedundantCityZone = primaryZone === `ในเมือง${cleanProvince}` || primaryZone === `ตัวเมือง${cleanProvince}`;
+    const cleanZonePhrase = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(primaryZone) ? primaryZone : `โซน${primaryZone}`;
+    const zoneLabel = hasDistinctZone
+      ? (isRedundantCityZone ? ` (ในตัวเมือง)` : ` ${cleanZonePhrase}`)
+      : "";
     const statsSnippet = stats ? ` สัดส่วน ${stats}` : "";
     const profileSeoH1 = `${displayName} รับงาน${cleanProvince}${zoneParen}`;
     const pageTitle = `${displayName}${zoneParen} เพื่อนเที่ยวฟิวแฟน${cleanProvince} จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
@@ -829,7 +833,7 @@ export default async (req, context) => {
       ? `${stripHTML(formatZoneLabelText(primaryZone))} ${stripHTML(cleanProvince)}`
       : `${stripHTML(cleanProvince)}`;
 
-    // 2. ข้อมูลดาวรีวิว
+   
     const reviewRatingData = (ssrReviewCount > 0) ? {
       "@type": "AggregateRating",
       "ratingValue": String(ssrReviewAvg),
@@ -837,6 +841,57 @@ export default async (req, context) => {
       "bestRating": "5",
       "worstRating": "1"
     } : null;
+
+    const reviewItemsSchema = (ssrReviewsList && ssrReviewsList.length > 0)
+      ? ssrReviewsList.slice(0, 5).map((r) => ({
+          "@type": "Review",
+          "author": {
+            "@type": "Person",
+            "name": stripHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")
+          },
+          "datePublished": r.created_at
+            ? new Date(r.created_at).toISOString().split("T")[0]
+            : isoUpdatedTime.split("T")[0],
+          "reviewBody": stripHTML(r.comment || "ประทับใจ ตรงปก"),
+          "reviewRating": {
+            "@type": "Rating",
+            "ratingValue": String(Number(r.rating) || 5),
+            "bestRating": "5",
+            "worstRating": "1"
+          }
+        }))
+      : null;
+
+    const offerNode = {
+      "@type": "Offer",
+      "name": `บริการเพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)}`,
+      "price": rateNumber,
+      "priceCurrency": "THB",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": rateNumber,
+        "priceCurrency": "THB",
+        "unitCode": "HUR"
+      },
+      "availability": isOnlineNow ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+      "url": canonicalUrl
+    };
+
+    const serviceProductSchema = {
+      "@type": ["Product", "Service"],
+      "@id": `${canonicalUrl}#service`,
+      "name": `เพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
+      "description": stripHTML(metaDescription),
+      "image": [heroImageLarge],
+      "brand": {
+        "@type": "Brand",
+        "name": CONFIG.BRAND_NAME
+      },
+      "provider": { "@id": `${canonicalUrl}#person` },
+      "offers": offerNode,
+      ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {}),
+      ...(reviewItemsSchema ? { "review": reviewItemsSchema } : {})
+    };
 
     const personSchema = {
       "@type": "Person",
@@ -855,25 +910,8 @@ export default async (req, context) => {
       },
       "url": canonicalUrl,
       "makesOffer": {
-        "@type": "Offer",
-        "name": `บริการเพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)}`,
-        "price": rateNumber,
-        "priceCurrency": "THB",
-        "priceSpecification": {
-          "@type": "UnitPriceSpecification",
-          "price": rateNumber,
-          "priceCurrency": "THB",
-          "unitCode": "HUR"
-        },
-        "itemOffered": {
-          // ใช้ ["Product", "Service"] เพื่อให้ Google Rich Results ยอมแจกดาวรีวิว 100%
-          "@type": ["Product", "Service"],
-          "name": `เพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
-          "provider": { "@id": `${canonicalUrl}#person` },
-          ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {})
-        },
-        "availability": isOnlineNow ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-        "url": canonicalUrl
+        ...offerNode,
+        "itemOffered": { "@id": `${canonicalUrl}#service` }
       },
       "homeLocation": {
         "@type": "Place",
@@ -928,6 +966,7 @@ export default async (req, context) => {
           "mainEntity": { "@id": `${canonicalUrl}#person` }
         },
         personSchema,
+        serviceProductSchema,
         {
           "@type": "BreadcrumbList",
           "@id": `${canonicalUrl}#breadcrumb`,
@@ -1186,7 +1225,7 @@ if (!sourcePath) {
             <li><a href="${provinceHubUrl}" style="color: #7C3AED; text-decoration: none; font-weight: 600;">${escapeHTML(activeBreadcrumbText)}</a></li>
             ${hasValidZoneSlug ? `
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
-           <li><a href="${zoneHubUrl}" ...>${escapeHTML(formatZoneLabelText(zoneLinkLabel))}</a></li>
+            <li><a href="${zoneHubUrl}" style="color: #7C3AED; text-decoration: none; font-weight: 600;">${escapeHTML(formatZoneLabelText(zoneLinkLabel))}</a></li>
             ` : ""}
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
             <li aria-current="page"><span style="color: #140F22; font-weight: 700;">${escapeHTML(displayName)}</span></li>

@@ -1726,11 +1726,15 @@ const canonicalUrl = isEnglishHome
       .map(z => sanitizeThaiText(z))
       .join(" ");
 
+    const zoneMetaArea = zoneSlug
+      ? (zoneSlug.includes(provinceNameThai) ? zoneSlug : `${zoneSlug} ${provinceNameThai}`)
+      : "";
+
     const dirPageDescNote = (isProfilesDirectory && pageNumForProfiles > 1) ? ` หน้า ${pageNumForProfiles}` : "";
     const metaDescription = isEnglishHome
       ? `Premium verified escorts and sidelines across Thailand (${totalCount} profiles). 100% real photos, pay directly on arrival, zero advance deposit.`
       : (zoneSlug
-          ? `ค้นหาโปรไฟล์ น้องๆสาวๆรับงาน${zoneSlug} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง100% ตรงปก สแตนด์บายพร้อมดูแล นัดเจอง่ายจ่ายหน้างาน ไม่มีการโอนมัดจำล่วงหน้าทุกกรณี [อัปเดต ${realFreshnessDate}]`
+          ? `ค้นหาโปรไฟล์ น้องๆ สาวๆ รับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง 100% ตรงปก นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`
           : (isNational
               ? `ศูนย์รวม สาวๆรับงานไซด์ไลน์ เด็กเอ็น ทั่วไทย (${totalCount} โปรไฟล์)${dirPageDescNote} คัดรูปจริง 100% นัดเจอง่าย จ่ายเงินหน้างานตรงกับน้อง ปลอดภัย ไร้มัดจำ [อัปเดต ${realFreshnessDate}]`
               : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} (${totalCount} โปรไฟล์ล่าสุด) รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`));
@@ -1847,9 +1851,8 @@ const canonicalUrl = isEnglishHome
           : `รายชื่อสาวรับงานและไซด์ไลน์ ${provinceNameThai}${zoneSlug ? ` โซน${zoneSlug}` : ""}`,
         "numberOfItems": schemaVisibleList.length,
         "itemListElement": schemaVisibleList.map((p, idx) => {
-          const pSlug = getCanonicalProfileSlug(p);
-          
-          const pImg = optimizeImg(p.imagePath || p.image_url || "", 600);
+         const pSlug = getCanonicalProfileSlug(p);
+          const pImg = optimizeImg(getProfileMainImage(p) || "", 600);
           return {
             "@type": "ListItem",
             "position": idx + 1,
@@ -2495,11 +2498,17 @@ finalHtml = finalHtml.replace(
       </div>
     `;
 
+    const zoneHeroPhrase = zoneSlug
+      ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(zoneSlug) ? zoneSlug : `โซน${zoneSlug}`)
+      : "";
+    const zoneHeroProvSuffix = (zoneSlug && !zoneSlug.includes(provinceNameThai)) ? ` ${provinceNameThai}` : "";
+    const zoneHeroAreaClean = zoneSlug ? zoneSlug.replace(/^ใน/, "") : "";
+
     const dynamicHeroDesc = isNational
-  ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;"><strong>FirstModelHub</strong> แพลตฟอร์มรวมสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั่วไทย คัดเฉพาะรูปจริงตรงปก 100% ปลอดภัยสูงสุดด้วยนโยบาย <strong>นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำล่วงหน้าทุกกรณี</strong></p>${trustBoxHtml}`
-  : (zoneSlug
-      ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;">รวมโปรไฟล์สาวรับงานและไซด์ไลน์โซน${escapeHTML(zoneSlug)} ${escapeHTML(provinceNameThai)} การันตีรูปจริงตรงปก 100% น้องๆ สแตนด์บายพร้อมเดินทางดูแลถึงโรงแรมและที่พักในย่าน${escapeHTML(zoneSlug)} <strong>นัดเจอเช็คตัวจริงก่อน จ่ายเงินหน้างาน ไม่มีมัดจำ</strong></p>${trustBoxHtml}`
-      : `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;">รวมโปรไฟล์สาวรับงานและไซด์ไลน์ใน${escapeHTML(provinceNameThai)} คัดตัวจริงตรงปก 100% นัดเจอง่าย สบายใจ <strong>ชำระค่าบริการเมื่อพบผู้ให้บริการหน้างานโดยตรง ไม่โอนมัดจำ</strong></p>${trustBoxHtml}`);
+      ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;"><strong>FirstModelHub</strong> แพลตฟอร์มรวมสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั่วไทย คัดเฉพาะรูปจริงตรงปก 100% ปลอดภัยสูงสุดด้วยนโยบาย <strong>นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำล่วงหน้าทุกกรณี</strong></p>${trustBoxHtml}`
+      : (zoneSlug
+          ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;">รวมโปรไฟล์สาวรับงานและไซด์ไลน์${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} การันตีรูปจริงตรงปก 100% น้องๆ สแตนด์บายพร้อมเดินทางดูแลถึงโรงแรมและที่พักในพื้นที่${escapeHTML(zoneHeroAreaClean)} <strong>นัดเจอเช็คตัวจริงก่อน จ่ายเงินหน้างาน ไม่มีมัดจำ</strong></p>${trustBoxHtml}`
+          : `<p class="hero-subtitle-p" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.65;">รวมโปรไฟล์สาวรับงานและไซด์ไลน์ใน${escapeHTML(provinceNameThai)} คัดตัวจริงตรงปก 100% นัดเจอง่าย สบายใจ <strong>ชำระค่าบริการเมื่อพบผู้ให้บริการหน้างานโดยตรง ไม่โอนมัดจำ</strong></p>${trustBoxHtml}`);
 
     finalHtml = finalHtml.replace(/<div class="hero-description-inset">[\s\S]*?<\/div>/i, `<div class="hero-description-inset" style="padding: 12px 14px; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.12); border-radius: 16px; margin: 10px 0;">${dynamicHeroDesc}</div>`);
 
