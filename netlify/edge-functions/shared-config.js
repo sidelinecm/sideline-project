@@ -24,8 +24,7 @@ export const CONFIG = {
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam",
-    "https://bsky.app/profile/sidelinechiangmai.bsky.social",
-    "https://linktr.ee/kissmodel"
+    "https://bsky.app/profile/sidelinechiangmai.bsky.social"
   ]
 };
 

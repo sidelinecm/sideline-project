@@ -457,24 +457,17 @@ export default async (req, context) => {
 
     const profile = foundRecord;
 
-    // ดึงรีวิวที่ผ่านการอนุมัติแล้ว (approved) ของน้องคนนี้
-    const [{ data: profileApprovedReviews }, { data: allRatingRows, count: exactRevCount }] = await Promise.all([
-      supabase
-        .from("profile_reviews")
-        .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
-        .eq("profile_id", profile.id)
-        .eq("status", "approved")
-        .order("created_at", { ascending: false })
-        .limit(10),
-      supabase
-        .from("profile_reviews")
-        .select("rating", { count: "exact" })
-        .eq("profile_id", profile.id)
-        .eq("status", "approved")
-    ]);
+    // ดึงรีวิวที่ผ่านการอนุมัติแล้ว (approved) ใน 1 คิวรีเดียว (ลดโหลด DB ครึ่งหนึ่ง)
+    const { data: allApprovedReviews, count: exactRevCount } = await supabase
+      .from("profile_reviews")
+      .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at", { count: "exact" })
+      .eq("profile_id", profile.id)
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(100);
 
-    const ssrReviewsList = profileApprovedReviews || [];
-    const ratingPool = Array.isArray(allRatingRows) && allRatingRows.length > 0 ? allRatingRows : ssrReviewsList;
+    const ratingPool = Array.isArray(allApprovedReviews) ? allApprovedReviews : [];
+    const ssrReviewsList = ratingPool.slice(0, 10);
     const ssrReviewCount = exactRevCount ?? ratingPool.length;
     const ssrReviewAvg = ratingPool.length > 0
       ? (ratingPool.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratingPool.length).toFixed(1)
@@ -516,9 +509,12 @@ export default async (req, context) => {
     });
     const otherProv = uniqueCandidates.filter((rp) => !sameProv.includes(rp));
 
-    relatedProfiles = sameProv.length >= 6
-      ? sameProv.slice(0, 6)
-      : [...sameProv, ...otherProv].slice(0, 6);
+    if (sameProv.length > 6) {
+      const startIdx = (Number(profile.id) || 0) % sameProv.length;
+      relatedProfiles = [...sameProv.slice(startIdx), ...sameProv.slice(0, startIdx)].slice(0, 6);
+    } else {
+      relatedProfiles = [...sameProv, ...otherProv].slice(0, 6);
+    }
 
     const displayName = `น้อง${normalizeThai((profile.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`;
     const provinceNameThai = normalizeThai(profile.provinceThai || PROVINCE_NAME_MAP[provinceKey] || PROVINCE_NAME_MAP[cleanProvinceKey] || "เชียงใหม่");
@@ -706,8 +702,16 @@ export default async (req, context) => {
       ? (isRedundantCityZone ? ` (ในตัวเมือง)` : ` ${cleanZonePhrase}`)
       : "";
     const statsSnippet = stats ? ` สัดส่วน ${stats}` : "";
-    const profileSeoH1 = `${displayName} รับงาน${cleanProvince}${zoneParen}`;
-    const pageTitle = `${displayName}${zoneParen} เพื่อนเที่ยวฟิวแฟน${cleanProvince} จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
+    const currentCleanName = normalizeThai((profile.name || "").trim().replace(/^(น้อง\s?)+/gi, "")).toLowerCase();
+    const hasSameNameInProv = (RELATED_POOL_CACHE.list || []).some(
+      (rp) => String(rp.id) !== String(profile.id) &&
+        detectAccurateProvince(rp) === provinceKey &&
+        normalizeThai((rp.name || "").trim().replace(/^(น้อง\s?)+/gi, "")).toLowerCase() === currentCleanName
+    );
+    const dupSuffix = hasSameNameInProv ? (stats ? ` สัดส่วน ${stats}` : ` #${profile.id}`) : "";
+
+    const profileSeoH1 = `${displayName} รับงาน${cleanProvince}${zoneParen}${dupSuffix}`;
+    const pageTitle = `${displayName}${zoneParen}${dupSuffix} เพื่อนเที่ยวฟิวแฟน${cleanProvince} จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
     const metaDescription = `โปรไฟล์ ${displayName} พิกัด${cleanProvince}${zoneLabel}${statsSnippet} เพื่อนเที่ยวฟิวแฟน ตัวจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
 
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
