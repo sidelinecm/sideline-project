@@ -163,3 +163,16 @@
 [[edge_functions]]
   function = "reviews-api"
   path = "/api/reviews/*"
+
+# ========================================================
+# INTERNAL REWRITES (200) — Redirects 301/302 ทั้งหมดรวมศูนย์อยู่ใน _redirects
+# ========================================================
+[[redirects]]
+  from = "/.well-known/ai-catalog.json"
+  to = "/ai-catalog.json"
+  status = 200
+
+[[redirects]]
+  from = "/.well-known/ard.json"
+  to = "/ai-catalog.json"
+  status = 200
