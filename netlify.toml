@@ -5,6 +5,10 @@
 [build.processing]
   skip_processing = false
 
+# ========================================================
+# HTTP HEADERS (ใช้กับ Static Assets และ Static Pages)
+# หมายเหตุ: Response จาก Edge Functions ใช้ Header ชุดเดียวกันจาก shared-config.js
+# ========================================================
 [[headers]]
   for = "/*"
   [headers.values]
@@ -14,14 +18,16 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "geolocation=(), microphone=(), camera=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     Cache-Control = "public, max-age=300, s-maxage=600, stale-while-revalidate=600"
-    Content-Security-Policy = "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://esm.sh https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.clarity.ms https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https: https://zxetzqwjaiumqhrpumln.supabase.co https://res.cloudinary.com https://images.unsplash.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; frame-src 'self' https://www.google.com https://maps.google.com; connect-src 'self' https: wss: https://zxetzqwjaiumqhrpumln.supabase.co https://www.clarity.ms https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com;"
+    Content-Security-Policy = "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://esm.sh https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.clarity.ms https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https: https://zxetzqwjaiumqhrpumln.supabase.co https://res.cloudinary.com https://images.unsplash.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; frame-src 'self' https://www.google.com https://maps.google.com; frame-ancestors 'self'; connect-src 'self' https: wss: https://zxetzqwjaiumqhrpumln.supabase.co https://www.clarity.ms https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com;"
 
 [[headers]]
   for = "/ai-catalog.json"
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
     Access-Control-Allow-Origin = "*"
+    X-Robots-Tag = "noindex"
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
 [[headers]]
@@ -29,6 +35,7 @@
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
     Access-Control-Allow-Origin = "*"
+    X-Robots-Tag = "noindex"
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
 [[headers]]
@@ -57,6 +64,12 @@
     Cache-Control = "no-cache, no-store, must-revalidate"
 
 [[headers]]
+  for = "/offline.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
   for = "/api/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
@@ -78,10 +91,26 @@
     Content-Type = "application/manifest+json; charset=utf-8"
     Cache-Control = "public, max-age=86400"
 
-# EDGE FUNCTIONS
+# ========================================================
+# EDGE FUNCTIONS (Single Source of Truth สำหรับ Routing)
+# ========================================================
 [[edge_functions]]
   function = "domain-redirect"
   path = "/*"
+  excludedPath = [
+    "/images/*",
+    "/fonts/*",
+    "/*.css",
+    "/*.js",
+    "/sw.js",
+    "/manifest.webmanifest",
+    "/robots.txt",
+    "/ads.txt",
+    "/llms.txt",
+    "/ai-catalog.json",
+    "/.well-known/*",
+    "/offline.html"
+  ]
 
 [[edge_functions]]
   function = "sitemap"
@@ -92,6 +121,10 @@
   path = "/api/clear-profile-cache"
 
 [[edge_functions]]
+  function = "render-bot"
+  path = "/sideline/*"
+
+[[edge_functions]]
   function = "ssr-province"
   path = "/api/clear-cache"
 
@@ -100,24 +133,12 @@
   path = "/api/purge-cache"
 
 [[edge_functions]]
-  function = "render-bot"
-  path = "/sideline/*"
-
-[[edge_functions]]
   function = "ssr-province"
   path = "/location/*"
 
 [[edge_functions]]
   function = "ssr-province"
-  path = "/location/*/*"
-
-[[edge_functions]]
-  function = "ssr-province"
   path = "/province/*"
-
-[[edge_functions]]
-  function = "ssr-province"
-  path = "/province/*/*"
 
 [[edge_functions]]
   function = "ssr-province"
@@ -143,7 +164,9 @@
   function = "reviews-api"
   path = "/api/reviews/*"
 
-# REDIRECTS & CLEAN URLS
+# ========================================================
+# INTERNAL REWRITES (200) — Redirects 301/302 ทั้งหมดรวมศูนย์อยู่ใน _redirects
+# ========================================================
 [[redirects]]
   from = "/.well-known/ai-catalog.json"
   to = "/ai-catalog.json"
@@ -153,139 +176,3 @@
   from = "/.well-known/ard.json"
   to = "/ai-catalog.json"
   status = 200
-
-[[redirects]]
-  from = "/nimman"
-  to = "/location/chiangmai/nimman"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/nimman.html"
-  to = "/location/chiangmai/nimman"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/niman"
-  to = "/location/chiangmai/nimman"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/niman.html"
-  to = "/location/chiangmai/nimman"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/blog/safety-tips"
-  to = "/blog/safe-booking-anti-scam-guide"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/blog/safety-tips.html"
-  to = "/blog/safe-booking-anti-scam-guide"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/blog/nimman-feel-fan-guide"
-  to = "/location/chiangmai/nimman"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/blog/nimman-feel-fan-guide.html"
-  to = "/location/chiangmai/nimman"
-  status = 301
-  force = true
-
-[[redirects]]
-  query = { province = ":p" }
-  from = "/"
-  to = "/location/:p"
-  status = 301
-  force = true
-
-[[redirects]]
-  query = { province = ":p" }
-  from = "/location/*"
-  to = "/location/:p"
-  status = 301
-  force = true
-
-[[redirects]]
-  query = { province = ":p" }
-  from = "/profiles"
-  to = "/location/:p"
-  status = 301
-  force = true
-
-[[redirects]]
-  query = { province = ":p" }
-  from = "/profiles.html"
-  to = "/location/:p"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/profiles.html"
-  to = "/profiles"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/about.html"
-  to = "/about"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/faq.html"
-  to = "/faq"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/locations.html"
-  to = "/locations"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/blog.html"
-  to = "/blog"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/privacy-policy.html"
-  to = "/privacy-policy"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/profiles\""
-  to = "/profiles"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/profiles\"\""
-  to = "/profiles"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/index-en.html"
-  to = "/index-en"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/en"
-  to = "/index-en"
-  status = 301
-  force = true

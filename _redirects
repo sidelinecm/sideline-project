@@ -10,13 +10,16 @@ http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
 http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 
 # ========================================================
-# 1. กฎ Query Parameter สำหรับ /profiles.html และ /profiles
+# 1. กฎ Query Parameter สำหรับ /profiles.html, /profiles และ / (Fallback)
 # ========================================================
 /profiles.html  province=chiangrai  /location/chiangrai  301!
 /profiles.html  province=lampang    /location/lampang    301!
 /profiles.html  province=khon-kaen  /location/khon-kaen  301!
 /profiles.html  province=khonkaen   /location/khon-kaen  301!
+/profiles.html  province=khon_kaen  /location/khon-kaen  301!
 /profiles.html  province=chiangmai  /location/chiangmai  301!
+/profiles.html  province=chiang_mai /location/chiangmai  301!
+/profiles.html  province=chiang-mai /location/chiangmai  301!
 /profiles.html  province=udonthani  /location/udonthani  301!
 /profiles.html  province=phuket     /location/phuket     301!
 /profiles.html                      /profiles            301!
@@ -25,9 +28,23 @@ http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 /profiles  province=lampang    /location/lampang    301!
 /profiles  province=khon-kaen  /location/khon-kaen  301!
 /profiles  province=khonkaen   /location/khon-kaen  301!
+/profiles  province=khon_kaen  /location/khon-kaen  301!
 /profiles  province=chiangmai  /location/chiangmai  301!
+/profiles  province=chiang_mai /location/chiangmai  301!
+/profiles  province=chiang-mai /location/chiangmai  301!
 /profiles  province=udonthani  /location/udonthani  301!
 /profiles  province=phuket     /location/phuket     301!
+
+/  province=chiangrai  /location/chiangrai  301!
+/  province=lampang    /location/lampang    301!
+/  province=khon-kaen  /location/khon-kaen  301!
+/  province=khonkaen   /location/khon-kaen  301!
+/  province=khon_kaen  /location/khon-kaen  301!
+/  province=chiangmai  /location/chiangmai  301!
+/  province=chiang_mai /location/chiangmai  301!
+/  province=chiang-mai /location/chiangmai  301!
+/  province=udonthani  /location/udonthani  301!
+/  province=phuket     /location/phuket     301!
 
 # ========================================================
 # 2. หน้าพิกัดและพื้นที่บริการเก่า (ASCII + URL-Encoded Thai)
@@ -141,6 +158,7 @@ http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 
 # --- จังหวัดผสมคำผิดใน GSC ---
 /location/ubon-ratchathani                                                                                /locations                            301!
+/location/ubon-ratchathani/*                                                                              /locations                            301!
 /location/phra-nakhon-si-ayutthaya/%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /location/chiangmai        301!
 /location/phra-nakhon-si-ayutthaya/%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87                          /location/lampang                     301!
 
@@ -179,6 +197,7 @@ http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 /sideline/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87ammie-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87          /sideline/ammie-127  301!
 /sideline/%E0%B9%81%E0%B8%AD%E0%B8%A1%E0%B8%A1%E0%B8%B5%E0%B9%88-%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /sideline/ammie-127  301!
 /sideline/ammie-chiangmai                                          /sideline/ammie-127    301!
+/sideline/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87ammie-%E0%B9%84%E0%B8%8B%E0%B8%94%E0%B9%8C%E0%B9%84%E0%B8%A5%E0%B8%99%E0%B9%8C%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /sideline/ammie-127  301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88  /sideline/khawpun-126  301!
 /sideline/%E0%B8%9E%E0%B8%9A%E0%B8%81%E0%B8%B1%E0%B8%9A-%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99  /sideline/khawpun-126  301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B9%80%E0%B8%AD%E0%B8%87  /sideline/khawpun-126  301!
@@ -192,7 +211,8 @@ http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 /sideline/%E0%B8%88%E0%B9%8A%E0%B8%B0%E0%B8%88%E0%B9%8B%E0%B8%B2-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-29    301!
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-37    301!
 /sideline/%E0%B8%AA%E0%B9%89%E0%B8%A1%E0%B9%82%E0%B8%AD-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /locations            301!
-/sideline/%E0%B9%81%E0%B8%9A%E0%B8%A1%E0%B9%81%E0%B8%A1-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-55    301!
+/sideline/%E0%B9%81%E0%B8%9A%E0%B8%A1%E0%B9%81%E0%B8%9A%E0%B8%A1-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99  /sideline/model-55    301!
+/sideline/%E0%B9%81%E0%B8%9A%E0%B8%A1%E0%B9%81%E0%B8%A1-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99        /sideline/model-55    301!
 /sideline/%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%AB%E0%B8%A7%E0%B8%B2%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-64    301!
 /sideline/%E0%B8%82%E0%B8%99%E0%B8%A1-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-21    301!
 /sideline/%E0%B9%82%E0%B8%81%E0%B9%82%E0%B8%81%E0%B9%89-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-42    301!
@@ -230,7 +250,6 @@ http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
 /sideline/%E0%B8%A1%E0%B8%B0%E0%B8%99%E0%B8%B2%E0%B8%A7-%E0%B9%80%E0%B8%97%E0%B8%9E    /sideline/model-69    301!
 /sideline/%E0%B8%A1%E0%B8%B0%E0%B8%99%E0%B8%B2%E0%B8%A7-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-69    301!
 /sideline/%E0%B8%AD%E0%B8%AD%E0%B8%A2    /sideline/model-6    301!
-# (หมายเหตุ: หาก "ออมสิน-เซ็นทรัลขอนแก่น" คนละคนกับ model-31 เชียงราย ให้เปลี่ยนปลายทางเป็น /location/khon-kaen/central-khonkaen)
 /sideline/%E0%B8%AD%E0%B8%AD%E0%B8%A1%E0%B8%AA%E0%B8%B4%E0%B8%99-%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5%E0%B8%82%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99    /sideline/model-31    301!
 /sideline/%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%B5%E0%B9%89%E0%B8%A2%E0%B8%A7-%E0%B9%80%E0%B8%8B%E0%B9%87%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%A5%E0%B8%AD%E0%B8%B8%E0%B8%94%E0%B8%A3    /location/udonthani/mueang-udon    301!
 /sideline/%E0%B8%81%E0%B8%B4%E0%B9%8A%E0%B8%9F-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87    /sideline/model-30    301!
