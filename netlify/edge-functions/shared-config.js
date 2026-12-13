@@ -1,26 +1,39 @@
 // netlify/edge-functions/shared-config.js
 
+export function getEnv(name) {
+  try {
+    if (typeof Netlify !== "undefined" && Netlify?.env?.get) {
+      return Netlify.env.get(name) || "";
+    }
+    if (typeof Deno !== "undefined" && Deno?.env?.get) {
+      return Deno.env.get(name) || "";
+    }
+  } catch (_) {}
+  return "";
+}
+
 export const CONFIG = {
   get SUPABASE_URL() {
-    try { return Deno.env.get("SUPABASE_URL") || "https://zxetzqwjaiumqhrpumln.supabase.co"; }
-    catch { return "https://zxetzqwjaiumqhrpumln.supabase.co"; }
+    return getEnv("SUPABASE_URL") || "https://zxetzqwjaiumqhrpumln.supabase.co";
   },
   get SUPABASE_KEY() {
-    try { return Deno.env.get("SUPABASE_KEY") || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4"; }
-    catch { return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4"; }
+    return (
+      getEnv("SUPABASE_KEY") ||
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4"
+    );
   },
   get PURGE_SECRET() {
-    try { return Deno.env.get("PURGE_SECRET") || ""; }
-    catch { return ""; }
+    return getEnv("PURGE_SECRET") || "";
   },
   PRIMARY_DOMAIN: "https://firstmodelhub.com",
+  PRIMARY_HOST: "firstmodelhub.com",
   CLOUDINARY_BASE_URL: "https://res.cloudinary.com/l7hfxozn/image/upload/",
   BRAND_NAME: "FirstModelHub",
   BRAND_LEGAL_NAME: "FirstModelHub Co., Ltd.",
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20261287_01",
+  ASSET_VERSION: "v_20261288_01",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam",
@@ -40,6 +53,54 @@ export const BRAND_CONFIG = {
   SOCIAL_LINKS: CONFIG.SOCIAL_LINKS
 };
 
+export const CONTENT_SECURITY_POLICY =
+  "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; " +
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://esm.sh https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.clarity.ms https://www.googletagmanager.com https://www.google-analytics.com; " +
+  "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; " +
+  "img-src 'self' data: blob: https: https://zxetzqwjaiumqhrpumln.supabase.co https://res.cloudinary.com https://images.unsplash.com; " +
+  "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; " +
+  "frame-src 'self' https://www.google.com https://maps.google.com; " +
+  "frame-ancestors 'self'; " +
+  "connect-src 'self' https: wss: https://zxetzqwjaiumqhrpumln.supabase.co https://www.clarity.ms https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com;";
+
+export const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "SAMEORIGIN",
+  "X-XSS-Protection": "1; mode=block",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+  "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  "Content-Security-Policy": CONTENT_SECURITY_POLICY
+};
+
+export const HTML_SECURITY_HEADERS = {
+  "Content-Type": "text/html; charset=utf-8",
+  ...SECURITY_HEADERS
+};
+
+export const API_SECURITY_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "X-Content-Type-Options": "nosniff",
+  "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload"
+};
+
+export function buildHtmlHeaders(extraHeaders = {}) {
+  return {
+    ...HTML_SECURITY_HEADERS,
+    ...extraHeaders
+  };
+}
+
+export function buildApiHeaders(extraHeaders = {}) {
+  return {
+    ...API_SECURITY_HEADERS,
+    ...extraHeaders
+  };
+}
+
 export function normalizeThai(text) {
   if (text == null) return "";
   return String(text)
@@ -50,7 +111,24 @@ export function normalizeThai(text) {
 
 export function isLocalOrPreviewHost(hostname) {
   const h = String(hostname || "").toLowerCase();
-  return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".netlify.app");
+  if (h === "localhost" || h === "127.0.0.1" || h === "[::1]") return true;
+  // ยกเว้นเฉพาะ Deploy Preview และ Branch Deploy ที่มี "--" (เช่น deploy-preview-12--site.netlify.app)
+  // ส่วนโดเมนหลัก *.netlify.app (เช่น firstmodelhub.netlify.app) ต้อง 301 ไป firstmodelhub.com
+  return h.includes("--") && h.endsWith(".netlify.app");
+}
+
+export function enforceCanonicalDomain(req) {
+  const url = new URL(req.url);
+  if (isLocalOrPreviewHost(url.hostname)) return null;
+
+  const host = url.hostname.toLowerCase();
+  const rawProto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+  const proto = rawProto.split(",")[0].trim().toLowerCase();
+
+  if (host !== CONFIG.PRIMARY_HOST || proto !== "https") {
+    return Response.redirect(`${CONFIG.PRIMARY_DOMAIN}${url.pathname}${url.search}`, 301);
+  }
+  return null;
 }
 
 export const PROVINCE_NAME_MAP = {
@@ -163,7 +241,7 @@ export const MASTER_ZONES = {
   ],
 
   phuket: [
-    // โซนหลัก + โซนชายหาดที่ติดอันดับดีใน Google (แนะนำเพิ่มชื่อโซนให้น้องภูเก็ตใน DB)
+    // โซนหลัก + โซนชายหาดที่ติดอันดับดีใน Google
     { slug: "mueang-phuket", thai: "ตัวเมืองภูเก็ต", match: ["ตัวเมืองภูเก็ต", "เมืองภูเก็ต", "ในเมือง", "ตัวเมือง", "ในตัวเมือง", "ในเมืองภูเก็ต", "ในตัวเมืองภูเก็ต"] },
     { slug: "patong", thai: "ป่าตอง", match: ["ป่าตอง", "บางลา"] },
     { slug: "rawai", thai: "ราไวย์", match: ["ราไวย์"] },
@@ -195,7 +273,7 @@ export const MASTER_ZONES = {
   ],
 
   udonthani: [
-    // โซนหลัก (เพิ่ม "รอบเมือง" เข้า mueang-udon ตามข้อมูลจริงของน้อง) + โซนยอดนิยมใน Google
+    // โซนหลัก + โซนยอดนิยมใน Google
     { slug: "mueang-udon", thai: "ตัวเมืองอุดร", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองอุดร", "ตัวเมืองอุดรธานี", "ในเมืองอุดร", "ในเมืองอุดรธานี", "ในตัวเมืองอุดร", "ในตัวเมืองอุดรธานี", "รอบเมือง"] },
     { slug: "udtown", thai: "UD Town", match: ["ud town", "ยูดีทาวน์", "ยูดี", "udtown", "ud-town"], legacySlugs: ["ud-town"] },
     { slug: "nongprajak", thai: "หนองประจักษ์", match: ["หนองประจักษ์"], legacySlugs: ["nong-prajak"] },
@@ -214,7 +292,7 @@ export const MASTER_ZONES = {
     // โซนหลักที่มีน้องครบทุกคนในลำปาง
     { slug: "mueang-lampang", thai: "ตัวเมืองลำปาง", match: ["ตัวเมือง", "ในเมือง", "ในตัวเมือง", "ตัวเมืองลำปาง", "ในเมืองลำปาง", "ในตัวเมืองลำปาง"], legacySlugs: ["in-mueang", "mueang"] },
 
-    // โซนเก่า/ย่านในเมืองทั้งหมด (รวมถึง เซ็นทรัลลำปาง) -> ส่ง 301 รวมเข้า mueang-lampang
+    // โซนเก่า/ย่านในเมืองทั้งหมด -> ส่ง 301 รวมเข้า mueang-lampang
     { slug: "central-lampang", thai: "เซ็นทรัลลำปาง", match: ["เซ็นทรัลลำปาง", "เซ็นทรัล"], deprecated: true, redirectTo: "mueang-lampang" },
     { slug: "rop-wiang-lampang", thai: "รอบเวียง", match: ["รอบเวียง"], deprecated: true, redirectTo: "mueang-lampang" },
     { slug: "suan-dok", thai: "สวนดอก", match: ["สวนดอก"], deprecated: true, redirectTo: "mueang-lampang" },
@@ -308,6 +386,105 @@ export const MASTER_ZONES = {
   ]
 };
 
+export const LEGACY_PROFILE_REDIRECTS = {
+  "ammie": "/sideline/ammie-127",
+  "น้องammie": "/sideline/ammie-127",
+  "น้องammie-เชียงใหม่": "/sideline/ammie-127",
+  "น้องammie-ตัวเมือง": "/sideline/ammie-127",
+  "แอมมี่-เชียงใหม่": "/sideline/ammie-127",
+  "ammie-chiangmai": "/sideline/ammie-127",
+  "น้องammie-ไซด์ไลน์เชียงใหม่": "/sideline/ammie-127",
+  "ข้าวปุ้น-เชียงใหม่": "/sideline/khawpun-126",
+  "พบกับ-ข้าวปุ้น": "/sideline/khawpun-126",
+  "ข้าวปุ้น-รับงานเอง": "/sideline/khawpun-126",
+  "ใบข้าว-ในลูก": "/sideline/model-48",
+  "ใบข้าว-ในเมือง": "/sideline/model-48",
+  "โอลีฟ-ตัวเมืองอุดร": "/sideline/model-43",
+  "พะแพง-นิมมาน": "/sideline/model-36",
+  "จ๊ะจ๋า-ในเมือง": "/sideline/model-29",
+  "ข้าวปุ้น-นิมมาน": "/sideline/model-37",
+  "ส้มโอ-ในเมือง": "/locations",
+  "แบมแบม-นิมมาน": "/sideline/model-55",
+  "แบมแม-นิมมาน": "/sideline/model-55",
+  "น้ำหวาน-ในเมือง": "/sideline/model-64",
+  "ขนม-ในเมือง": "/sideline/model-21",
+  "โกโก้-ในเมือง": "/sideline/model-42",
+  "เบบี๋-ในเมือง": "/sideline/model-39",
+  "ของขวัญ-นิมมาน": "/sideline/model-17",
+  "เกล-ในเมือง": "/sideline/model-22",
+  "โกโก้-เชียงใหม่": "/sideline/model-46",
+  "อ้ะอาย-สันติธรรม": "/sideline/model-57",
+  "กีตาร์-นิมมาน": "/sideline/model-18",
+  "ไตเติ้ล": "/sideline/model-10",
+  "ป๊อป-เจ็ดยอด": "/sideline/model-14",
+  "ข้าวปุ้น-ในเมือง": "/sideline/model-25",
+  "สมายด์-สันติธรรม": "/sideline/model-74",
+  "การ์ตูน-ลุกณา": "/sideline/model-13",
+  "การ์ตูน-ตัวเมืองเชียงใหม่ใกล้เคียง": "/sideline/model-13",
+  "โรส-นิมมาน": "/sideline/model-15",
+  "แตงกวา-ในเมืองลำปาง": "/sideline/model-44",
+  "ไข่เจียว-ในเมือง": "/sideline/model-49",
+  "แตงกวา-ในเมือง": "/sideline/model-66",
+  "ลูกน้ำ-นิมมาน": "/sideline/model-16",
+  "กุ้กไก่-ในเมือง": "/location/khon-kaen/buengkaennakhon",
+  "กุ๊กไก่-ในเมือง": "/location/khon-kaen/buengkaennakhon",
+  "ข้าวปุ้น-ในรุ่น": "/sideline/model-19",
+  "ข้าวปุ้น-ในตัวเมืองใกล้เคียง": "/sideline/model-19",
+  "ข้าวฟ่าง-นิมมาน": "/sideline/model-35",
+  "น้องโมจิ": "/sideline/model-7",
+  "ของขวัญ-เมืองภูเก็ต": "/sideline/model-33",
+  "ขวัญ-ตัวเมืองภูเก็ต": "/sideline/model-33",
+  "หญิง": "/sideline/model-9",
+  "เบบี๋-ในตัวเมือง": "/sideline/model-12",
+  "เบบี๋-ในตัวเมืองเชียงใหม่ใกล้เคียง": "/sideline/model-12",
+  "ขนมจีน-ในเมือง": "/sideline/model-34",
+  "น้ำอิง-ในเมืองลำปาง": "/sideline/model-45",
+  "เดียร์-ในเมือง": "/sideline/model-50",
+  "มะนาว-เทพ": "/sideline/model-69",
+  "มะนาว-นิมมาน": "/sideline/model-69",
+  "ออย": "/sideline/model-6",
+  "ออมสิน-เซ็นทรัลขอนแก่น": "/sideline/model-31",
+  "เปรี้ยว-เซ็นทรัลอุดร": "/location/udonthani/mueang-udon",
+  "กิ๊ฟ-ในเมือง": "/sideline/model-30",
+  "ฟิล์ม-ในเมือง": "/location/udonthani/mueang-udon",
+  "การ์ตูน-ในเมือง": "/sideline/model-41",
+  "เฟย์-ในเมือง": "/sideline/model-47",
+  "โดนัท-นิมมาน": "/sideline/model-53",
+  "โมอยล์-ในมือ": "/sideline/model-23",
+  "โมอาร์-ในเมือง": "/sideline/model-23",
+  "กุ้กไก่-สันติธรรม": "/location/chiangmai/santitham",
+  "กุ๊กไก่-สันติธรรม": "/location/chiangmai/santitham",
+  "มะนาว-เมืองภูเก็ต": "/sideline/model-75",
+  "ของขวัญ-มาฟล": "/sideline/model-26",
+  "ของขวัญ-ในเมือง": "/sideline/model-26",
+  "บีบี-ในมือ": "/sideline/model-54",
+  "บีบี-ในเมือง": "/sideline/model-54",
+  "หวาน-ตัวมือ": "/sideline/model-80",
+  "หวาน-เมืองภูเก็ต": "/sideline/model-80",
+  "พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai",
+  "model-24": "/location/khon-kaen/buengkaennakhon",
+  "model-27": "/location/udonthani/mueang-udon",
+  "model-28": "/location/udonthani/mueang-udon",
+  "model-32": "/locations",
+  "model-38": "/location/chiangmai/santitham",
+  "obnas-179": "/sideline/bonus-179",
+  "aebmbi-170": "/sideline/bambi-170",
+  "aebmbi-168": "/sideline/bambi-168",
+  "emrisa-167": "/sideline/merisa-167",
+  "emrisa-156": "/sideline/merisa-156",
+  "ephlng-191": "/sideline/pleng-191",
+  "ejiyr-183": "/sideline/jia-183",
+  "efy-efy-172": "/sideline/feyfey-172",
+  "ediyr-139": "/sideline/model-139",
+  "eoingeoy-141": "/sideline/model-141",
+  "aikhejiyw-134": "/sideline/model-134",
+  "aekhth-81": "/sideline/model-81",
+  "aetngom-52": "/sideline/model-52",
+  "aetngkwa-116": "/sideline/model-116",
+  "aekhthti-115": "/sideline/model-115",
+  "emepil-164": "/location/chiangmai"
+};
+
 export function resolveZone(provinceKey, rawZoneSlug) {
   const normProv = normalizeProvKey(provinceKey);
   const zones = MASTER_ZONES[normProv] || [];
@@ -322,14 +499,41 @@ export function resolveZone(provinceKey, rawZoneSlug) {
     const zThaiNorm = normalizeThai(z.thai).toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
     if (zThaiNorm === normalized) return { zone: z, isLegacy: true };
 
-    if (z.match && z.match.some((m) => {
-      const mNorm = normalizeThai(m).toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
-      return mNorm === normalized || mNorm.replace(/\s+/g, "") === noSpace;
-    })) {
+    if (
+      z.match &&
+      z.match.some((m) => {
+        const mNorm = normalizeThai(m).toLowerCase().replace(/[-_\s]+/g, " ").replace(/\.+$/, "").trim();
+        return mNorm === normalized || mNorm.replace(/\s+/g, "") === noSpace;
+      })
+    ) {
       return { zone: z, isLegacy: true };
     }
   }
   return { zone: null, isLegacy: false };
+}
+
+export function thaiDigitsToAscii(str) {
+  const thaiNums = "๐๑๒๓๔๕๖๗๘๙";
+  return String(str || "").replace(/[๐-๙]/g, (d) => String(thaiNums.indexOf(d)));
+}
+
+export function validateReviewContactLeak(rawText) {
+  const cleaned = thaiDigitsToAscii(normalizeThai(rawText || "")).replace(/[\u200B-\u200D\uFEFF]/g, "");
+  const compactDigitsText = cleaned.replace(/(\d)[\s.\-_/()]+(?=\d)/g, "$1");
+
+  const hasUrl =
+    /(?:https?:\/\/|www\.|\b(?:line\.me|lin\.ee|t\.me|wa\.me|bit\.ly)\/|\b[a-z0-9-]{2,}\.(?:com|net|org|me|in|th|co|info|ly|xyz|vip|io|site|club|top|click|cc|gg)\b)/i.test(
+      cleaned
+    );
+  const hasPhone = /(?:(?:\+?66|0)[689]\d{8}|0\d{8,9})/.test(compactDigitsText);
+
+  // บล็อก Line ID ทั้งไทย-อังกฤษ โดยไม่บล็อกคำปกติอย่าง "sideline service", "online chat", "line app"
+  const hasLine =
+    /(?:\b(?:id\s*line|line\s*id|add\s*line)\b[\s:=@-]*[a-z0-9._-]{3,}|\bline\b\s*(?:id|me)?\s*[:=@~]\s*[a-z0-9._-]{3,}|(?:ไอดี\s*ไลน์|ไลน์\s*ไอดี|แอด\s*ไลน์|ทัก\s*ไลน์|ไลน์)\s*(?:มาที่|ไปที่|ที่|ทาง|หา|นะ|ครับ|ค่ะ|:)*\s*[:=@~]?\s*[a-z0-9._-]{3,}|(?:^|[\s(,])@[a-z0-9._-]{3,})/i.test(
+      cleaned
+    );
+
+  return hasUrl || hasPhone || hasLine;
 }
 
 export function sanitizeThaiText(text) {
@@ -406,14 +610,12 @@ export function extractCleanNumber(rate) {
   if (str.includes("ฟรี") || str === "free") return 0;
   if (str.includes("ตกลง") || str.includes("สอบถาม")) return 1500;
 
-  // จับเฉพาะตัวเลขที่ตามด้วย k เช่น "1.5k", "2 k" (ไม่พลาดกับคำว่า ok หรือ bangkok)
   const kMatch = str.match(/(\d+(?:\.\d+)?)\s*k\b/i);
   if (kMatch) {
     const floatVal = parseFloat(kMatch[1]);
     return isNaN(floatVal) || floatVal <= 0 ? 1500 : Math.round(floatVal * 1000);
   }
 
-  // ตัดเครื่องหมายคั่นช่วงราคา (- / () ช่องว่าง) และคอมม่า แล้วดึงตัวเลขชุดแรก
   const pricePart = str.split(/[-–\/\(\s]/)[0].replace(/,/g, "");
   const digitMatch = pricePart.match(/\d+/) || str.replace(/,/g, "").match(/\d+/);
   const num = digitMatch ? parseInt(digitMatch[0], 10) : NaN;
@@ -439,7 +641,6 @@ export function formatLineUrl(rawInput, fallbackAdminLine = CONFIG.DEFAULT_LINE_
     return safeFallback;
   }
 
-  // ถ้ากรอกลิงก์ LINE แบบลืมใส่ https:// (เช่น lin.ee/xxx หรือ line.me/ti/p/xxx) ให้เติมให้ก่อน
   if (/^(?:line\.me|lin\.ee|page\.line\.me)\//i.test(trimmed)) {
     trimmed = `https://${trimmed}`;
   }
@@ -505,7 +706,7 @@ export function matchProfileToZone(p, zoneObj) {
   if (typeof rawTags === "string") {
     try { rawTags = JSON.parse(rawTags); } catch { rawTags = rawTags.split(",").map((s) => s.trim()); }
   }
-  
+
   const tagsStr = Array.isArray(rawTags) ? rawTags.join(" ") : String(rawTags || "");
   const cleanDesc = sanitizeThaiText(p.description || "")
     .replace(/(?:ไม่รับ|งด|ไม่ไป|ไม่สะดวก|ย้ายมาจาก)[^\n,.]*/gi, "");

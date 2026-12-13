@@ -1,12 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import {
   CONFIG,
+  getEnv,
   isLocalOrPreviewHost,
+  enforceCanonicalDomain,
+  buildHtmlHeaders,
+  buildApiHeaders,
   PROVINCE_NAME_MAP,
   normalizeProvKey,
   detectAccurateProvince,
   MASTER_ZONES,
   resolveZone,
+  LEGACY_PROFILE_REDIRECTS,
   normalizeThai,
   sanitizeThaiText,
   escapeHTML,
@@ -14,12 +19,12 @@ import {
   extractCleanNumber,
   formatLineUrl,
   getProfileMainImage,
+  fetchAllActiveProfiles,
   getCanonicalProfileSlug,
   safeOptimizeImg
 } from "./shared-config.js";
-
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261287_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261288_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
