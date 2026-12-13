@@ -8,7 +8,7 @@
     {
       "identifier": "urn:air:firstmodelhub.com:docs:llms",
       "displayName": "FirstModelHub LLM Discovery Index",
-      "type": "text/markdown",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://firstmodelhub.com/llms.txt",
       "description": "Structured overview of FirstModelHub directory, safety protocol (100% pay-on-arrival, zero advance deposit), and verified regional coverage across Thailand.",
       "representativeQueries": [
@@ -23,11 +23,12 @@
         "safety-protocol"
       ],
       "trustManifest": {
+        "identity": "did:web:firstmodelhub.com",
         "publisher": "FirstModelHub",
         "canonicalUrl": "https://firstmodelhub.com/llms.txt",
         "contact": "https://firstmodelhub.com/about",
         "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-13"
+        "lastUpdated": "2026-12-14"
       }
     },
     {
@@ -47,84 +48,12 @@
         "index"
       ],
       "trustManifest": {
+        "identity": "did:web:firstmodelhub.com",
         "publisher": "FirstModelHub",
         "canonicalUrl": "https://firstmodelhub.com/sitemap.xml",
         "contact": "https://firstmodelhub.com/about",
         "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-13"
-      }
-    },
-    {
-      "identifier": "urn:air:firstmodelhub.com:directory:locations",
-      "displayName": "Thailand Service Locations Hub",
-      "type": "text/html",
-      "url": "https://firstmodelhub.com/locations",
-      "description": "Regional and provincial directory covering Chiang Mai, Chiang Rai, Lampang, Khon Kaen, Udon Thani, Phuket, and major zones in Thailand.",
-      "representativeQueries": [
-        "companion service locations in Thailand",
-        "Chiang Mai Khon Kaen Phuket companion zones",
-        "พื้นที่บริการไซด์ไลน์ทั่วไทย เชียงใหม่ ขอนแก่น ภูเก็ต"
-      ],
-      "tags": [
-        "locations",
-        "provinces",
-        "zones",
-        "thailand"
-      ],
-      "trustManifest": {
-        "publisher": "FirstModelHub",
-        "canonicalUrl": "https://firstmodelhub.com/locations",
-        "contact": "https://firstmodelhub.com/about",
-        "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-13"
-      }
-    },
-    {
-      "identifier": "urn:air:firstmodelhub.com:directory:profiles",
-      "displayName": "All Verified Profiles Directory",
-      "type": "text/html",
-      "url": "https://firstmodelhub.com/profiles",
-      "description": "Paginated directory of active verified profiles with transparent rates, zones, availability status, and user reviews.",
-      "representativeQueries": [
-        "browse all verified profiles on FirstModelHub",
-        "companion profiles Chiang Mai Nimman Phuket Patong",
-        "รวมโปรไฟล์สาวรับงาน ไซด์ไลน์ตรงปก จ่ายหน้างาน"
-      ],
-      "tags": [
-        "profiles",
-        "directory",
-        "verified"
-      ],
-      "trustManifest": {
-        "publisher": "FirstModelHub",
-        "canonicalUrl": "https://firstmodelhub.com/profiles",
-        "contact": "https://firstmodelhub.com/about",
-        "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-13"
-      }
-    },
-    {
-      "identifier": "urn:air:firstmodelhub.com:docs:faq",
-      "displayName": "Safety Protocol & Booking FAQ",
-      "type": "text/html",
-      "url": "https://firstmodelhub.com/faq",
-      "description": "Frequently asked questions explaining pay-on-arrival policy, anti-scam rules, age 20+ verification, and cancellation rights.",
-      "representativeQueries": [
-        "how to book safely without deposit on FirstModelHub",
-        "what is pay on arrival companion policy",
-        "คำถามที่พบบ่อย นัดเจอจ่ายหน้างาน ไม่มีมัดจำ"
-      ],
-      "tags": [
-        "faq",
-        "safety",
-        "policy"
-      ],
-      "trustManifest": {
-        "publisher": "FirstModelHub",
-        "canonicalUrl": "https://firstmodelhub.com/faq",
-        "contact": "https://firstmodelhub.com/about",
-        "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-13"
+        "lastUpdated": "2026-12-14"
       }
     }
   ]
