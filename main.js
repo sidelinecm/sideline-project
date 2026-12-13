@@ -2652,9 +2652,10 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
       const hasDistinctZoneTitle = Boolean(primaryZone && primaryZone !== pProvText && !primaryZone.includes(pProvText));
       const zoneTitleParen = hasDistinctZoneTitle ? ` (${primaryZone})` : "";
+      const titleAreaClient = hasDistinctZoneTitle ? `${primaryZone} ${pProvText}` : pProvText;
       const dynamicTitle = isEn
         ? `${displayName}${zoneTitleParen} - VIP Companion in ${pProvText} | FirstModelHub`
-        : `${displayName}${zoneTitleParen} เพื่อนเที่ยวฟิวแฟน${pProvText} จ่ายหน้างาน | FirstModelHub`;
+        : `${displayName} ไซด์ไลน์${titleAreaClient} รับงานฟิวแฟน จ่ายหน้างาน`;
       document.title = dynamicTitle;
 
       const canonicalLink = document.getElementById("canonical-link") || document.querySelector('link[rel="canonical"]');
