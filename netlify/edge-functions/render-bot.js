@@ -23,6 +23,7 @@ import {
   getCanonicalProfileSlug,
   safeOptimizeImg
 } from "./shared-config.js";
+
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
 const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261288_01";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
@@ -49,97 +50,6 @@ function setSafeProfileCache(key, data) {
   }
   PROFILE_PAGE_CACHE.set(key, { ...data, cachedAt: Date.now(), lastAccessed: Date.now() });
 }
-
-const LEGACY_PROFILE_REDIRECTS = {
-  "ammie": "/sideline/ammie-127",
-  "น้องammie": "/sideline/ammie-127",
-  "น้องammie-เชียงใหม่": "/sideline/ammie-127",
-  "น้องammie-ตัวเมือง": "/sideline/ammie-127",
-  "แอมมี่-เชียงใหม่": "/sideline/ammie-127",
-  "ammie-chiangmai": "/sideline/ammie-127",
-  "น้องammie-ไซด์ไลน์เชียงใหม่": "/sideline/ammie-127",
-  "ข้าวปุ้น-เชียงใหม่": "/sideline/khawpun-126",
-  "พบกับ-ข้าวปุ้น": "/sideline/khawpun-126",
-  "ข้าวปุ้น-รับงานเอง": "/sideline/khawpun-126",
-  "ใบข้าว-ในลูก": "/sideline/model-48",
-  "ใบข้าว-ในเมือง": "/sideline/model-48",
-  "โอลีฟ-ตัวเมืองอุดร": "/sideline/model-43",
-  "พะแพง-นิมมาน": "/sideline/model-36",
-  "จ๊ะจ๋า-ในเมือง": "/sideline/model-29",
-  "ข้าวปุ้น-นิมมาน": "/sideline/model-37",
-  "ส้มโอ-ในเมือง": "/locations",
-  "แบมแบม-นิมมาน": "/sideline/model-55",
-  "น้ำหวาน-ในเมือง": "/sideline/model-64",
-  "ขนม-ในเมือง": "/sideline/model-21",
-  "โกโก้-ในเมือง": "/sideline/model-42",
-  "เบบี๋-ในเมือง": "/sideline/model-39",
-  "ของขวัญ-นิมมาน": "/sideline/model-17",
-  "เกล-ในเมือง": "/sideline/model-22",
-  "โกโก้-เชียงใหม่": "/sideline/model-46",
-  "อ้ะอาย-สันติธรรม": "/sideline/model-57",
-  "กีตาร์-นิมมาน": "/sideline/model-18",
-  "ไตเติ้ล": "/sideline/model-10",
-  "ป๊อป-เจ็ดยอด": "/sideline/model-14",
-  "ข้าวปุ้น-ในเมือง": "/sideline/model-25",
-  "สมายด์-สันติธรรม": "/sideline/model-74",
-  "การ์ตูน-ลุกณา": "/sideline/model-13",
-  "การ์ตูน-ตัวเมืองเชียงใหม่ใกล้เคียง": "/sideline/model-13",
-  "โรส-นิมมาน": "/sideline/model-15",
-  "แตงกวา-ในเมืองลำปาง": "/sideline/model-44",
-  "ไข่เจียว-ในเมือง": "/sideline/model-49",
-  "แตงกวา-ในเมือง": "/sideline/model-66",
-  "ลูกน้ำ-นิมมาน": "/sideline/model-16",
-  "กุ้กไก่-ในเมือง": "/location/khon-kaen/buengkaennakhon",
-  "ข้าวปุ้น-ในรุ่น": "/sideline/model-19",
-  "ข้าวปุ้น-ในตัวเมืองใกล้เคียง": "/sideline/model-19",
-  "ข้าวฟ่าง-นิมมาน": "/sideline/model-35",
-  "น้องโมจิ": "/sideline/model-7",
-  "ของขวัญ-เมืองภูเก็ต": "/sideline/model-33",
-  "หญิง": "/sideline/model-9",
-  "เบบี๋-ในตัวเมือง": "/sideline/model-12",
-  "เบบี๋-ในตัวเมืองเชียงใหม่ใกล้เคียง": "/sideline/model-12",
-  "ขนมจีน-ในเมือง": "/sideline/model-34",
-  "น้ำอิง-ในเมืองลำปาง": "/sideline/model-45",
-  "เดียร์-ในเมือง": "/sideline/model-50",
-  "มะนาว-เทพ": "/sideline/model-69",
-  "มะนาว-นิมมาน": "/sideline/model-69",
-  "ออย": "/sideline/model-6",
-  "ออมสิน-เซ็นทรัลขอนแก่น": "/sideline/model-31",
-  "เปรี้ยว-เซ็นทรัลอุดร": "/location/udonthani/mueang-udon",
-  "กิ๊ฟ-ในเมือง": "/sideline/model-30",
-  "ฟิล์ม-ในเมือง": "/location/udonthani/mueang-udon",
-  "การ์ตูน-ในเมือง": "/sideline/model-41",
-  "เฟย์-ในเมือง": "/sideline/model-47",
-  "โดนัท-นิมมาน": "/sideline/model-53",
-  "โมอยล์-ในมือ": "/sideline/model-23",
-  "โมอาร์-ในเมือง": "/sideline/model-23",
-  "กุ้กไก่-สันติธรรม": "/location/chiangmai/santitham",
-  "มะนาว-เมืองภูเก็ต": "/sideline/model-75",
-  "ของขวัญ-มาฟล": "/sideline/model-26",
-  "ของขวัญ-ในเมือง": "/sideline/model-26",
-  "บีบี-ในมือ": "/sideline/model-54",
-  "บีบี-ในเมือง": "/sideline/model-54",
-  "หวาน-ตัวมือ": "/sideline/model-80",
-  "หวาน-เมืองภูเก็ต": "/sideline/model-80",
-  "พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai",
-  "model-24": "/location/khon-kaen/buengkaennakhon",
-  "model-27": "/location/udonthani/mueang-udon",
-  "model-28": "/location/udonthani/mueang-udon",
-  "model-32": "/locations",
-  "model-38": "/location/chiangmai/santitham",
-  "obnas-179": "/sideline/bonus-179",
-  "aebmbi-170": "/sideline/bambi-170",
-  "aebmbi-168": "/sideline/bambi-168",
-  "emrisa-167": "/sideline/merisa-167",
-  "emrisa-156": "/sideline/merisa-156",
-  "ephlng-191": "/sideline/pleng-191",
-  "ejiyr-183": "/sideline/jia-183",
-  "efy-efy-172": "/sideline/feyfey-172",
-  "ขวัญ-ตัวเมืองภูเก็ต": "/sideline/model-33",
-  "กุ๊กไก่-ในเมือง": "/location/khon-kaen/buengkaennakhon",
-  "กุ๊กไก่-สันติธรรม": "/location/chiangmai/santitham",
-  "emepil-164": "/location/chiangmai"
-};
 
 const MUEANG_ZONE_BY_PROVINCE = {
   chiangmai: "kumueang",
@@ -172,7 +82,7 @@ function getRealTimeAgo(dateInput) {
 }
 
 function getProfileActualDate(dateInput) {
-  let d = (dateInput && !isNaN(new Date(dateInput).getTime())) ? new Date(dateInput) : new Date();
+  let d = dateInput && !isNaN(new Date(dateInput).getTime()) ? new Date(dateInput) : new Date();
   const now = Date.now();
   if (d.getTime() > now) d = new Date(now);
   const bkk = new Date(d.getTime() + 7 * 60 * 60 * 1000);
@@ -189,25 +99,29 @@ function generateSrcSet(imagePath) {
   if (!img400.includes("res.cloudinary.com")) return "";
   return `${img400} 400w, ${img600} 600w`;
 }
+
 function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = {}) {
   displayName = normalizeThai(displayName);
   provinceName = normalizeThai(provinceName);
   zone = normalizeThai(zone);
-  let rawPersonalDesc = sanitizeThaiText(p.description || "")
+  const rawPersonalDesc = sanitizeThaiText(p.description || "")
     .replace(/เรทราคา|รายละเอียดค่ะ|1500\/1/gi, "")
     .replace(/[͡➴˚˳*•ㅅ•づ♡]+/g, "")
     .trim();
 
-  const speechText = (rawPersonalDesc.length >= 8)
-    ? rawPersonalDesc
-    : `สวัสดีค่ะ ${displayName} สแตนด์บายในโซน${zone} (${provinceName}) ทักมาสอบถามคิวนัดหมายได้เลยค่ะ`;
+  const speechText =
+    rawPersonalDesc.length >= 8
+      ? rawPersonalDesc
+      : `สวัสดีค่ะ ${displayName} สแตนด์บายในโซน${zone} (${provinceName}) ทักมาสอบถามคิวนัดหมายได้เลยค่ะ`;
 
   const pId = Number(p.id) || 1;
   const rawTagsList = Array.isArray(p.styleTags)
     ? p.styleTags
-    : (Array.isArray(p.style_tags)
-        ? p.style_tags
-        : (typeof p.style_tags === "string" ? p.style_tags.split(",") : []));
+    : Array.isArray(p.style_tags)
+      ? p.style_tags
+      : typeof p.style_tags === "string"
+        ? p.style_tags.split(",")
+        : [];
   const cleanTags = rawTagsList.map((t) => sanitizeThaiText(String(t).replace(/^#+/, ""))).filter(Boolean);
   const rawTags = cleanTags.join(" ").toLowerCase();
 
@@ -226,16 +140,26 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
   ];
   const locationText = locList[pId % locList.length];
 
-  const tagsPillsHtml = cleanTags.length > 0
-    ? `<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-        ${cleanTags.slice(0, 5).map((t) => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; border: 1px solid rgba(124, 58, 237, 0.16); padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;">#${escapeHTML(t)}</span>`).join("")}
+  const tagsPillsHtml =
+    cleanTags.length > 0
+      ? `<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+        ${cleanTags
+          .slice(0, 5)
+          .map(
+            (t) =>
+              `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; border: 1px solid rgba(124, 58, 237, 0.16); padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;">#${escapeHTML(t)}</span>`
+          )
+          .join("")}
       </div>`
-    : "";
+      : "";
 
   const cleanZoneShort = normalizeThai(extra.primaryZone || zone || "").split(/[,/]/)[0].trim();
-  const zoneTextPhrase = cleanZoneShort && cleanZoneShort !== provinceName
-    ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(cleanZoneShort) ? cleanZoneShort : `โซน${cleanZoneShort}`)
-    : `ใน${provinceName}`;
+  const zoneTextPhrase =
+    cleanZoneShort && cleanZoneShort !== provinceName
+      ? /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(cleanZoneShort)
+        ? cleanZoneShort
+        : `โซน${cleanZoneShort}`
+      : `ใน${provinceName}`;
   const statsPart = extra.stats ? ` สัดส่วน ${escapeHTML(extra.stats)}` : "";
   const ratePart = extra.rateNumber ? ` เรทเริ่มต้น ${Number(extra.rateNumber).toLocaleString()}.-` : "";
 
@@ -271,23 +195,26 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
 }
 
 export default async (req, context) => {
+  const domainRedirect = enforceCanonicalDomain(req);
+  if (domainRedirect) return domainRedirect;
+
   const url = new URL(req.url);
-
+  const method = (req.method || "GET").toUpperCase();
   const isLocal = isLocalOrPreviewHost(url.hostname);
-  const rawProto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
-  const proto = rawProto.split(",")[0].trim().toLowerCase();
-
-  if (!isLocal) {
-    if (proto !== "https" || url.hostname !== "firstmodelhub.com") {
-      return Response.redirect(`https://firstmodelhub.com${url.pathname}${url.search}`, 301);
-    }
-  }
+  const redirectOrigin = isLocal ? url.origin : SITE_DOMAIN;
 
   if (url.pathname === "/api/clear-profile-cache") {
+    if (!["GET", "POST"].includes(method)) {
+      return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+        status: 405,
+        headers: buildApiHeaders({ "Allow": "GET, POST", "Cache-Control": "no-store" })
+      });
+    }
+
     let secret = url.searchParams.get("secret") || req.headers.get("x-purge-secret") || "";
     let skipCdn = url.searchParams.get("skipCdn") === "1";
 
-    if (req.method === "POST") {
+    if (method === "POST") {
       try {
         const body = await req.json();
         if (!secret) secret = String(body?.pin || body?.secret || "").trim();
@@ -295,7 +222,7 @@ export default async (req, context) => {
       } catch (_) {}
     }
 
-    const adminPin = Deno.env.get("ADMIN_PIN") || "";
+    const adminPin = getEnv("ADMIN_PIN");
     if (secret && ((CONFIG.PURGE_SECRET && secret === CONFIG.PURGE_SECRET) || (adminPin && secret === adminPin))) {
       PROFILE_PAGE_CACHE.clear();
       SETTINGS_CACHE = { map: null, cachedAt: 0 };
@@ -303,9 +230,9 @@ export default async (req, context) => {
       GLOBAL_PROFILE_VERSION = `v_${Date.now()}`;
 
       let cdnPurged = false;
-      const netlifyToken = Deno.env.get("NETLIFY_AUTH_TOKEN");
-      const netlifySiteId = Deno.env.get("NETLIFY_SITE_ID");
-      const netlifySiteSlug = Deno.env.get("NETLIFY_SITE_SLUG");
+      const netlifyToken = getEnv("NETLIFY_AUTH_TOKEN");
+      const netlifySiteId = getEnv("NETLIFY_SITE_ID");
+      const netlifySiteSlug = getEnv("NETLIFY_SITE_SLUG");
 
       if (!skipCdn && netlifyToken && (netlifySiteId || netlifySiteSlug)) {
         try {
@@ -330,32 +257,33 @@ export default async (req, context) => {
         }
       }
 
-      return new Response(JSON.stringify({
-        success: true,
-        cdnPurged,
-        skipCdn,
-        message: cdnPurged
-          ? "⚡ ล้างแคชโปรไฟล์ระดับ Edge และ CDN ทั่วโลกสำเร็จ 100%!"
-          : "⚡ ล้างแคชโปรไฟล์ Edge สำเร็จ",
-        version: GLOBAL_PROFILE_VERSION
-      }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store, no-cache, must-revalidate",
-          "Netlify-CDN-Cache-Control": "no-store"
+      return new Response(
+        JSON.stringify({
+          success: true,
+          cdnPurged,
+          skipCdn,
+          message: cdnPurged
+            ? "⚡ ล้างแคชโปรไฟล์ระดับ Edge และ CDN ทั่วโลกสำเร็จ 100%!"
+            : "⚡ ล้างแคชโปรไฟล์ Edge สำเร็จ",
+          version: GLOBAL_PROFILE_VERSION
+        }),
+        {
+          status: 200,
+          headers: buildApiHeaders({
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Netlify-CDN-Cache-Control": "no-store"
+          })
         }
-      });
+      );
     }
 
     await new Promise((r) => setTimeout(r, 400));
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
+      headers: buildApiHeaders({
         "Cache-Control": "no-store",
         "Netlify-CDN-Cache-Control": "no-store"
-      }
+      })
     });
   }
 
@@ -364,44 +292,79 @@ export default async (req, context) => {
     return context.next();
   }
 
-  let rawSlug = "";
-  try {
-    rawSlug = decodeURIComponent(segments[segments.length - 1]).trim();
-  } catch {
-    rawSlug = String(segments[segments.length - 1] || "").trim();
+  if (!["GET", "HEAD"].includes(method)) {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: {
+        "Allow": "GET, HEAD",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow"
+      }
+    });
   }
 
-  if (["province", "category", "search", "app", "profiles"].includes(rawSlug.toLowerCase())) {
-    return context.next();
+  const decodeSeg = (val) => {
+    try {
+      return decodeURIComponent(String(val || "")).trim();
+    } catch {
+      return String(val || "").trim();
+    }
+  };
+
+  const firstSubSeg = decodeSeg(segments[1]);
+  if (firstSubSeg.toLowerCase() === "province" && segments[2]) {
+    const provTarget = normalizeProvKey(decodeSeg(segments[2]));
+    return Response.redirect(`${redirectOrigin}/location/${encodeURIComponent(provTarget || "chiangmai")}`, 301);
   }
 
-  if (!rawSlug || rawSlug === "*" || rawSlug.length > 120) {
+  const rawSlug = decodeSeg(segments[segments.length - 1]);
+  const rawSlugLower = rawSlug.toLowerCase();
+
+  if (rawSlug === "*" || rawSlugLower === "profiles") {
+    return Response.redirect(`${redirectOrigin}/profiles`, 301);
+  }
+
+  if (["province", "category", "search", "app"].includes(rawSlugLower)) {
     return new Response("404 Not Found", {
       status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
+  if (!rawSlug || rawSlug.length > 120) {
+    return new Response("404 Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store"
+      }
     });
   }
 
   const legacyTarget = LEGACY_PROFILE_REDIRECTS[normalizeThai(rawSlug).toLowerCase()];
   if (legacyTarget) {
-    return Response.redirect(`${SITE_DOMAIN}${legacyTarget}`, 301);
+    return Response.redirect(`${redirectOrigin}${legacyTarget}`, 301);
   }
 
   const isForceRefresh = Boolean(
-    CONFIG.PURGE_SECRET && (
-      url.searchParams.get("refresh") === CONFIG.PURGE_SECRET ||
-      url.searchParams.get("secret") === CONFIG.PURGE_SECRET
-    )
+    CONFIG.PURGE_SECRET &&
+      (url.searchParams.get("refresh") === CONFIG.PURGE_SECRET ||
+        url.searchParams.get("secret") === CONFIG.PURGE_SECRET)
   );
   const cacheKey = url.pathname;
   const cachedPage = PROFILE_PAGE_CACHE.get(cacheKey);
-  const isRamExpired = cachedPage && (Date.now() - (cachedPage.cachedAt || 0) > RAM_CACHE_TTL_MS);
+  const isRamExpired = cachedPage && Date.now() - (cachedPage.cachedAt || 0) > RAM_CACHE_TTL_MS;
 
   if (!isForceRefresh && cachedPage && !isRamExpired && cachedPage.version === GLOBAL_PROFILE_VERSION) {
     cachedPage.lastAccessed = Date.now();
     PROFILE_PAGE_CACHE.delete(cacheKey);
     PROFILE_PAGE_CACHE.set(cacheKey, cachedPage);
-    return new Response(cachedPage.html, { headers: cachedPage.headers });
+    return new Response(method === "HEAD" ? null : cachedPage.html, { headers: cachedPage.headers });
   }
 
   try {
@@ -409,29 +372,25 @@ export default async (req, context) => {
     const now = Date.now();
 
     const numericIdMatch = rawSlug.match(/-(\d+)$/) || (/^\d+$/.test(rawSlug) && [null, rawSlug]);
-    const safeNumericId = (numericIdMatch && numericIdMatch[1] && numericIdMatch[1].length <= 9 && Number(numericIdMatch[1]) > 0)
-      ? numericIdMatch[1]
-      : null;
+    const safeNumericId =
+      numericIdMatch && numericIdMatch[1] && numericIdMatch[1].length <= 9 && Number(numericIdMatch[1]) > 0
+        ? numericIdMatch[1]
+        : null;
 
-    const needSettings = isForceRefresh || !SETTINGS_CACHE.map || (now - SETTINGS_CACHE.cachedAt > RAM_CACHE_TTL_MS);
-    const needRelatedPool = isForceRefresh || !RELATED_POOL_CACHE.list || (now - RELATED_POOL_CACHE.cachedAt > RAM_CACHE_TTL_MS);
+    const needSettings = isForceRefresh || !SETTINGS_CACHE.map || now - SETTINGS_CACHE.cachedAt > RAM_CACHE_TTL_MS;
+    const needRelatedPool = isForceRefresh || !RELATED_POOL_CACHE.list || now - RELATED_POOL_CACHE.cachedAt > RAM_CACHE_TTL_MS;
+    const slugLookups = rawSlug === rawSlugLower ? [rawSlug] : [rawSlug, rawSlugLower];
 
     const [bySlugRes, byIdRes, settingsRes, relPoolRes] = await Promise.all([
-      supabase.from("profiles").select("*").eq("slug", rawSlug).order("active", { ascending: false }).limit(2),
-      safeNumericId
-        ? supabase.from("profiles").select("*").eq("id", safeNumericId).limit(1)
-        : Promise.resolve({ data: [] }),
-      needSettings
-        ? supabase.from("site_settings").select("key, value")
-        : Promise.resolve(null),
+      supabase.from("profiles").select("*").in("slug", slugLookups).order("active", { ascending: false }).limit(2),
+      safeNumericId ? supabase.from("profiles").select("*").eq("id", safeNumericId).limit(1) : Promise.resolve({ data: [] }),
+      needSettings ? supabase.from("site_settings").select("key, value") : Promise.resolve(null),
       needRelatedPool
-        ? supabase
-            .from("profiles")
-            .select("id, name, slug, imagePath, galleryPaths, location, provinceKey, provinceThai, description, isfeatured, active, created_at")
-            .eq("active", true)
-            .order("isfeatured", { ascending: false })
-            .order("created_at", { ascending: false })
-            .limit(500)
+        ? fetchAllActiveProfiles(
+            supabase,
+            "id, name, slug, imagePath, galleryPaths, location, provinceKey, provinceThai, description, isfeatured, active, created_at",
+            5000
+          )
         : Promise.resolve(null)
     ]);
 
@@ -458,47 +417,67 @@ export default async (req, context) => {
     const bySlugRow = Array.isArray(bySlugRes?.data) ? bySlugRes.data[0] : bySlugRes?.data;
     const byIdRow = Array.isArray(byIdRes?.data) ? byIdRes.data[0] : byIdRes?.data;
 
-    const foundRecord = (bySlugRow?.active ? bySlugRow : null) ||
-                        (byIdRow?.active ? byIdRow : null) ||
-                        bySlugRow ||
-                        byIdRow ||
-                        null;
+    const foundRecord =
+      (bySlugRow?.active ? bySlugRow : null) ||
+      (byIdRow?.active ? byIdRow : null) ||
+      bySlugRow ||
+      byIdRow ||
+      null;
 
     if (!foundRecord) {
       return new Response("404 Not Found", {
         status: 404,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" }
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Robots-Tag": "noindex, nofollow",
+          "Cache-Control": "no-store"
+        }
       });
     }
 
     if (!foundRecord.active) {
       const fallbackProvKey = detectAccurateProvince(foundRecord);
-      return Response.redirect(`${SITE_DOMAIN}/location/${fallbackProvKey}`, 302);
+      const hasActiveInProv = (RELATED_POOL_CACHE.list || []).some(
+        (rp) => detectAccurateProvince(rp) === fallbackProvKey && Boolean(getProfileMainImage(rp))
+      );
+      const fallbackDest = hasActiveInProv ? `/location/${fallbackProvKey}` : "/locations";
+      return Response.redirect(`${redirectOrigin}${fallbackDest}`, 302);
     }
 
     const profile = foundRecord;
 
-    // ดึงรีวิวที่ผ่านการอนุมัติแล้ว (approved) ใน 1 คิวรีเดียว (ลดโหลด DB ครึ่งหนึ่ง)
-    const { data: allApprovedReviews, count: exactRevCount } = await supabase
-      .from("profile_reviews")
-      .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at", { count: "exact" })
-      .eq("profile_id", profile.id)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    const ratingPool = Array.isArray(allApprovedReviews) ? allApprovedReviews : [];
-    const ssrReviewsList = ratingPool.slice(0, 10);
-    const ssrReviewCount = exactRevCount ?? ratingPool.length;
-    const ssrReviewAvg = ratingPool.length > 0
-      ? (ratingPool.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratingPool.length).toFixed(1)
-      : "5.0";
-
     const trueCanonicalSlug = getCanonicalProfileSlug(profile);
     const canonicalPath = `/sideline/${encodeURIComponent(trueCanonicalSlug)}`;
     if (segments.length !== 2 || rawSlug !== trueCanonicalSlug || url.pathname.endsWith("/")) {
-      return Response.redirect(`${SITE_DOMAIN}${canonicalPath}`, 301);
+      return Response.redirect(`${redirectOrigin}${canonicalPath}`, 301);
     }
+
+    const [reviewsListRes, reviewRatingsRes] = await Promise.all([
+      supabase
+        .from("profile_reviews")
+        .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
+        .eq("profile_id", profile.id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabase
+        .from("profile_reviews")
+        .select("rating", { count: "exact" })
+        .eq("profile_id", profile.id)
+        .eq("status", "approved")
+        .limit(1000)
+    ]);
+
+    const ssrReviewsList = Array.isArray(reviewsListRes?.data) ? reviewsListRes.data : [];
+    const ratingPool =
+      Array.isArray(reviewRatingsRes?.data) && reviewRatingsRes.data.length > 0
+        ? reviewRatingsRes.data
+        : ssrReviewsList;
+    const ssrReviewCount = reviewRatingsRes?.count ?? ratingPool.length;
+    const ssrReviewAvg =
+      ratingPool.length > 0
+        ? (ratingPool.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratingPool.length).toFixed(1)
+        : "5.0";
 
     const provinceKey = detectAccurateProvince(profile);
     const cleanProvinceKey = provinceKey.replace(/[-_]/g, "");
@@ -538,7 +517,9 @@ export default async (req, context) => {
     }
 
     const displayName = `น้อง${normalizeThai((profile.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`;
-    const provinceNameThai = normalizeThai(profile.provinceThai || PROVINCE_NAME_MAP[provinceKey] || PROVINCE_NAME_MAP[cleanProvinceKey] || "เชียงใหม่");
+    const provinceNameThai = normalizeThai(
+      profile.provinceThai || PROVINCE_NAME_MAP[provinceKey] || PROVINCE_NAME_MAP[cleanProvinceKey] || "เชียงใหม่"
+    );
     const provinceHubUrl = `/location/${provinceKey}`;
 
     const allSameProvince = relatedProfiles.every((rp) => {
@@ -549,41 +530,53 @@ export default async (req, context) => {
       ? `น้องๆ แนะนำเพิ่มเติมในจังหวัด${escapeHTML(provinceNameThai)}`
       : `น้องๆ แนะนำเพิ่มเติม`;
 
-    const relatedCardsHtml = relatedProfiles.length > 0 ? `
+    const relatedCardsHtml =
+      relatedProfiles.length > 0
+        ? `
       <section style="margin-top: 1.5rem; border-top: 1px solid rgba(124, 58, 237, 0.12); padding-top: 1.25rem;">
         <h2 style="color: #7C3AED; font-size: 13.5px; font-weight: 900; margin: 0 0 10px 0; text-align: center;">${relatedHeadingText}</h2>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-          ${relatedProfiles.map((rp) => {
-            const rpName = `น้อง${escapeHTML(normalizeThai((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")))}`;
-            const rpSlug = encodeURIComponent(getCanonicalProfileSlug(rp));
-            const rpImg = safeOptimizeImg(getProfileMainImage(rp) || "", "related");
-            const rpProvKey = detectAccurateProvince(rp);
-            const rpProvName = normalizeThai(rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai);
-            return `
+          ${relatedProfiles
+            .map((rp) => {
+              const rpName = `น้อง${escapeHTML(normalizeThai((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")))}`;
+              const rpSlug = encodeURIComponent(getCanonicalProfileSlug(rp));
+              const rpImg = safeOptimizeImg(getProfileMainImage(rp) || "", "related");
+              const rpProvKey = detectAccurateProvince(rp);
+              const rpProvName = normalizeThai(rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai);
+              return `
               <a href="/sideline/${rpSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); display: block; text-align: center; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
                 <img src="${rpImg}" alt="${rpName} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="240" height="300" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
                 <div style="padding: 6px 2px; font-size: 11px; font-weight: 800; color: #140F22;">${rpName}</div>
               </a>
             `;
-          }).join("")}
+            })
+            .join("")}
         </div>
       </section>
-    ` : "";
+    `
+        : "";
 
     let rawGallery = profile.images || profile.photos || profile.galleryPaths || profile.gallery_paths || profile.gallery || [];
     if (typeof rawGallery === "string") {
       const trimmedGal = rawGallery.trim();
       if (trimmedGal.startsWith("[")) {
-        try { rawGallery = JSON.parse(trimmedGal); } catch (_) { rawGallery = []; }
+        try {
+          rawGallery = JSON.parse(trimmedGal);
+        } catch (_) {
+          rawGallery = [];
+        }
       } else if (trimmedGal.startsWith("http") || trimmedGal.startsWith("/")) {
-        rawGallery = trimmedGal.split(/[\r\n]+|,\s*(?=https?:\/\/|\/)/).map((s) => s.trim()).filter(Boolean);
+        rawGallery = trimmedGal
+          .split(/[\r\n]+|,\s*(?=https?:\/\/|\/)/)
+          .map((s) => s.trim())
+          .filter(Boolean);
       } else {
         rawGallery = [];
       }
     }
 
     const validGalleryUrls = (Array.isArray(rawGallery) ? rawGallery : [])
-      .map((img) => (typeof img === "object" && img !== null ? (img.url || img.src || img.imagePath || "") : String(img || "")))
+      .map((img) => (typeof img === "object" && img !== null ? img.url || img.src || img.imagePath || "" : String(img || "")))
       .map((s) => s.trim())
       .filter((s) => s && (s.startsWith("http") || s.startsWith("/")) && !s.includes("firstmodelhub.webp"));
 
@@ -596,31 +589,46 @@ export default async (req, context) => {
     const ogImageSocial = safeOptimizeImg(rawImage, "og");
     const heroSrcSet = generateSrcSet(rawImage);
 
-    const uniqueGallery = [...new Set([rawImage, ...validGalleryUrls].filter((s) => s && (s.startsWith("http") || s.startsWith("/")) && !s.includes("firstmodelhub.webp")))];
+    const uniqueGallery = [
+      ...new Set(
+        [rawImage, ...validGalleryUrls].filter(
+          (s) => s && (s.startsWith("http") || s.startsWith("/")) && !s.includes("firstmodelhub.webp")
+        )
+      )
+    ];
 
-    const galleryThumbnailsHtml = uniqueGallery.length > 1 ? `
+    const galleryThumbnailsHtml =
+      uniqueGallery.length > 1
+        ? `
       <div class="profile-gallery-strip" id="profile-gallery-strip" style="display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch;">
-        ${uniqueGallery.map((imgUrl, i) => `
+        ${uniqueGallery
+          .map(
+            (imgUrl, i) => `
           <button type="button" class="thumb-slot ${i === 0 ? "active" : ""}" data-full-src="${safeOptimizeImg(imgUrl, 600)}" style="padding: 0; width: 62px; height: 80px; border-radius: 10px; overflow: hidden; flex-shrink: 0; cursor: pointer; border: 2px solid ${i === 0 ? "#7C3AED" : "transparent"}; box-shadow: 0 2px 8px rgba(0,0,0,0.06); background: none;">
            <img src="${safeOptimizeImg(imgUrl, "galleryThumb")}" alt="${escapeHTML(displayName)} รูปที่ ${i + 1}" width="62" height="80" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy">
           </button>
-        `).join("")}
+        `
+          )
+          .join("")}
       </div>
-    ` : "";
+    `
+        : "";
 
     const rawLineInput = (profile.line_id || profile.line || profile.lineId || profile.line_url || "").trim();
     const lineId = formatLineUrl(rawLineInput, liveAdminLine);
 
-    const rawAgeDigits = profile.age && !["-", "0", "ไม่ระบุ"].includes(String(profile.age).trim())
-      ? String(profile.age).replace(/\D/g, "")
-      : "";
+    const rawAgeDigits =
+      profile.age && !["-", "0", "ไม่ระบุ"].includes(String(profile.age).trim())
+        ? String(profile.age).replace(/\D/g, "")
+        : "";
     const parsedAgeNum = parseInt(rawAgeDigits, 10);
-    const cleanAge = (!isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65) ? String(parsedAgeNum) : "";
+    const cleanAge = !isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65 ? String(parsedAgeNum) : "";
     const ageDisplay = cleanAge ? `${cleanAge} ปี` : "20+ ปี";
 
-    const cleanHeight = profile.height && !["-", "0", "ไม่ระบุ"].includes(String(profile.height).trim())
-      ? String(profile.height).replace(/\D/g, "")
-      : "";
+    const cleanHeight =
+      profile.height && !["-", "0", "ไม่ระบุ"].includes(String(profile.height).trim())
+        ? String(profile.height).replace(/\D/g, "")
+        : "";
     const heightDisplay = cleanHeight ? `${cleanHeight} ซม.` : "";
 
     const parsedDbWeight = parseInt(String(profile.weight || "").replace(/\D/g, ""), 10);
@@ -634,16 +642,17 @@ export default async (req, context) => {
       const cup = (profile.cup_size || profile.cupSize || profile.cup || "").toString().toUpperCase().trim();
       if (bust && waist && hips) return `${bust}${cup}-${waist}-${hips}`;
 
-      const dbStats = (profile.stats && !["-", "0", "ไม่ระบุ"].includes(String(profile.stats).trim()))
-        ? String(profile.stats).trim()
-        : "";
+      const dbStats =
+        profile.stats && !["-", "0", "ไม่ระบุ"].includes(String(profile.stats).trim())
+          ? String(profile.stats).trim()
+          : "";
       if (dbStats) return dbStats;
       const fullText = `${profile.description || ""} ${profile.slogan || ""} ${profile.quote || ""}`;
       const match = fullText.match(/(\d{2,3}[A-Za-z]?\s*[-–]\s*\d{2}\s*[-–]\s*\d{2})/);
-      return (match && match[1]) ? match[1].replace(/\s+/g, "") : "";
+      return match && match[1] ? match[1].replace(/\s+/g, "") : "";
     })();
 
-    const cleanProvince = escapeHTML(provinceNameThai);
+    const rawProvinceName = provinceNameThai;
     const rawLoc = sanitizeThaiText(profile.location || "");
 
     const firstLocSegment = rawLoc
@@ -655,39 +664,50 @@ export default async (req, context) => {
 
     const provZones = MASTER_ZONES[provinceKey] || [];
     let extractedZone = firstLocSegment;
-    const cityPrefixRegex = new RegExp(`^(?:ในตัวเมือง|ตัวเมือง|ในเมือง)(?:${cleanProvince})?(?:\\s+|$)`, "i");
+    const escapedRegexProv = rawProvinceName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const cityPrefixRegex = new RegExp(`^(?:ในตัวเมือง|ตัวเมือง|ในเมือง)(?:${escapedRegexProv})?(?:\\s+|$)`, "i");
     if (cityPrefixRegex.test(extractedZone)) {
       const afterCityPrefix = extractedZone.replace(cityPrefixRegex, "").trim();
-      if (afterCityPrefix && afterCityPrefix !== cleanProvince) {
+      if (afterCityPrefix && afterCityPrefix !== rawProvinceName) {
         const matchedFirstZone = provZones.find(
           (z) => !z.deprecated && z.match.some((m) => afterCityPrefix.toLowerCase().includes(m.toLowerCase()))
         );
         extractedZone = matchedFirstZone ? matchedFirstZone.thai : afterCityPrefix.split(/\s+/)[0];
       } else {
-        extractedZone = `ในเมือง${cleanProvince}`;
+        extractedZone = `ในเมือง${rawProvinceName}`;
       }
     }
 
-    const hasDistinctZone = Boolean(
-      extractedZone &&
-      extractedZone !== cleanProvince &&
-      extractedZone !== `ตัวเมือง${cleanProvince}` &&
-      extractedZone !== `ในตัวเมือง${cleanProvince}`
-    ) || /^(ในเมือง|ตัวเมือง|ในตัวเมือง)/.test(firstLocSegment);
+    const hasDistinctZone =
+      Boolean(
+        extractedZone &&
+          extractedZone !== rawProvinceName &&
+          extractedZone !== `ตัวเมือง${rawProvinceName}` &&
+          extractedZone !== `ในตัวเมือง${rawProvinceName}`
+      ) || /^(ในเมือง|ตัวเมือง|ในตัวเมือง)/.test(firstLocSegment);
 
-    const primaryZone = extractedZone || cleanProvince;
+    const primaryZone = extractedZone || rawProvinceName;
 
-    const cleanZoneKey = primaryZone.trim().replace(/[\r\n\t]+/g, "").replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "");
+    const cleanZoneKey = primaryZone
+      .trim()
+      .replace(/[\r\n\t]+/g, "")
+      .replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "");
     const zoneKeyLower = cleanZoneKey.toLowerCase();
     let matchedSlugPart = "";
     let resolvedZoneObj = resolveZone(provinceKey, cleanZoneKey).zone;
 
     if (!resolvedZoneObj) {
       const searchNoDot = zoneKeyLower.replace(/\./g, "");
-      resolvedZoneObj = provZones.find((z) =>
-        z.thai.replace(/\.+$/, "").toLowerCase() === zoneKeyLower ||
-        z.match.some((m) => m.replace(/\.+$/, "").toLowerCase() === zoneKeyLower || m.replace(/\.+$/, "").toLowerCase() === searchNoDot)
-      ) || null;
+      resolvedZoneObj =
+        provZones.find(
+          (z) =>
+            z.thai.replace(/\.+$/, "").toLowerCase() === zoneKeyLower ||
+            z.match.some(
+              (m) =>
+                m.replace(/\.+$/, "").toLowerCase() === zoneKeyLower ||
+                m.replace(/\.+$/, "").toLowerCase() === searchNoDot
+            )
+        ) || null;
     }
 
     if (!resolvedZoneObj && ["ในเมือง", "ตัวเมือง", "ในตัวเมือง"].includes(zoneKeyLower)) {
@@ -713,7 +733,7 @@ export default async (req, context) => {
     const zoneHubUrl = hasValidZoneSlug ? `/location/${provinceKey}/${matchedSlugPart}` : provinceHubUrl;
 
     const localizedZone = profile.location ? sanitizeThaiText(profile.location) : "ในเมือง";
-   const naturalDesc = generateDynamicPersonaDesc(profile, displayName, cleanProvince, localizedZone, {
+    const naturalDesc = generateDynamicPersonaDesc(profile, displayName, rawProvinceName, localizedZone, {
       primaryZone,
       stats,
       rateNumber
@@ -721,68 +741,86 @@ export default async (req, context) => {
 
     const actualDateText = getProfileActualDate(profile.updated_at || profile.created_at);
     const zoneParen = hasDistinctZone ? ` (${primaryZone})` : "";
-    const isRedundantCityZone = primaryZone === `ในเมือง${cleanProvince}` || primaryZone === `ตัวเมือง${cleanProvince}`;
-    const cleanZonePhrase = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(primaryZone) ? primaryZone : `โซน${primaryZone}`;
-    const zoneLabel = hasDistinctZone
-      ? (isRedundantCityZone ? ` (ในตัวเมือง)` : ` ${cleanZonePhrase}`)
-      : "";
+    const isRedundantCityZone = primaryZone === `ในเมือง${rawProvinceName}` || primaryZone === `ตัวเมือง${rawProvinceName}`;
+    const cleanZonePhrase = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(primaryZone)
+      ? primaryZone
+      : `โซน${primaryZone}`;
+    const zoneLabel = hasDistinctZone ? (isRedundantCityZone ? ` (ในตัวเมือง)` : ` ${cleanZonePhrase}`) : "";
     const statsSnippet = stats ? ` สัดส่วน ${stats}` : "";
     const currentCleanName = normalizeThai((profile.name || "").trim().replace(/^(น้อง\s?)+/gi, "")).toLowerCase();
     const hasSameNameInProv = (RELATED_POOL_CACHE.list || []).some(
-      (rp) => String(rp.id) !== String(profile.id) &&
+      (rp) =>
+        String(rp.id) !== String(profile.id) &&
         detectAccurateProvince(rp) === provinceKey &&
         normalizeThai((rp.name || "").trim().replace(/^(น้อง\s?)+/gi, "")).toLowerCase() === currentCleanName
     );
     const dupSuffix = hasSameNameInProv ? (stats ? ` สัดส่วน ${stats}` : ` #${profile.id}`) : "";
 
     const titleArea = hasDistinctZone
-      ? (primaryZone.includes(cleanProvince) ? primaryZone : `${primaryZone} ${cleanProvince}`)
-      : cleanProvince;
-    const profileSeoH1 = `${displayName} ไซด์ไลน์${cleanProvince}${zoneParen}${dupSuffix} รับงานฟิวแฟน`;
+      ? primaryZone.includes(rawProvinceName)
+        ? primaryZone
+        : `${primaryZone} ${rawProvinceName}`
+      : rawProvinceName;
+    const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen}${dupSuffix} รับงานฟิวแฟน`;
     const pageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
-    const metaDescription = `โปรไฟล์ ${displayName} ไซด์ไลน์รับงาน${cleanProvince}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- เพื่อนเที่ยวฟิวแฟน รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
+    const metaDescription = `โปรไฟล์ ${displayName} ไซด์ไลน์รับงาน${rawProvinceName}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- เพื่อนเที่ยวฟิวแฟน รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
 
-    const rawDateCandidate = (profile.updated_at && !isNaN(new Date(profile.updated_at).getTime()))
-      ? new Date(profile.updated_at)
-      : ((profile.created_at && !isNaN(new Date(profile.created_at).getTime()))
+    const rawDateCandidate =
+      profile.updated_at && !isNaN(new Date(profile.updated_at).getTime())
+        ? new Date(profile.updated_at)
+        : profile.created_at && !isNaN(new Date(profile.created_at).getTime())
           ? new Date(profile.created_at)
-          : new Date());
+          : new Date();
     const clampedDate = rawDateCandidate.getTime() > now ? new Date(now) : rawDateCandidate;
     const isoUpdatedTime = clampedDate.toISOString();
     const realTimeText = getRealTimeAgo(clampedDate.getTime());
 
     const currentAvail = (profile.availability || "").trim();
-    const isBusy = ["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว"].some((s) => currentAvail.toLowerCase().includes(s));
-    const isOnlineNow = (currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน") || (!isBusy && Boolean(currentAvail));
+    const isBusy = ["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว"].some((s) =>
+      currentAvail.toLowerCase().includes(s)
+    );
+    const isOnlineNow = currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน" || (!isBusy && Boolean(currentAvail));
     const realStatusText = currentAvail || (isOnlineNow ? "พร้อมรับงาน" : "สอบถามคิว");
-    const statusDotColor = (currentAvail === "สอบถามคิว" || !isOnlineNow) ? "#F59E0B" : "#059669";
+    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#059669";
 
     const cleanHeightNum = cleanHeight ? parseInt(cleanHeight, 10) : 0;
     const cleanWeightNum = hasValidWeight ? parsedDbWeight : 0;
-    const activeBreadcrumbText = `ไซด์ไลน์${cleanProvince}`;
+    const activeBreadcrumbText = `ไซด์ไลน์${rawProvinceName}`;
 
     const heightWeightText = [heightDisplay, weightDisplay].filter(Boolean).join(" / ");
     const specTilesHtml = `
-      ${stats ? `
+      ${
+        stats
+          ? `
       <div class="fmh-spec-tile">
           <span class="fmh-spec-tile-label">สัดส่วน</span>
           <strong class="fmh-spec-tile-val">${escapeHTML(stats)}</strong>
-      </div>` : ""}
-      ${heightWeightText ? `
+      </div>`
+          : ""
+      }
+      ${
+        heightWeightText
+          ? `
       <div class="fmh-spec-tile">
-          <span class="fmh-spec-tile-label">${heightDisplay && weightDisplay ? "สูง / น้ำหนัก" : (heightDisplay ? "ส่วนสูง" : "น้ำหนัก")}</span>
+          <span class="fmh-spec-tile-label">${heightDisplay && weightDisplay ? "สูง / น้ำหนัก" : heightDisplay ? "ส่วนสูง" : "น้ำหนัก"}</span>
           <strong class="fmh-spec-tile-val" style="white-space: nowrap; font-size: clamp(11.5px, 3.2vw, 13px);">${escapeHTML(heightWeightText)}</strong>
-      </div>` : ""}
-      ${ageDisplay ? `
+      </div>`
+          : ""
+      }
+      ${
+        ageDisplay
+          ? `
       <div class="fmh-spec-tile">
           <span class="fmh-spec-tile-label">อายุ</span>
           <strong class="fmh-spec-tile-val">${escapeHTML(ageDisplay)}</strong>
-      </div>` : ""}
+      </div>`
+          : ""
+      }
      <div class="fmh-spec-tile">
           <span class="fmh-spec-tile-label">พิกัดบริการ</span>
           <a href="${zoneHubUrl}" style="color: #7C3AED; font-weight: 800; font-size: 11.5px; text-decoration: none;">
-            ${hasDistinctZone ? `${escapeHTML(cleanProvince)} (${escapeHTML(primaryZone)})` : escapeHTML(cleanProvince)} &rarr;
+            ${hasDistinctZone ? `${escapeHTML(rawProvinceName)} (${escapeHTML(primaryZone)})` : escapeHTML(rawProvinceName)} &rarr;
           </a>
       </div>
     `;
@@ -802,7 +840,9 @@ export default async (req, context) => {
       <section class="profile-faq-section" style="margin-top: 1.5rem; border-top: 1px solid rgba(124, 58, 237, 0.12); padding-top: 1.25rem;">
         <h2 style="color: #7C3AED; font-size: 13.5px; font-weight: 900; margin: 0 0 10px 0; text-align: center;">❓ ข้อมูลการนัดพบ${escapeHTML(displayName)}</h2>
         <div style="display: flex; flex-direction: column; gap: 8px;">
-          ${profileFaqs.map((f) => `
+          ${profileFaqs
+            .map(
+              (f) => `
             <details style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
               <summary style="padding: 10px 14px; font-size: 12.5px; font-weight: 800; color: #140F22; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none;">
                 <span>Q: ${escapeHTML(f.q)}</span>
@@ -812,12 +852,13 @@ export default async (req, context) => {
                 ${escapeHTML(f.a)}
               </div>
             </details>
-          `).join("")}
+          `
+            )
+            .join("")}
         </div>
       </section>
     `;
 
-    
     const formatZoneLabelText = (name) => {
       const clean = String(name || "").trim();
       return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
@@ -861,37 +902,40 @@ export default async (req, context) => {
     }
 
     const schemaPlaceText = hasDistinctZone
-      ? `${stripHTML(formatZoneLabelText(primaryZone))} ${stripHTML(cleanProvince)}`
-      : `${stripHTML(cleanProvince)}`;
+      ? `${stripHTML(formatZoneLabelText(primaryZone))} ${stripHTML(rawProvinceName)}`
+      : `${stripHTML(rawProvinceName)}`;
 
-   
-    const reviewRatingData = (ssrReviewCount > 0) ? {
-      "@type": "AggregateRating",
-      "ratingValue": String(ssrReviewAvg),
-      "reviewCount": Number(ssrReviewCount),
-      "bestRating": "5",
-      "worstRating": "1"
-    } : null;
-
-    const reviewItemsSchema = (ssrReviewsList && ssrReviewsList.length > 0)
-      ? ssrReviewsList.slice(0, 5).map((r) => ({
-          "@type": "Review",
-          "author": {
-            "@type": "Person",
-            "name": stripHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")
-          },
-          "datePublished": r.created_at
-            ? new Date(r.created_at).toISOString().split("T")[0]
-            : isoUpdatedTime.split("T")[0],
-          "reviewBody": stripHTML(r.comment || "ประทับใจ ตรงปก"),
-          "reviewRating": {
-            "@type": "Rating",
-            "ratingValue": String(Number(r.rating) || 5),
+    const reviewRatingData =
+      ssrReviewCount > 0
+        ? {
+            "@type": "AggregateRating",
+            "ratingValue": String(ssrReviewAvg),
+            "reviewCount": Number(ssrReviewCount),
             "bestRating": "5",
             "worstRating": "1"
           }
-        }))
-      : null;
+        : null;
+
+    const reviewItemsSchema =
+      ssrReviewsList && ssrReviewsList.length > 0
+        ? ssrReviewsList.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            "author": {
+              "@type": "Person",
+              "name": stripHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")
+            },
+            "datePublished": r.created_at
+              ? new Date(r.created_at).toISOString().split("T")[0]
+              : isoUpdatedTime.split("T")[0],
+            "reviewBody": stripHTML(r.comment || "ประทับใจ ตรงปก"),
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": String(Number(r.rating) || 5),
+              "bestRating": "5",
+              "worstRating": "1"
+            }
+          }))
+        : null;
 
     const offerNode = {
       "@type": "Offer",
@@ -931,7 +975,7 @@ export default async (req, context) => {
       "alternateName": `${stripHTML(displayName)} ${CONFIG.BRAND_NAME}`,
       "gender": "https://schema.org/Female",
       "jobTitle": "เพื่อนเที่ยวฟิวแฟน",
-      "description": `${stripHTML(displayName)} ไซด์ไลน์รับงาน${stripHTML(cleanProvince)} สแตนด์บาย${schemaPlaceText}${stats ? ` สัดส่วน ${stripHTML(stats)}` : ""} ฟิวแฟน นัดพบตัวจริงจ่ายหน้างาน`,
+      "description": `${stripHTML(displayName)} ไซด์ไลน์รับงาน${stripHTML(rawProvinceName)} สแตนด์บาย${schemaPlaceText}${stats ? ` สัดส่วน ${stripHTML(stats)}` : ""} ฟิวแฟน นัดพบตัวจริงจ่ายหน้างาน`,
       "image": {
         "@type": "ImageObject",
         "@id": `${canonicalUrl}#image`,
@@ -951,7 +995,7 @@ export default async (req, context) => {
           "@type": "PostalAddress",
           "streetAddress": stripHTML(primaryZone),
           "addressLocality": stripHTML(primaryZone),
-          "addressRegion": stripHTML(cleanProvince),
+          "addressRegion": stripHTML(rawProvinceName),
           "addressCountry": "TH"
         }
       }
@@ -1018,8 +1062,9 @@ export default async (req, context) => {
         }
       ]
     };
-
-    const robotsTag = hasRealMainImage
+    
+    const allowIndexing = hasRealMainImage && !isLocal;
+    const robotsTag = allowIndexing
       ? '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
       : '<meta name="robots" content="noindex, follow">';
 
@@ -1047,9 +1092,10 @@ export default async (req, context) => {
 
     <link rel="preload" href="/fonts/prompt-v11-latin_thai-regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
-    ${heroSrcSet
-      ? `<link rel="preload" as="image" href="${heroImageSmall}" imagesrcset="${heroSrcSet}" imagesizes="(max-width: 680px) calc(100vw - 2rem), 648px" fetchpriority="high">`
-      : `<link rel="preload" as="image" href="${heroImageSmall}" fetchpriority="high">`
+    ${
+      heroSrcSet
+        ? `<link rel="preload" as="image" href="${heroImageSmall}" imagesrcset="${heroSrcSet}" imagesizes="(max-width: 680px) calc(100vw - 2rem), 648px" fetchpriority="high">`
+        : `<link rel="preload" as="image" href="${heroImageSmall}" fetchpriority="high">`
     }
 
     <style>
@@ -1069,8 +1115,8 @@ export default async (req, context) => {
       }
     </style>
 
-    <link rel="modulepreload" href="/main.js?v=${GLOBAL_PROFILE_VERSION}">
-<link rel="stylesheet" href="/styles.css?v=${GLOBAL_PROFILE_VERSION}">
+    <link rel="modulepreload" href="/main.js?v=${ASSET_VERSION}">
+<link rel="stylesheet" href="/styles.css?v=${ASSET_VERSION}">
 
    
   <link rel="icon" href="/images/favicon.ico" sizes="any">
@@ -1168,7 +1214,7 @@ export default async (req, context) => {
           </div> 
          <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;">
             <i class="fas fa-arrow-left" style="flex-shrink: 0;"></i>
-            <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zoneLinkLabel) ? ` ${escapeHTML(zoneLinkLabel)}` : `โซน${escapeHTML(zoneLinkLabel)}`) : `${escapeHTML(cleanProvince)}`}</span>
+            <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zoneLinkLabel) ? ` ${escapeHTML(zoneLinkLabel)}` : `โซน${escapeHTML(zoneLinkLabel)}`) : `${escapeHTML(rawProvinceName)}`}</span>
           </a>
         </header>
       <script>
@@ -1203,7 +1249,6 @@ export default async (req, context) => {
              if (!sourcePath) {
   try { sourcePath = sessionStorage.getItem("fmh_last_list_path") || ""; } catch (_) {}
 }
-// ถ้าไม่มีประวัติเก่า (มาจาก Google) ให้ Fallback กลับไปยังโซนของน้องคนนั้นทันที
 if (!sourcePath) {
   sourcePath = "${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}";
 }
@@ -1254,10 +1299,14 @@ if (!sourcePath) {
             <li><a href="/" style="color: #475569; text-decoration: none;">หน้าแรก</a></li>
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
             <li><a href="${provinceHubUrl}" style="color: #7C3AED; text-decoration: none; font-weight: 600;">${escapeHTML(activeBreadcrumbText)}</a></li>
-            ${hasValidZoneSlug ? `
+            ${
+              hasValidZoneSlug
+                ? `
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
             <li><a href="${zoneHubUrl}" style="color: #7C3AED; text-decoration: none; font-weight: 600;">${escapeHTML(formatZoneLabelText(zoneLinkLabel))}</a></li>
-            ` : ""}
+            `
+                : ""
+            }
             <li style="color: #64748B;" aria-hidden="true">&raquo;</li>
             <li aria-current="page"><span style="color: #140F22; font-weight: 700;">${escapeHTML(displayName)}</span></li>
           </ol>
@@ -1267,7 +1316,7 @@ if (!sourcePath) {
             <article class="interactive-card fmh-bento-card">
               <section class="fmh-profile-hero">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
-                      <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} ไซด์ไลน์${hasDistinctZone ? escapeHTML(primaryZone) : ""} รับงาน${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
+                      <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} ไซด์ไลน์${hasDistinctZone ? escapeHTML(primaryZone) : ""} รับงาน${escapeHTML(rawProvinceName)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     ${galleryThumbnailsHtml}
                 </section>
@@ -1296,7 +1345,7 @@ if (!sourcePath) {
                 </div>
 
                 <section class="fmh-rates-box">
-                    <h2 style="color: #7C3AED; text-align: center; font-weight: 900; font-size: 13.5px; margin: 0 0 10px 0;">💰 อัตราค่าบริการ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(cleanProvince)}${hasDistinctZone ? ` (${escapeHTML(primaryZone)})` : ""}</h2>
+                    <h2 style="color: #7C3AED; text-align: center; font-weight: 900; font-size: 13.5px; margin: 0 0 10px 0;">💰 อัตราค่าบริการ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(rawProvinceName)}${hasDistinctZone ? ` (${escapeHTML(primaryZone)})` : ""}</h2>
                     <div class="fmh-rates-grid">
                       <div class="fmh-rate-col">
                         <div class="time-label">1 ชม.</div>
@@ -1337,7 +1386,7 @@ if (!sourcePath) {
 
                <section class="profile-bio-wrapper" style="margin-top: 1.25rem; margin-bottom: 1.25rem;">
                   <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0 0 8px 0;">
-                    ข้อมูลส่วนตัวของ${escapeHTML(displayName)} — รับงาน${escapeHTML(cleanProvince)}${hasDistinctZone ? ` ${escapeHTML(primaryZone)}` : ""}
+                    ข้อมูลส่วนตัวของ${escapeHTML(displayName)} — รับงาน${escapeHTML(rawProvinceName)}${hasDistinctZone ? ` ${escapeHTML(primaryZone)}` : ""}
                   </h2>
                   ${naturalDesc}
                 </section>
@@ -1348,11 +1397,15 @@ if (!sourcePath) {
                     <div>
                       <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0;">⭐ รีวิวจากผู้ใช้บริการจริง</h2>
                       <div id="reviewsSummaryText">
-                        ${ssrReviewCount > 0 ? `
+                        ${
+                          ssrReviewCount > 0
+                            ? `
                           <span style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${ssrReviewAvg}</strong> / 5.0 (${ssrReviewCount} รีวิว)</span>
-                        ` : `
+                        `
+                            : `
                           <span style="font-size: 11px; color: #059669; font-weight: 700;">✓ ยืนยันตัวตนแล้ว • ร่วมแชร์ประสบการณ์คนแรก</span>
-                        `}
+                        `
+                        }
                       </div>
                     </div>
                     <button type="button" data-action="open-review-modal" data-profile-id="${profile.id}" data-profile-name="${escapeHTML(displayName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
@@ -1360,30 +1413,42 @@ if (!sourcePath) {
                     </button>
                   </div>
                   <div id="reviewsListContainer">
-                    ${ssrReviewsList.length === 0 ? `
+                    ${
+                      ssrReviewsList.length === 0
+                        ? `
                       <p style="font-size: 12px; color: #64748B; text-align: center; margin: 10px 0;">มีประสบการณ์นัดพบกับ${escapeHTML(displayName)}? ร่วมแบ่งปันความประทับใจเป็นคนแรกได้เลยค่ะ ✨</p>
-                    ` : ssrReviewsList.map(r => {
-                      const rTags = Array.isArray(r.tags) ? r.tags : [];
-                      return `
+                    `
+                        : ssrReviewsList
+                            .map((r) => {
+                              const rTags = Array.isArray(r.tags) ? r.tags : [];
+                              const rStars = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+                              return `
                       <div style="background: #FAF8FD; border: 1.5px solid rgba(124, 58, 237, 0.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                           <strong style="color: #140F22; font-size: 12.5px;">${escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}</strong>
-                          <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}</span>
+                          <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(rStars)}${"☆".repeat(5 - rStars)}</span>
                         </div>
-                        ${rTags.length ? `
+                        ${
+                          rTags.length
+                            ? `
                           <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
-                            ${rTags.map(t => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${escapeHTML(String(t || "").replace(/[\uFE0F\u200D]/g, "").trim())}</span>`).join("")}
+                            ${rTags.map((t) => `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 700;">#${escapeHTML(String(t || "").replace(/[\uFE0F\u200D]/g, "").trim())}</span>`).join("")}
                           </div>
-                        ` : ""}
+                        `
+                            : ""
+                        }
                         <p style="font-size: 12px; color: #334155; line-height: 1.5; margin: 0 0 6px 0;">${escapeHTML(r.comment || "")}</p>
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #64748B;">
                           <span>${r.created_at ? new Date(r.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }) : "เมื่อเร็วๆ นี้"}</span>
-                          <button type="button" onclick="window.likeHelpfulReview('${r.id}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
-                            👍 มีประโยชน์ (${r.helpful_count || 0})
+                          <button type="button" onclick="window.likeHelpfulReview('${escapeHTML(String(r.id))}', this)" style="background: none; border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 100px; padding: 2px 8px; color: #6D28D9; font-size: 10.5px; font-weight: 700; cursor: pointer;">
+                            👍 มีประโยชน์ (${Number(r.helpful_count) || 0})
                           </button>
                         </div>
                       </div>
-                    `; }).join("")}
+                    `;
+                            })
+                            .join("")
+                    }
                   </div>
                 </section>
                 
@@ -1440,7 +1505,7 @@ if (!sourcePath) {
         } catch (_) {}
       };
     </script>
-    <script type="module" src="/main.js?v=${GLOBAL_PROFILE_VERSION}"></script>
+    <script type="module" src="/main.js?v=${ASSET_VERSION}"></script>
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
@@ -1453,11 +1518,15 @@ if (!sourcePath) {
           <i class="fas fa-share-alt" style="font-size: 15px;"></i>
         </button>
       </div>
-${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
+${
+  lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "")
+    ? `
       <a href="${escapeHTML(liveAdminLine)}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px;">
         <i class="fas fa-headset" style="color: #7C3AED;"></i>
         <span>ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span></span>
-      </a>` : ""}
+      </a>`
+    : ""
+}
     </div>
 <div id="fmhReviewModal" class="fmh-review-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" aria-hidden="true" inert style="display: none;" data-nosnippet>
   <div class="fmh-review-modal-box">
@@ -1528,7 +1597,7 @@ ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
       if ('serviceWorker' in navigator) {
     
         window.addEventListener('load', function() {
-          const CURRENT_SW_VER = '${GLOBAL_PROFILE_VERSION}';
+          const CURRENT_SW_VER = '${ASSET_VERSION}';
           navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER).catch(function() {});
         });
       }
@@ -1537,25 +1606,19 @@ ${lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "") ? `
 </body>
 </html>`;
 
-    const responseHeaders = {
-      "Content-Type": "text/html; charset=utf-8",
+    const responseHeaders = buildHtmlHeaders({
       "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=refresh",
       "ETag": `"${GLOBAL_PROFILE_VERSION}-${profile.id}-${clampedDate.getTime()}"`,
-      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
-      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY",
-      "X-XSS-Protection": "1; mode=block",
-      "Referrer-Policy": "strict-origin-when-cross-origin"
-    };
+      ...(!allowIndexing ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
+    });
 
     const cleanHtmlResponse = htmlResponse.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
     if (!isForceRefresh) {
       setSafeProfileCache(cacheKey, { html: cleanHtmlResponse, headers: responseHeaders, version: GLOBAL_PROFILE_VERSION });
     }
-    return new Response(cleanHtmlResponse, { headers: responseHeaders });
+    return new Response(method === "HEAD" ? null : cleanHtmlResponse, { headers: responseHeaders });
   } catch (err) {
     console.error("Profile rendering error:", err);
     return context.next();
