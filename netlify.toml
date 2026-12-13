@@ -94,23 +94,11 @@
 # ========================================================
 # EDGE FUNCTIONS (Single Source of Truth สำหรับ Routing)
 # ========================================================
+
 [[edge_functions]]
   function = "domain-redirect"
   path = "/*"
-  excludedPath = [
-    "/images/*",
-    "/fonts/*",
-    "/*.css",
-    "/*.js",
-    "/sw.js",
-    "/manifest.webmanifest",
-    "/robots.txt",
-    "/ads.txt",
-    "/llms.txt",
-    "/ai-catalog.json",
-    "/.well-known/*",
-    "/offline.html"
-  ]
+
 
 [[edge_functions]]
   function = "sitemap"

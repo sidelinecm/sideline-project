@@ -1,17 +1,7 @@
 # ========================================================
-# 0. Domain-Level & Protocol Redirects (ต้องอยู่บนสุดเสมอ)
-# ========================================================
-https://sidelinechiangmai.netlify.app/*  https://firstmodelhub.com/:splat  301!
-http://sidelinechiangmai.netlify.app/*   https://firstmodelhub.com/:splat  301!
-https://firstmodelhub.netlify.app/*      https://firstmodelhub.com/:splat  301!
-http://firstmodelhub.netlify.app/*       https://firstmodelhub.com/:splat  301!
-https://www.firstmodelhub.com/*          https://firstmodelhub.com/:splat  301!
-http://www.firstmodelhub.com/*           https://firstmodelhub.com/:splat  301!
-http://firstmodelhub.com/*               https://firstmodelhub.com/:splat  301!
-
-# ========================================================
 # 1. กฎ Query Parameter สำหรับ /profiles.html, /profiles และ / (Fallback)
 # ========================================================
+
 /profiles.html  province=chiangrai  /location/chiangrai  301!
 /profiles.html  province=lampang    /location/lampang    301!
 /profiles.html  province=khon-kaen  /location/khon-kaen  301!
