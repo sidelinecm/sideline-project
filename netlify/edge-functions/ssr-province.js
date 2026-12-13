@@ -1222,6 +1222,9 @@ export default async (req, context) => {
       "/พิกัดและพื้นที่บริการไซด์ไลน์เชียงใหม่": "/location/chiangmai"
     };
 
+    // ========================================================
+    // 1. ดักหน้า Legacy URL แบบตรงตัว (Exact Redirects)
+    // ========================================================
     if (LEGACY_EXACT_REDIRECTS[decodedPath]) {
       return Response.redirect(`${redirectOrigin}${LEGACY_EXACT_REDIRECTS[decodedPath]}`, 301);
     }
@@ -1242,11 +1245,12 @@ export default async (req, context) => {
       return `/location/${normProv}/${zone.slug}`;
     };
 
-    // 🟢 4. ดักจับ Query String ?province=, ?zone=, เส้นทาง /province/, และ Slug เก่าให้จบใน 1 Hop
     const segments = decodedPath.split("/").filter(Boolean);
     const rawZoneQuery = url.searchParams.get("zone")?.replace(/[\r\n\t]+/g, " ").trim();
 
-    // 4.1 ถ้ามี ?province= -> 301 ไป /location/จังหวัด (หรือ /location/จังหวัด/โซน ถ้ามี ?zone= มาด้วย)
+    // ========================================================
+    // 2. ดัก Query String ?province= และ ?zone=
+    // ========================================================
     const qProvince = url.searchParams.get("province")?.trim();
     if (qProvince) {
       const normProv = normalizeProvKey(qProvince);
@@ -1259,7 +1263,7 @@ export default async (req, context) => {
       return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
-    // 4.2 ถ้าเข้าผ่าน /province/... -> 301 ไป /location/... (รองรับ deprecated ในต่อเดียว)
+    // 2.1 เข้าผ่าน /province/... -> 301 ไป /location/...
     if (segments[0] === "province" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
       const targetPath = segments[2]
@@ -1268,14 +1272,16 @@ export default async (req, context) => {
       return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
-    // 4.3 ถ้ามี ?zone= บนหน้า /location/จังหวัด -> 301 ไป /location/จังหวัด/โซน
+    // 2.2 มี ?zone= บน /location/จังหวัด -> 301 ไป /location/จังหวัด/โซน
     if (rawZoneQuery && segments[0] === "location" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
       const targetPath = getZoneRedirectTarget(normProv, rawZoneQuery);
       return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
-    // 4.4 จัดการ Canonical ของโซนและจังหวัดใน /location/*
+    // ========================================================
+    // 3. จัดการ Canonical ของโซนและจังหวัดใน /location/*
+    // ========================================================
     if (segments[0] === "location" && segments[1]) {
       const rawProv = segments[1];
       const normProv = normalizeProvKey(rawProv);
@@ -1304,7 +1310,33 @@ export default async (req, context) => {
       }
     }
 
-    // 🟢 5. ปรับตัวพิมพ์ใหญ่-เล็ก และตัด Trailing Slash ก่อนเข้า BYPASS_ROUTES (กัน static 404 เช่น /About/ หรือ /Index-En)
+    // ========================================================
+    // 4. แก้ปัญหาบั๊ก /profiles?page=1 วนลูป (301 Loop FIX)
+    // ต้องดักก่อน Trailing Slash Check เพื่อไม่ให้ Netlify พ่วง ?page=1 กลับมา
+    // ========================================================
+    if (cleanPath === "/profiles") {
+      const pageParam = url.searchParams.get("page");
+      if (pageParam !== null && /^0*1$/.test(pageParam.trim())) {
+        const cleanUrl = new URL(url.toString());
+        cleanUrl.searchParams.delete("page");
+        const remainingQuery = cleanUrl.searchParams.toString();
+        const finalLocation = remainingQuery
+          ? `${redirectOrigin}/profiles?${remainingQuery}`
+          : `${redirectOrigin}/profiles`;
+
+        return new Response(null, {
+          status: 301,
+          headers: {
+            "Location": finalLocation,
+            "Cache-Control": "public, max-age=86400"
+          }
+        });
+      }
+    }
+
+    // ========================================================
+    // 5. ปรับ Case และตัด Trailing Slash (เช่น /Profiles/ -> /profiles)
+    // ========================================================
     const decodedOriginalPath = (() => {
       try { return decodeURIComponent(url.pathname); } catch (_) { return url.pathname; }
     })();
@@ -1312,6 +1344,9 @@ export default async (req, context) => {
       return Response.redirect(`${redirectOrigin}${cleanPath}${url.search}`, 301);
     }
 
+    // ========================================================
+    // 6. ข้ามเส้นทาง Static Pages (Bypass Routes)
+    // ========================================================
     const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations", "/index-en"];
     if (BYPASS_ROUTES.some((p) => cleanPath === p || cleanPath.startsWith(p + "/"))) {
       return await context.next();
@@ -1337,20 +1372,18 @@ export default async (req, context) => {
       return await context.next();
     }
 
-    // 🟢 6. ตรวจ RAM Cache ระดับ Edge
+    // ========================================================
+    // 7. ตรวจ RAM Cache ระดับ Edge
+    // ========================================================
     const isForceRefresh = Boolean(
       CONFIG.PURGE_SECRET && (
         url.searchParams.get("refresh") === CONFIG.PURGE_SECRET ||
         url.searchParams.get("secret") === CONFIG.PURGE_SECRET
       )
     );
-    const rawPageEarly = url.searchParams.get("page");
-if (cleanPath === "/profiles" && rawPageEarly !== null && /^0*1$/.test(rawPageEarly.trim())) {
-  return Response.redirect(`${redirectOrigin}/profiles`, 301);
-}
 
-const pageQuery = cleanPath === "/profiles" ? (url.searchParams.get("page") || "") : "";
-const cacheKey = `GET:${decodedPath}${pageQuery ? `?page=${pageQuery}` : ""}`;
+    const pageQuery = cleanPath === "/profiles" ? (url.searchParams.get("page") || "") : "";
+    const cacheKey = `GET:${decodedPath}${pageQuery ? `?page=${pageQuery}` : ""}`;
 
     const cachedPage = PAGE_CACHE.get(cacheKey);
     const isRamExpired = cachedPage && (Date.now() - (cachedPage.cachedAt || 0) > RAM_CACHE_TTL_MS);
@@ -1361,6 +1394,9 @@ const cacheKey = `GET:${decodedPath}${pageQuery ? `?page=${pageQuery}` : ""}`;
       return new Response(method === "HEAD" ? null : cachedPage.html, { headers: cachedPage.headers });
     }
 
+    // ========================================================
+    // 8. ดึงข้อมูล Supabase และเตรียมเรนเดอร์หน้าเว็บ
+    // ========================================================
     const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 
     const isEnglishHome = cleanPath === "/index-en";
