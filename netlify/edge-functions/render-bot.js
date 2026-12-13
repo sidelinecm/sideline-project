@@ -184,7 +184,8 @@ function generateSrcSet(imagePath) {
   if (!img400.includes("res.cloudinary.com")) return "";
   return `${img400} 400w, ${img600} 600w`;
 }
-function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = {}) {  displayName = norfunctionmalizeThai(displayName);
+function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = {}) {
+  displayName = normalizeThai(displayName);
   provinceName = normalizeThai(provinceName);
   zone = normalizeThai(zone);
   let rawPersonalDesc = sanitizeThaiText(p.description || "")
@@ -707,7 +708,11 @@ export default async (req, context) => {
     const zoneHubUrl = hasValidZoneSlug ? `/location/${provinceKey}/${matchedSlugPart}` : provinceHubUrl;
 
     const localizedZone = profile.location ? sanitizeThaiText(profile.location) : "ในเมือง";
-    const naturalDesc = generateDynamicPersonaDesc(profile, displayName, cleanProvince, localizedZone);
+   const naturalDesc = generateDynamicPersonaDesc(profile, displayName, cleanProvince, localizedZone, {
+      primaryZone,
+      stats,
+      rateNumber
+    });
 
     const actualDateText = getProfileActualDate(profile.updated_at || profile.created_at);
     const zoneParen = hasDistinctZone ? ` (${primaryZone})` : "";
