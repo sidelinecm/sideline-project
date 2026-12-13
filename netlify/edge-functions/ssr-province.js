@@ -2505,8 +2505,8 @@ finalHtml = finalHtml.replace(
 
     const dynamicHeroDesc = isNational
       ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">คัดสรรโปรไฟล์ยืนยันตัวตนตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีโอนมัดจำ</p>`
-      : (zoneSlug
-          ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} รูปจริงตรงปก นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`
+     : (zoneSlug
+          ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(zoneHeroPhrase)} ไซด์ไลน์${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} ฟิวแฟน รูปจริงตรงปก นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`
           : `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(provinceNameThai)} รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`);
 
     finalHtml = finalHtml.replace(/<div class="hero-description-inset">[\s\S]*?<\/div>/i, `<div class="hero-description-inset">${dynamicHeroDesc}</div>`);

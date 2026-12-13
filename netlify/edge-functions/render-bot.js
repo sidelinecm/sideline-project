@@ -184,9 +184,7 @@ function generateSrcSet(imagePath) {
   if (!img400.includes("res.cloudinary.com")) return "";
   return `${img400} 400w, ${img600} 600w`;
 }
-
-function generateDynamicPersonaDesc(p, displayName, provinceName, zone) {
-  displayName = normalizeThai(displayName);
+function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = {}) {  displayName = norfunctionmalizeThai(displayName);
   provinceName = normalizeThai(provinceName);
   zone = normalizeThai(zone);
   let rawPersonalDesc = sanitizeThaiText(p.description || "")
@@ -228,8 +226,25 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone) {
       </div>`
     : "";
 
+  const cleanZoneShort = normalizeThai(extra.primaryZone || zone || "").split(/[,/]/)[0].trim();
+  const zoneTextPhrase = cleanZoneShort && cleanZoneShort !== provinceName
+    ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(cleanZoneShort) ? cleanZoneShort : `โซน${cleanZoneShort}`)
+    : `ใน${provinceName}`;
+  const statsPart = extra.stats ? ` สัดส่วน ${escapeHTML(extra.stats)}` : "";
+  const ratePart = extra.rateNumber ? ` เรทเริ่มต้น ${Number(extra.rateNumber).toLocaleString()}.-` : "";
+
+  const summaryVariants = [
+    `${escapeHTML(displayName)} สาวไซด์ไลน์รับงาน${escapeHTML(provinceName)} สแตนด์บาย${escapeHTML(zoneTextPhrase)}${statsPart}${ratePart} ดูแลสไตล์เพื่อนเที่ยวฟิวแฟน ตัวจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ`,
+    `โปรไฟล์ ${escapeHTML(displayName)} รับงาน${escapeHTML(provinceName)} (${escapeHTML(zoneTextPhrase)}) ไซด์ไลน์สไตล์ฟิวแฟน${statsPart}${ratePart} นัดพบตัวจริงก่อนชำระเงินหน้างาน ปลอดภัยไร้มัดจำ`,
+    `ข้อมูลนัดพบ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(zoneTextPhrase)} ${escapeHTML(provinceName)}${statsPart}${ratePart} บริการเพื่อนเที่ยวฟิวแฟนสุภาพ ตรงเวลา ตรงปก จ่ายเงินหน้างาน 100%`
+  ];
+  const summaryParagraph = summaryVariants[pId % summaryVariants.length];
+
   return `
     <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
+      <p style="font-size: 12.5px; color: #1E293B; line-height: 1.65; margin: 0 0 10px 0;">
+        ${summaryParagraph}
+      </p>
       <div style="display: flex; align-items: flex-start; gap: 8px; background: #F8F6FC; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;">
         <span style="font-size: 16px; line-height: 1;">💬</span>
         <p style="font-size: 12.5px; color: #334155; line-height: 1.6; margin: 0; font-style: italic;">"${escapeHTML(speechText)}"</p>
@@ -710,10 +725,12 @@ export default async (req, context) => {
     );
     const dupSuffix = hasSameNameInProv ? (stats ? ` สัดส่วน ${stats}` : ` #${profile.id}`) : "";
 
-    const profileSeoH1 = `${displayName} รับงาน${cleanProvince}${zoneParen}${dupSuffix}`;
-    const pageTitle = `${displayName}${zoneParen}${dupSuffix} เพื่อนเที่ยวฟิวแฟน${cleanProvince} จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
-    const metaDescription = `โปรไฟล์ ${displayName} พิกัด${cleanProvince}${zoneLabel}${statsSnippet} เพื่อนเที่ยวฟิวแฟน ตัวจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
-
+    const titleArea = hasDistinctZone
+      ? (primaryZone.includes(cleanProvince) ? primaryZone : `${primaryZone} ${cleanProvince}`)
+      : cleanProvince;
+    const profileSeoH1 = `${displayName} ไซด์ไลน์${cleanProvince}${zoneParen}${dupSuffix} รับงานฟิวแฟน`;
+    const pageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
+    const metaDescription = `โปรไฟล์ ${displayName} ไซด์ไลน์รับงาน${cleanProvince}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- เพื่อนเที่ยวฟิวแฟน รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
 
     const rawDateCandidate = (profile.updated_at && !isNaN(new Date(profile.updated_at).getTime()))
@@ -884,7 +901,7 @@ export default async (req, context) => {
     const serviceProductSchema = {
       "@type": ["Product", "Service"],
       "@id": `${canonicalUrl}#service`,
-      "name": `เพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
+      "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
       "description": stripHTML(metaDescription),
       "image": [heroImageLarge],
       "brand": {
@@ -904,7 +921,7 @@ export default async (req, context) => {
       "alternateName": `${stripHTML(displayName)} ${CONFIG.BRAND_NAME}`,
       "gender": "https://schema.org/Female",
       "jobTitle": "เพื่อนเที่ยวฟิวแฟน",
-      "description": `${stripHTML(displayName)} เพื่อนเที่ยวฟิวแฟน สแตนด์บาย${schemaPlaceText}${stats ? ` สัดส่วน ${stripHTML(stats)}` : ""} นัดพบตัวจริงจ่ายหน้างาน`,
+      "description": `${stripHTML(displayName)} ไซด์ไลน์รับงาน${stripHTML(cleanProvince)} สแตนด์บาย${schemaPlaceText}${stats ? ` สัดส่วน ${stripHTML(stats)}` : ""} ฟิวแฟน นัดพบตัวจริงจ่ายหน้างาน`,
       "image": {
         "@type": "ImageObject",
         "@id": `${canonicalUrl}#image`,
@@ -1240,7 +1257,7 @@ if (!sourcePath) {
             <article class="interactive-card fmh-bento-card">
               <section class="fmh-profile-hero">
                     <div style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3/4.2; width: 100%; border: 1px solid rgba(124, 58, 237, 0.15);">
-                      <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} เพื่อนเที่ยวฟิวแฟน ${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
+                      <img id="main-profile-img" src="${heroImageSmall}" ${heroSrcSet ? `srcset="${heroSrcSet}" sizes="(max-width: 680px) calc(100vw - 2rem), 648px"` : ""} class="hero-img" alt="${escapeHTML(displayName)} ไซด์ไลน์${hasDistinctZone ? escapeHTML(primaryZone) : ""} รับงาน${escapeHTML(cleanProvince)}" loading="eager" fetchpriority="high" decoding="async" width="400" height="560" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='${DEFAULT_FALLBACK_IMAGE}';" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     ${galleryThumbnailsHtml}
                 </section>
@@ -1269,7 +1286,7 @@ if (!sourcePath) {
                 </div>
 
                 <section class="fmh-rates-box">
-                    <h2 style="color: #7C3AED; text-align: center; font-weight: 900; font-size: 13.5px; margin: 0 0 10px 0;">💰 อัตราค่าบริการเพื่อนเที่ยว ${escapeHTML(displayName)} (${escapeHTML(cleanProvince)})</h2>
+                    <h2 style="color: #7C3AED; text-align: center; font-weight: 900; font-size: 13.5px; margin: 0 0 10px 0;">💰 อัตราค่าบริการ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(cleanProvince)}${hasDistinctZone ? ` (${escapeHTML(primaryZone)})` : ""}</h2>
                     <div class="fmh-rates-grid">
                       <div class="fmh-rate-col">
                         <div class="time-label">1 ชม.</div>
@@ -1310,7 +1327,7 @@ if (!sourcePath) {
 
                <section class="profile-bio-wrapper" style="margin-top: 1.25rem; margin-bottom: 1.25rem;">
                   <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0 0 8px 0;">
-                    ข้อมูลส่วนตัวและสไตล์การดูแลของ${escapeHTML(displayName)}
+                    ข้อมูลส่วนตัวของ${escapeHTML(displayName)} — รับงาน${escapeHTML(cleanProvince)}${hasDistinctZone ? ` ${escapeHTML(primaryZone)}` : ""}
                   </h2>
                   ${naturalDesc}
                 </section>
