@@ -26,7 +26,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261288_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261287_01";
 let GLOBAL_VERSION = ASSET_VERSION;
 const TEMPLATE_HTML_CACHE = new Map();
 const RAM_CACHE_TTL_MS = 60 * 1000;
@@ -1344,8 +1344,14 @@ export default async (req, context) => {
         url.searchParams.get("secret") === CONFIG.PURGE_SECRET
       )
     );
-    const pageQuery = cleanPath === "/profiles" ? (url.searchParams.get("page") || "1") : "";
-    const cacheKey = `GET:${decodedPath}${pageQuery ? `?page=${pageQuery}` : ""}`;
+    const rawPageEarly = url.searchParams.get("page");
+if (cleanPath === "/profiles" && rawPageEarly !== null && /^0*1$/.test(rawPageEarly.trim())) {
+  return Response.redirect(`${redirectOrigin}/profiles`, 301);
+}
+
+const pageQuery = cleanPath === "/profiles" ? (url.searchParams.get("page") || "") : "";
+const cacheKey = `GET:${decodedPath}${pageQuery ? `?page=${pageQuery}` : ""}`;
+
     const cachedPage = PAGE_CACHE.get(cacheKey);
     const isRamExpired = cachedPage && (Date.now() - (cachedPage.cachedAt || 0) > RAM_CACHE_TTL_MS);
     if (!isForceRefresh && cachedPage && !isRamExpired && cachedPage.version === GLOBAL_VERSION) {
