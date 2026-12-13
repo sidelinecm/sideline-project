@@ -1569,6 +1569,624 @@ export default async (req, context) => {
       const cleanName = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
       const imgSig = p._imgSig || "";
       if (!cleanName || seenHotNames.has(cleanName)) continue;
+      
+      if (imgSig && seenHotImgs.has(imgSig)) continue;
+      seenHotNames.add(cleanName);
+      if (imgSig) seenHotImgs.add(imgSig);
+      hotProfiles.push(p);
+      if (hotProfiles.length >= 12) break;
+    }
+
+    if (hotProfiles.length > 0) {
+      hotSwiperCardsHtml = hotProfiles
+        .map((p, i) => {
+          const cleanName = escapeHTML(normalizeThai((p.name || "น้อง").trim().replace(/^(น้อง\s?)+/gi, "")));
+          const pProvName = isNational ? PROVINCE_SEO_DATA[p.provinceKey]?.name || currentProvName : currentProvName;
+          let rawLocText = sanitizeThaiText(p.location || "").replace(/^(โซน|ย่าน)\s*/gi, "").trim();
+          if (/^(ในตัวเมือง|ตัวเมือง|ในเมือง)$/.test(rawLocText)) rawLocText = `ในเมือง${pProvName}`;
+          const loc = escapeHTML(rawLocText || pProvName);
+          const slug = encodeURIComponent(getCanonicalProfileSlug(p));
+          const img = optimizeImg(getProfileMainImage(p) || "", 300);
+          const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some((s) =>
+            (p.availability || "").toLowerCase().includes(s)
+          );
+          return `
+          <div class="vip-card-item ${i === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
+            <span class="vip-status-chip"><span aria-hidden="true">${isAvail ? "🟢" : "🟡"}</span> ${isAvail ? "รับงาน" : "สอบถาม"}</span>
+            <span class="hot-rank-badge">#${i + 1} HOT</span>
+         <img src="${img}" alt="น้อง${cleanName} (${escapeHTML(pProvName)})" width="175" height="245" loading="${i < 2 ? "eager" : "lazy"}" fetchpriority="${i === 0 ? "high" : i === 1 ? "auto" : "low"}" decoding="async" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='https://firstmodelhub.com/images/firstmodelhub.webp';">
+            <div class="vip-card-overlay"></div>
+            <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"></a>
+            <div class="vip-card-info">
+              <strong class="vip-name" style="margin: 0; font-size: 14px; font-weight: 900; display: block;">น้อง${cleanName}</strong>
+              <div class="vip-location">${loc}</div>
+            </div>
+          </div>
+        `;
+        })
+        .join("");
+    }
+
+    const hotIdSet = new Set(hotProfiles.map((h) => String(h.id)));
+    const hotNameSet = new Set(
+      hotProfiles.map((h) => (h.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase()).filter(Boolean)
+    );
+
+    const featuredIdSet = new Set();
+    const usedHomeNames = new Set();
+    if (isNational && !isProfilesDirectory) {
+      const featuredProfiles = [];
+      for (const p of deduplicatedProfiles) {
+        if (hotIdSet.has(String(p.id))) continue;
+        if (!(p.isfeatured || p.is_featured)) continue;
+        const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+        if (!cleanN || hotNameSet.has(cleanN) || usedHomeNames.has(cleanN)) continue;
+        usedHomeNames.add(cleanN);
+        featuredProfiles.push(p);
+        if (featuredProfiles.length >= 8) break;
+      }
+      featuredProfiles.forEach((fp) => featuredIdSet.add(String(fp.id)));
+      featuredCardsHtml = featuredProfiles
+        .map((p) => {
+          const pName = PROVINCE_SEO_DATA[p.provinceKey]?.name || "ทั่วไทย";
+          return renderCardHtml(p, false, pName);
+        })
+        .join("");
+    }
+
+    const liveTotalProfiles = isNational ? deduplicatedProfiles.length : provinceProfiles.length;
+
+    const nationalFeedProfiles = isNational
+      ? [...deduplicatedProfiles].sort((a, b) => {
+          const featA = a.isfeatured || a.is_featured ? 1 : 0;
+          const featB = b.isfeatured || b.is_featured ? 1 : 0;
+          return featB - featA;
+        })
+      : [];
+
+    const dirPerPage = 32;
+    const dirTotalPages = Math.max(1, Math.ceil(nationalFeedProfiles.length / dirPerPage));
+    const hasExplicitPageParam = isProfilesDirectory && url.searchParams.has("page");
+    const rawPageParam = url.searchParams.get("page") || "1";
+    const parsedDirPage = /^\d+$/.test(rawPageParam.trim()) ? parseInt(rawPageParam.trim(), 10) : NaN;
+
+    if (hasExplicitPageParam) {
+      if (parsedDirPage === 1) {
+        return Response.redirect(`${redirectOrigin}/profiles`, 301);
+      }
+      if (!Number.isInteger(parsedDirPage) || parsedDirPage < 1 || parsedDirPage > dirTotalPages) {
+        return new Response("404 Not Found", {
+          status: 404,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "X-Robots-Tag": "noindex, nofollow",
+            "Cache-Control": "no-store"
+          }
+        });
+      }
+    }
+
+    const pageNumForProfiles = isProfilesDirectory ? parsedDirPage : 1;
+
+    const feedWithoutFeatured = [];
+    const seenFeedNames = new Set([...hotNameSet, ...usedHomeNames]);
+    const feedAddedIds = new Set();
+    for (const p of nationalFeedProfiles) {
+      if (featuredIdSet.has(String(p.id)) || hotIdSet.has(String(p.id))) continue;
+      const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+      if (cleanN && seenFeedNames.has(cleanN)) continue;
+      if (cleanN) seenFeedNames.add(cleanN);
+      feedAddedIds.add(String(p.id));
+      feedWithoutFeatured.push(p);
+    }
+    if (feedWithoutFeatured.length < 24) {
+      for (const p of nationalFeedProfiles) {
+        const pId = String(p.id);
+        if (featuredIdSet.has(pId) || hotIdSet.has(pId) || feedAddedIds.has(pId)) continue;
+        feedAddedIds.add(pId);
+        feedWithoutFeatured.push(p);
+        if (feedWithoutFeatured.length >= 24) break;
+      }
+    }
+
+    const actualVisibleProfiles = isProfilesDirectory
+      ? nationalFeedProfiles.slice((pageNumForProfiles - 1) * dirPerPage, pageNumForProfiles * dirPerPage)
+      : isNational
+        ? feedWithoutFeatured.slice(0, 24)
+        : profilesList;
+    const totalCount = isProfilesDirectory ? liveTotalProfiles : isNational ? liveTotalProfiles : actualVisibleProfiles.length;
+    const activeProvincesCount = new Set(deduplicatedProfiles.map((p) => p.provinceKey).filter(Boolean)).size || 1;
+    const provinceNameThai = isNational ? "ทั่วไทย" : provinceData?.nameThai || "เชียงใหม่";
+    const seoData = isNational ? PROVINCE_SEO_DATA.default : PROVINCE_SEO_DATA[cleanProvinceSlug] || PROVINCE_SEO_DATA.default;
+    const heroImage = CONFIG.DEFAULT_OG_IMAGE;
+
+    const safeZoneSlugPart = activeZoneObj ? activeZoneObj.slug : "";
+    const profilesCanonical =
+      pageNumForProfiles > 1 ? `${primaryDomain}/profiles?page=${pageNumForProfiles}` : `${primaryDomain}/profiles`;
+
+    const canonicalUrl = isEnglishHome
+      ? `${primaryDomain}/index-en`
+      : isProfilesDirectory
+        ? profilesCanonical
+        : isNational
+          ? `${primaryDomain}/`
+          : safeZoneSlugPart
+            ? `${primaryDomain}/location/${provinceSlug}/${safeZoneSlugPart}`
+            : `${primaryDomain}/location/${provinceSlug}`;
+
+    const latestUpdateMillis = profilesList.reduce((latest, p) => {
+      const t = new Date(p.updated_at || p.created_at || 0).getTime();
+      return t > 0 && t > latest ? t : latest;
+    }, 0);
+    const latestActualIso = latestUpdateMillis > 0 ? new Date(latestUpdateMillis).toISOString() : new Date().toISOString();
+    const realProvinceTimeText = latestUpdateMillis > 0 ? getRealTimeAgo(latestUpdateMillis) : "วันนี้";
+    const realFreshnessDate = formatActualDateText(latestActualIso);
+
+    let metaTitle = "";
+    let ssrH1Html = "";
+    const zoneLocationParen = provinceNameThai;
+
+    if (isEnglishHome) {
+      metaTitle = `Thailand Travel Companions & VIP Dates • Real Photos | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">Verified Companions <span class="t-chunk">Thailand</span></span>`;
+    } else if (isProfilesDirectory) {
+      const pageSuffix = pageNumForProfiles > 1 ? ` (หน้า ${pageNumForProfiles})` : "";
+      metaTitle = `รวมโปรไฟล์สาวรับงาน ไซด์ไลน์ VIP อัปเดตล่าสุด${pageSuffix} | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์สาวรับงาน <span class="t-chunk">ไซด์ไลน์ทั้งหมด${pageSuffix}</span></span>
+                   <span class="h1-line-2">คัดรูปจริงตรงปก ${liveTotalProfiles} โปรไฟล์ จ่ายหน้างาน ไม่มีมัดจำ</span>`;
+    } else if (isNational && !isEnglishHome) {
+      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย ฟิวแฟน ตรงปก 100% | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
+                   <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
+    } else if (zoneSlug) {
+      const hasProvInZone = zoneSlug.includes(zoneLocationParen);
+      const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
+      metaTitle = `ไซด์ไลน์${zoneSlug} รับงาน${zoneSlug}${areaSuffix} รูปจริง ไม่มีมัดจำ`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์${escapeHTML(zoneSlug)} รับงาน${escapeHTML(zoneSlug)}${hasProvInZone ? "" : ` <span class="t-chunk">${escapeHTML(zoneLocationParen)}</span>`}</span>
+                   <span class="h1-line-2">รูปจริงตรงปก ไม่มีมัดจำ</span>`;
+    } else {
+      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
+                   <span class="h1-line-2">ฟิวแฟน รูปจริง ไม่มีมัดจำ</span>`;
+    }
+
+    const dynamicMetaZones = (seoData.zones || [])
+      .filter((z) => z && z !== "ทั้งหมด")
+      .slice(0, 4)
+      .map((z) => sanitizeThaiText(z))
+      .join(" ");
+
+    const zoneMetaArea = zoneSlug ? (zoneSlug.includes(provinceNameThai) ? zoneSlug : `${zoneSlug} ${provinceNameThai}`) : "";
+
+    const dirPageDescNote = isProfilesDirectory && pageNumForProfiles > 1 ? ` หน้า ${pageNumForProfiles}` : "";
+    const metaDescription = isEnglishHome
+      ? `Premium verified escorts and sidelines across Thailand (${totalCount} profiles). 100% real photos, pay directly on arrival, zero advance deposit.`
+      : zoneSlug
+        ? `ค้นหาโปรไฟล์ น้องๆ สาวๆ รับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง 100% ตรงปก นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`
+        : isNational
+          ? `ศูนย์รวม สาวๆรับงานไซด์ไลน์ เด็กเอ็น ทั่วไทย (${totalCount} โปรไฟล์)${dirPageDescNote} คัดรูปจริง 100% นัดเจอง่าย จ่ายเงินหน้างานตรงกับน้อง ปลอดภัย ไร้มัดจำ [อัปเดต ${realFreshnessDate}]`
+          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} (${totalCount} โปรไฟล์ล่าสุด) รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`;
+
+    const cleanMetaDesc = stripHTML(metaDescription);
+
+    const breadcrumbItems = [{ "@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": `${primaryDomain}/` }];
+
+    if (!isNational) {
+      breadcrumbItems.push({
+        "@type": "ListItem",
+        "position": 2,
+        "name": `ไซด์ไลน์${provinceNameThai}`,
+        "item": `${primaryDomain}/location/${provinceSlug}`
+      });
+      if (zoneSlug) {
+        breadcrumbItems.push({
+          "@type": "ListItem",
+          "position": 3,
+          "name": `โซน${zoneSlug}`,
+          "item": canonicalUrl
+        });
+      }
+    }
+
+    const webpageSchema = {
+      "@type": "CollectionPage",
+      "@id": `${canonicalUrl}#webpage`,
+      "url": canonicalUrl,
+      "name": stripHTML(metaTitle),
+      "description": cleanMetaDesc,
+      "inLanguage": isEnglishHome ? "en-US" : "th-TH",
+      "dateModified": latestActualIso,
+      "isPartOf": { "@id": `${primaryDomain}/#website` },
+      "about": isNational
+        ? { "@type": "Country", "name": isEnglishHome ? "Thailand" : "ประเทศไทย", "identifier": "TH" }
+        : {
+            "@type": "Place",
+            "name": zoneSlug ? `โซน${zoneSlug} จังหวัด${provinceNameThai}` : `จังหวัด${provinceNameThai}`,
+            ...(provinceSlug === "chiangmai"
+              ? {
+                  "sameAs": [
+                    "https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่",
+                    "https://www.wikidata.org/wiki/Q211756"
+                  ]
+                }
+              : {}),
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": zoneSlug || provinceNameThai,
+              "addressRegion": provinceNameThai,
+              "addressCountry": "TH"
+            }
+          }
+    };
+
+    if (totalCount > 0) {
+      webpageSchema.mainEntity = { "@id": `${canonicalUrl}#itemlist` };
+    }
+
+    const schemaGraph = [
+      {
+        "@type": "Organization",
+        "@id": `${primaryDomain}/#organization`,
+        "name": CONFIG.BRAND_NAME,
+        "legalName": CONFIG.BRAND_LEGAL_NAME,
+        "url": primaryDomain,
+        "logo": {
+          "@type": "ImageObject",
+          "@id": `${primaryDomain}/#logo`,
+          "url": `${primaryDomain}/images/favicon-180x180.png`,
+          "width": 180,
+          "height": 180
+        },
+        "description": "FirstModelHub ศูนย์รวมเพื่อนเที่ยวฟิวแฟน สาวไซด์ไลน์ และเด็กเอ็นทั่วไทย ตัวจริงตรงปก ปลอดภัยนัดเจอจ่ายหน้างาน ไร้มัดจำ",
+        "sameAs": CONFIG.SOCIAL_LINKS,
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "telephone": CONFIG.DEFAULT_TELEPHONE,
+          "availableLanguage": ["th", "en"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${primaryDomain}/#website`,
+        "url": primaryDomain,
+        "name": CONFIG.BRAND_NAME,
+        "publisher": { "@id": `${primaryDomain}/#organization` },
+        "inLanguage": isEnglishHome ? "en-US" : "th-TH"
+      },
+      webpageSchema
+    ];
+
+    if (!isNational) {
+      webpageSchema.breadcrumb = { "@id": `${canonicalUrl}#breadcrumb` };
+      schemaGraph.push({
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        "itemListElement": breadcrumbItems
+      });
+    }
+
+    const featuredForSchema = Array.from(featuredIdSet)
+      .map((id) => deduplicatedProfiles.find((p) => String(p.id) === id))
+      .filter(Boolean);
+    const schemaVisibleList = isNational
+      ? isProfilesDirectory
+        ? actualVisibleProfiles
+        : [...hotProfiles, ...featuredForSchema, ...actualVisibleProfiles].slice(0, 24)
+      : profilesList;
+
+    if (schemaVisibleList.length > 0) {
+      schemaGraph.push({
+        "@type": "ItemList",
+        "@id": `${canonicalUrl}#itemlist`,
+        "name": isNational
+          ? "รายชื่อสาวรับงานและไซด์ไลน์ทั้งหมดทั่วไทย"
+          : `รายชื่อสาวรับงานและไซด์ไลน์ ${provinceNameThai}${zoneSlug ? ` โซน${zoneSlug}` : ""}`,
+        "numberOfItems": schemaVisibleList.length,
+        "itemListElement": schemaVisibleList.map((p, idx) => {
+          const pSlug = getCanonicalProfileSlug(p);
+          const pImg = optimizeImg(getProfileMainImage(p) || "", 600);
+          return {
+            "@type": "ListItem",
+            "position": idx + 1,
+            "item": {
+              "@type": "Person",
+              "name": `น้อง${normalizeThai((p.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`,
+              "image": pImg,
+              "url": `https://firstmodelhub.com/sideline/${encodeURIComponent(pSlug)}`
+            }
+          };
+        })
+      });
+    }
+    
+    const ZONE_LOCAL_ENTITY_FAQS = {
+      // ==========================================
+      // 1. จังหวัดเชียงใหม่ (ครบ 17 ย่านจริง)
+      // ==========================================
+      "นิมมาน": [
+        {
+          q: "นัดหมายน้องๆ ในโซนนิมมานเหมินท์ มีจุดนัดพบแนะนำแถวไหนที่สะดวกและเป็นส่วนตัว?",
+          a: "ย่านนิมมานเหมินท์ ซอย 1 ถึง 17, ถนนศิริมังคลาจารย์ และโรงแรมบูทีคชั้นนำใกล้ One Nimman หรือห้าง MAYA มีที่จอดรถสะดวก มิดชิด ปลอดภัย น้องๆ เดินทางถึงที่พักได้ภายใน 10-15 นาทีค่ะ"
+        },
+        {
+          q: "หากพักคอนโดมิเนียมย่านนิมมาน น้องๆ สามารถเดินทางไปหา (Outcall) ได้ไหม?",
+          a: "สามารถเดินทางไปดูแลได้ทุกคอนโดค่ะ เพียงแจ้งชื่ออาคารและเวลานัดหมายล่วงหน้า ชำระเงินหน้างานตรงกับน้อง ไม่มีมัดจำค่ะ"
+        }
+      ],
+      "เจ็ดยอด": [
+        {
+          q: "โซนเจ็ดยอด-โพธาราม เหมาะสำหรับการนัดหมายรูปแบบใด?",
+          a: "ย่านเจ็ดยอดมีคอนโดมิเนียมและโรงแรมที่เงียบสงบ เป็นส่วนตัวสูง หลีกหนีความพลุกพล่าน เชื่อมต่อไปยังถนนคันคลองชลประทานและถนนซูเปอร์ไฮเวย์ได้อย่างสะดวกรวดเร็วค่ะ"
+        },
+        {
+          q: "จากเจ็ดยอดเดินทางไปย่านนิมมานหรือห้างเมญ่า ใช้เวลานานไหม?",
+          a: "ใช้เวลาเพียง 5-10 นาทีเท่านั้นค่ะ น้องๆ ประจำโซนนี้จึงเดินทางถึงที่นัดหมายได้อย่างรวดเร็วและตรงเวลา"
+        }
+      ],
+      "สันติธรรม": [
+        {
+          q: "นัดพบน้องๆ ย่านสันติธรรม เดินทางเข้า-ออกช่วงค่ำสะดวกไหม?",
+          a: "สันติธรรมเป็นย่านที่มีชีวิตชีวา ใกล้ห้าแยกสันติธรรม วงเวียนสันติธรรม กาดธานินทร์ และคูเมืองฝั่งประตูช้างเผือก มีโรงแรมและอพาร์ตเมนต์คุณภาพดีกระจายตัวหนาแน่น เดินทางสะดวกตลอด 24 ชม. ค่ะ"
+        },
+        {
+          q: "บรรยากาศการดูแลของน้องๆ โซนสันติธรรมเป็นสไตล์ไหน?",
+          a: "เน้นสไตล์ฟิวแฟน (GFE) อบอุ่น เป็นกันเอง ชวนคุยสนุก เหมาะสำหรับนัดทานข้าวสตรีทฟู้ด นั่งชิลล์คาเฟ่ หรือพักผ่อนส่วนตัวค่ะ"
+        }
+      ],
+      "หลัง มช.": [
+        {
+          q: "โซนหลัง มช. - วัดอุโมงค์ มีจุดเด่นอย่างไรในการนัดหมาย?",
+          a: "เป็นย่านที่ร่มรื่น สเปกน้องๆ ส่วนใหญ่เป็นวัยใสน่ารัก สไตล์นักศึกษา บรรยากาศเป็นกันเอง ใกล้ถนนสุเทพและประตูวิศวะ มช. เหมาะสำหรับการพักผ่อนแบบฟิวแฟนอย่างแท้จริงค่ะ"
+        },
+        {
+          q: "นัดพบน้องๆ แถวหลัง มช. มีสถานที่นัดหมายแนะนำไหม?",
+          a: "มีโรงแรมและเซอร์วิสอพาร์ตเมนต์คุณภาพดีตลอดแนวถนนเลียบคลองชลประทานและซอยวัดอุโมงค์ เดินทางง่ายและมิดชิดค่ะ"
+        }
+      ],
+      "หน้า มช.": [
+        {
+          q: "นัดพบน้องๆ โซนหน้า มช. มีสถานที่นัดหมายแนะนำแถวไหนบ้าง?",
+          a: "โรงแรมชั้นนำริมถนนห้วยแก้ว ใกล้กาดมาลิน และทางขึ้นดอยสุเทพ เดินทางสะดวก มีที่จอดรถเป็นสัดส่วน ปลอดภัยค่ะ"
+        },
+        {
+          q: "นัดน้องๆ โซนหน้ามอ ไปเดินเล่นกาดหน้ามอ หรือทานดินเนอร์ได้ไหม?",
+          a: "ได้แน่นอนค่ะ น้องๆ ยินดีไปเป็นเพื่อนทานข้าว เดินเล่น ช้อปปิ้ง ดูแลน่ารัก อัธยาศัยดี ให้เกียรติลูกค้าค่ะ"
+        }
+      ],
+      "ช้างเผือก": [
+        {
+          q: "พิกัดโซนช้างเผือก ครอบคลุมพื้นที่แถวไหนบ้าง?",
+          a: "ครอบคลุมตั้งแต่ประตูช้างเผือก ถนนโชตนา สนามกีฬาเทศบาลเชียงใหม่ จนถึงสถานีขนส่งช้างเผือก ใกล้ มรภ.เชียงใหม่ น้องๆ เดินทางถึงไวใน 15 นาทีค่ะ"
+        }
+      ],
+      "คูเมือง": [
+        {
+          q: "นัดพบน้องๆ ภายในเขตคูเมืองเชียงใหม่ มีโรงแรมแนะนำไหม?",
+          a: "ครอบคลุมโรงแรมบูทีคและรีสอร์ตคลาสสิกทุกแจ่ง เช่น แจ่งหัวริน แจ่งศรีภูมิ และประตูเชียงใหม่ บรรยากาศเงียบสงบ เป็นส่วนตัวสูงค่ะ"
+        }
+      ],
+      "ท่าแพ": [
+        {
+          q: "นัดพบน้องๆ แถวประตูท่าแพและไนท์บาซาร์ สะดวกอย่างไร?",
+          a: "ย่านถนนท่าแพ ถนนช้างคลาน และไนท์บาซาร์ มีโรงแรมระดับ 4-5 ดาวหนาแน่น น้องๆ สแตนด์บายพร้อมบริการ Outcall ตลอดคืนค่ะ"
+        }
+      ],
+      "ห้วยแก้ว": [
+        {
+          q: "โซนถนนห้วยแก้ว ใกล้จุดสังเกตสำคัญแถวไหนบ้าง?",
+          a: "ครอบคลุมตั้งแต่แยกรินคำ ห้างเมญ่า โรงแรมแคนทารีฮิลส์ ศูนย์การค้าเซ็นทรัลกาดสวนแก้วเดิม เดินทางเชื่อมต่อไปนิมมานและคูเมืองได้สะดวกมากค่ะ"
+        }
+      ],
+      "รวมโชค": [
+        {
+          q: "โซนรวมโชค-สันทราย นัดหมายอย่างไร?",
+          a: "มีน้องๆ สแตนด์บายใกล้มีโชคพลาซ่า โลตัสรวมโชค และวงแหวนรอบ 2 เดินทางถึงโรงแรมและรีสอร์ตในพื้นที่ได้ภายใน 15-20 นาทีค่ะ"
+        }
+      ],
+      "แม่โจ้": [
+        {
+          q: "นัดหมายน้องๆ โซนมหาวิทยาลัยแม่โจ้ สะดวกไหม?",
+          a: "สะดวกมากค่ะ มีน้องๆ สแตนด์บายรอบรั้ว ม.แม่โจ้ ตลาดคาวบอย และถนนเชียงใหม่-แม่โจ้ พร้อมเดินทางไปดูแลถึงที่พักอย่างรวดเร็วค่ะ"
+        }
+      ],
+      "สันทราย": [
+        {
+          q: "พักรีสอร์ตหรือพูลวิลล่าในอำเภอสันทราย น้องเดินทางไปหาได้ไหม?",
+          a: "สามารถเดินทางไปหาได้ทุกโรงแรมและบ้านพักพูลวิลล่าทั้งสายเก่าและสายใหม่ค่ะ ตกลงเวลานัดหมายล่วงหน้า ชำระเงินหน้างานค่ะ"
+        }
+      ],
+      "พายัพ": [
+        {
+          q: "โซนรอบ ม.พายัพ และสถานีขนส่งอาเขต เดินทางไวไหม?",
+          a: "ใกล้ถนนซูเปอร์ไฮเวย์และห้างบิ๊กซีเอ็กซ์ตร้า มีโรงแรมคุณภาพดีมากมาย น้องๆ เดินทางถึงที่พักได้ภายใน 15 นาทีค่ะ"
+        }
+      ],
+      "เซ็นทรัลเฟส": [
+        {
+          q: "นัดหมายใกล้ศูนย์การค้าเซ็นทรัลเฟสติวัล เชียงใหม่ มีจุดนัดพบแนะนำไหม?",
+          a: "โรงแรมชั้นนำรอบแยกศาลเด็กและถนนเชียงใหม่-ดอยสะเก็ด เดินทางเชื่อมต่อทุกโซนได้สะดวกรวดเร็วและมิดชิดค่ะ"
+        }
+      ],
+      "สนามบินเชียงใหม่": [
+        {
+          q: "เพิ่งเดินทางถึงสนามบินเชียงใหม่ (CNX) นัดหมายน้องๆ อย่างไร?",
+          a: "สามารถนัดหมายล่วงหน้าก่อนเครื่องลงจอดได้เลยค่ะ โรงแรมแถวเซ็นทรัลแอร์พอร์ตพลาซ่าและถนนมหิดล น้องๆ เดินทางไปรอต้อนรับถึงที่พักได้ทันทีค่ะ"
+        }
+      ],
+      "แม่ริม": [
+        {
+          q: "ไปเที่ยวพักผ่อนรีสอร์ตธรรมชาติแถวแม่ริม น้องๆ รับงานไหม?",
+          a: "รับค่ะ มีน้องๆ สแตนด์บายพร้อมเป็นเพื่อนร่วมทริป พักผ่อนรีสอร์ตหรูตามแนวถนนแม่ริม-สะเมิง อารมณ์ดี เทคแคร์ประทับใจค่ะ"
+        }
+      ],
+      "หางดง": [
+        {
+          q: "โซนอำเภอหางดง นัดพบน้องๆ แถวไหนสะดวก?",
+          a: "ครอบคลุมโรงแรมและหมู่บ้านส่วนตัวแถวกาดฝรั่ง ถนนเชียงใหม่-ฮอด และโซนบ้านถวาย บรรยากาศสงบ มิดชิด ปลอดภัยค่ะ"
+        }
+      ],
+
+      // ==========================================
+      // 2. จังหวัดขอนแก่น (ครบ 6 ย่านจริง)
+      // ==========================================
+      "กังสดาล": [
+        {
+          q: "โซนกังสดาล มข. เหมาะสำหรับนัดพบสไตล์ไหน?",
+          a: "ย่านกังสดาลติดริมบึงหนองแวงและรั้ว มข. บรรยากาศผ่อนคลาย น้องๆ ส่วนใหญ่เป็นสไตล์วัยใส นักศึกษา น่ารัก เป็นกันเอง นัดทานข้าวหรือพักผ่อนฟิวแฟนสบายๆ ค่ะ"
+        },
+        {
+          q: "พักหอพักหรือคอนโดแถวกังสดาล น้องเดินทางไปหาได้ไหม?",
+          a: "เดินทางไปหาได้ทุกที่พักในโซนกังสดาลค่ะ น้องๆ พักในพื้นที่อยู่แล้ว เดินทางถึงได้ภายใน 10-15 นาทีค่ะ"
+        }
+      ],
+      "หลัง มข.": [
+        {
+          q: "นัดพบน้องๆ ย่านหลัง มข. - โนนม่วง เดินทางไวไหม?",
+          a: "น้องๆ สแตนด์บายอยู่ในหอพักและคอนโดโซนหลังมออยู่แล้ว เดินทางถึงโรงแรมและที่พักในย่านโนนม่วงได้ภายใน 10-15 นาทีค่ะ"
+        }
+      ],
+      "หน้า มข.": [
+        {
+          q: "โซนหน้า มข. ริมถนนมิตรภาพ นัดหมายแถวไหนสะดวก?",
+          a: "โรงแรมชั้นนำริมถนนมิตรภาพ ใกล้ศูนย์ประชุมกาญจนาภิเษก ประตูศรีฐาน และ รพ.ศรีนครินทร์ เดินทางสะดวก มีที่จอดรถปลอดภัยค่ะ"
+        }
+      ],
+      "เซ็นทรัลขอนแก่น": [
+        {
+          q: "พักโรงแรมแถวเซ็นทรัลขอนแก่นหรือถนนศรีจันทร์ น้องเดินทางไปได้ไหม?",
+          a: "เดินทางไปหาได้ทันทีค่ะ โรงแรมชั้นนำใจกลางเมืองขอนแก่นหาง่าย น้องๆ สแตนด์บายพร้อมบริการ Outcall ตลอดเวลาค่ะ"
+        }
+      ],
+      "บึงแก่นนคร": [
+        {
+          q: "บรรยากาศการนัดพบน้องๆ แถวบึงแก่นนครเป็นอย่างไร?",
+          a: "บรรยากาศโรแมนติกริมบึงน้ำขนาดใหญ่ เหมาะสำหรับเป็นเพื่อนร่วมมื้อค่ำ นั่งรับลม หรือพักผ่อนในโรงแรมเขตเมืองเก่าขอนแก่นค่ะ"
+        }
+      ],
+      "ม.ภาค": [
+        {
+          q: "โซน ม.ภาคฯ - บ้านกอก มีน้องๆ สแตนด์บายไหม?",
+          a: "มีน้องๆ สแตนด์บายรอบ ม.ภาคตะวันออกเฉียงเหนือ ถนนบ้านกอก ใกล้บิ๊กซีขอนแก่น เดินทางถึงที่พักได้อย่างรวดเร็วค่ะ"
+        }
+      ],
+
+      // ==========================================
+      // 3. จังหวัดภูเก็ต (ครบ 5 ย่านจริง)
+      // ==========================================
+      "ป่าตอง": [
+        {
+          q: "นัดพบน้องๆ ในหาดป่าตอง ภูเก็ต ช่วงกลางคืนสะดวกไหม?",
+          a: "ป่าตองเป็นเมืองที่ไม่เคยหลับใหล ครอบคลุมถนนบางลา ถนนทวีวงศ์ อ่าวกะหลิม น้องๆ พร้อมบริการ Outcall ถึงโรงแรมและรีสอร์ตตลอด 24 ชั่วโมง สื่อสารภาษาอังกฤษได้ดีค่ะ"
+        },
+        {
+          q: "พักโรงแรมแถวป่าตอง ต้องโอนค่ารถหรือมัดจำก่อนไหม?",
+          a: "ไม่ต้องโอนมัดจำล่วงหน้าทุกกรณีค่ะ ตรวจสอบความตรงปกเมื่อน้องเดินทางถึงที่พักแล้วจึงชำระเงินตรงกับน้องค่ะ"
+        }
+      ],
+      "ตัวเมืองภูเก็ต": [
+        {
+          q: "โซนตัวเมืองภูเก็ต นัดหมายแถวไหนสะดวกที่สุด?",
+          a: "โรงแรมชั้นนำในเขตเมืองเก่า ใกล้ถนนถลาง วงเวียนสุรินทร์ หรือแถวเซ็นทรัลภูเก็ต เดินทางสะดวก ปลอดภัย และเป็นส่วนตัวสูงค่ะ"
+        }
+      ],
+      "กะทู้": [
+        {
+          q: "พักคอนโดหรือโรงแรมแถวกะทู้ นัดหมายสะดวกไหม?",
+          a: "กะทู้อยู่กึ่งกลางระหว่างป่าตองและตัวเมืองภูเก็ต เดินทางผ่านถนนวิชิตสงครามได้สะดวก น้องๆ เดินทางถึงที่พักได้ใน 15 นาทีค่ะ"
+        }
+      ],
+      "บางเทา": [
+        {
+          q: "พักวิลล่าส่วนตัวแถวลากูน่า หรือหาดบางเทา น้องเดินทางไปได้ไหม?",
+          a: "มีน้องๆ ระดับพรีเมียมพร้อมเดินทางไปดูแลถึงพูลวิลล่าและโรงแรมหรูในโซนบางเทา-เชิงทะเลอย่างตรงเวลา รักษาความลับสูงสุดค่ะ"
+        }
+      ],
+      "ฉลอง": [
+        {
+          q: "โซนฉลองและหาดราไวย์ นัดพบน้องๆ อย่างไร?",
+          a: "ครอบคลุมโรงแรมและวิลล่ารอบห้าแยกฉลอง ท่าเรืออ่าวฉลอง จนถึงหาดราไวย์ แจ้งพิกัดที่พักเพื่อนัดหมายได้อย่างสะดวกสบายค่ะ"
+        }
+      ],
+
+      // ==========================================
+      // 4. จังหวัดอุดรธานี (ครบ 4 ย่านจริง)
+      // ==========================================
+      "UD Town": [
+        {
+          q: "นัดพบน้องๆ แถว UD Town อุดรธานี เดินทางสะดวกไหม?",
+          a: "สะดวกมากค่ะ ใกล้สถานีรถไฟอุดรและโรงแรมใจกลางเมือง น้องๆ พักในพื้นที่ เดินทางถึงที่พักได้ภายใน 15 นาทีค่ะ"
+        }
+      ],
+      "หนองประจักษ์": [
+        {
+          q: "โซนสวนสาธารณะหนองประจักษ์ นัดหมายอย่างไร?",
+          a: "มีโรงแรมและรีสอร์ตคุณภาพรอบสวนหนองประจักษ์และถนนโพศรี แจ้งพิกัดที่พักให้น้องเดินทางไปดูแลได้อย่างรวดเร็วและมิดชิดค่ะ"
+        }
+      ],
+      "เซ็นทรัลอุดร": [
+        {
+          q: "พักโรงแรมแถวเซ็นทรัลพลาซา อุดรธานี น้องไปหาได้ไหม?",
+          a: "ใจกลางเมืองอุดรธานี เชื่อมต่อถนนประจักษ์ศิลปาคมและถนนทองใหญ่ โรงแรมหาง่าย น้องๆ สแตนด์บายพร้อมบริการตลอดเวลาค่ะ"
+        }
+      ],
+      "ตลาดรังษิณา": [
+        {
+          q: "โซนสี่แยกรังษิณา ทางออกหนองคาย มีน้องๆ บริการไหม?",
+          a: "มีน้องๆ สแตนด์บายโซนตลาดรังษิณาและถนนเลี่ยงเมืองอุดร เดินทางถึงโรงแรมและที่พักในพื้นที่ได้รวดเร็วใน 15 นาทีค่ะ"
+        }
+      ],
+
+      // ==========================================
+      // 5. จังหวัดเชียงราย (ครบ 4 ย่านจริง)
+      // ==========================================
+      "บ้านดู่": [
+        {
+          q: "โซนบ้านดู่ เชียงราย ใกล้ มรภ. และสนามบิน นัดหมายสะดวกไหม?",
+          a: "สะดวกมากค่ะ มีน้องๆ สแตนด์บายรอบ มรภ.เชียงราย ตลาดบ้านดู่ และน้ำพุร้อนโป่งพระบาท เดินทางถึงโรงแรมในพื้นที่ได้รวดเร็วใน 15 นาทีค่ะ"
+        }
+      ],
+      "หน้า มฟล.": [
+        {
+          q: "นัดหมายน้องๆ โซนหน้า ม.แม่ฟ้าหลวง มีขั้นตอนอย่างไร?",
+          a: "เลือกโปรไฟล์ แจ้งโรงแรมหรือหอพักที่สะดวก น้องๆ พร้อมเดินทางไปพบ เช็กตัวจริงตรงปกแล้วค่อยจ่ายเงินหน้างานค่ะ"
+        }
+      ],
+      "หอนาฬิกา": [
+        {
+          q: "นัดพบน้องๆ ในตัวเมืองเชียงราย แถวหอนาฬิกาและไนท์บาซาร์ สะดวกไหม?",
+          a: "ใจกลางย่านการค้าและโรงแรมชั้นนำในตัวเมืองเชียงราย เดินทางสะดวก ปลอดภัย น้องๆ พร้อมบริการ Outcall ถึงที่พักได้ใน 10-15 นาทีค่ะ"
+        }
+      ],
+      "แม่สาย": [
+        {
+          q: "มาติดต่อธุรกิจหรือท่องเที่ยวแถวด่านแม่สาย น้องๆ เดินทางไปได้ไหม?",
+          a: "ครอบคลุมโรงแรมในตัวอำเภอแม่สาย น้องๆ พร้อมเดินทางไปดูแลถึงที่พักอย่างมิดชิดและปลอดภัยค่ะ"
+        }
+      ],
+
+      // ==========================================
+      // 6. จังหวัดลำปาง (ครบ 3 ย่านจริง)
+      // ==========================================
+      "สวนดอก": [
+        {
+          q: "นัดพบน้องๆ ย่านสวนดอก ตัวเมืองลำปาง ปลอดภัยไหม?",
+          a: "ปลอดภัย 100% ค่ะ โรงแรมชั้นนำในตัวเมืองลำปางและใกล้สถานีรถไฟเดินทางง่าย นัดเจอตัวจริงตรงปกก่อนแล้วค่อยจ่ายเงิน ไม่มีโอนมัดจำค่ะ"
+        }
+      ],
+      "ม.ราชภัฏลำปาง": [
+        {
+          q: "โซนรอบ มรภ.ลำปาง ถนนลำปาง-แม่ทะ นัดหมายสะดวกไหม?",
+          a: "มีน้องๆ สแตนด์บายรอบรั้วมหาวิทยาลัยราชภัฏลำปาง พร้อมเดินทางไปหาถึงหอพัก คอนโด และโรงแรมในพื้นที่ได้อย่างสะดวกรวดเร็วค่ะ"
+        }
+      ],
+      "สบตุ๋ย": [
+        {
+          q: "โซนสบตุ๋ยและตลาดเก๊าจาว นัดหมายอย่างไร?",
+          a: "ใกล้สถานีรถไฟนครลำปางและโรงแรมในย่านสบตุ๋ย แจ้งพิกัดเพื่อนัดหมายได้อย่างสะดวกสบาย น้องๆ เดินทางถึงที่พักได้ทันทีค่ะ"
+        }
+      ]
+    };
  
  const rawLookupZone = zoneSlug ? String(zoneSlug).trim() : "";
     const normalizedFaqMap = Object.fromEntries(
