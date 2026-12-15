@@ -2897,17 +2897,49 @@ export default async (req, context) => {
       () => `<script type="application/ld+json" id="dynamic-schema">\n${schemaJsonStr}\n</script>`
     );
 
-    // 🟢 5. เพิ่มการดึง 'รีวิวล่าสุด (UGC Content)' แสดงฝั่ง SSR (แก้ปัญหา HIGH 4, 6, 9, 10)
+    // 🟢 5. เพิ่มการดึง 'รีวิวล่าสุด (UGC Content)' แสดงฝั่ง SSR (กรองตามจังหวัดอัตโนมัติ)
     let recentReviewsHtml = "";
     try {
       if (typeof supabase !== "undefined") {
-        const { data: revData } = await supabase
+        // สร้าง Query พื้นฐานสำหรับดึงรีวิวที่อนุมัติแล้ว
+        let revQuery = supabase
           .from("profile_reviews")
           .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
           .eq("status", "approved")
-          .eq("profiles.active", true)
+          .eq("profiles.active", true);
+
+        // ถ้าไม่ใช่หน้าแรก (เป็นหน้ารายจังหวัด) ให้กรองเอาเฉพาะรีวิวของจังหวัดนั้นๆ ก่อน
+        if (!isNational && provinceSlug && provinceSlug !== "national") {
+          revQuery = revQuery.eq("profiles.provinceKey", provinceSlug);
+        }
+
+        let { data: revData } = await revQuery
           .order("created_at", { ascending: false })
           .limit(4);
+
+        // 🛡️ Fallback ป้องกันกรณีจังหวัดนั้นๆ ยังไม่มีรีวิว: ถ้าได้ไม่ครบ 4 ให้ดึงรีวิวล่าสุดรวมทั่วไทยมาเติมให้เต็ม
+        if (!Array.isArray(revData) || revData.length < 4) {
+          const existingIds = new Set((revData || []).map(r => r.id));
+          const needed = 4 - (revData || []).length;
+          
+          let fallbackQuery = supabase
+            .from("profile_reviews")
+            .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
+            .eq("status", "approved")
+            .eq("profiles.active", true);
+
+          if (existingIds.size > 0) {
+            fallbackQuery = fallbackQuery.not("id", "in", `(${Array.from(existingIds).join(",")})`);
+          }
+
+          const { data: fallbackData } = await fallbackQuery
+            .order("created_at", { ascending: false })
+            .limit(needed);
+
+          if (Array.isArray(fallbackData) && fallbackData.length > 0) {
+            revData = [...(revData || []), ...fallbackData];
+          }
+        }
 
         if (Array.isArray(revData) && revData.length > 0) {
           const revCards = revData
