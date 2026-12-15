@@ -92,13 +92,30 @@
     Cache-Control = "public, max-age=86400"
 
 # ========================================================
+# REDIRECTS (Canonical Domain: non-www & HTTPS แบบ Zero-Latency)
+# ========================================================
+[[redirects]]
+  from = "https://www.firstmodelhub.com/*"
+  to = "https://firstmodelhub.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://firstmodelhub.com/*"
+  to = "https://firstmodelhub.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.firstmodelhub.com/*"
+  to = "https://firstmodelhub.com/:splat"
+  status = 301
+  force = true
+
+# ========================================================
 # EDGE FUNCTIONS (Single Source of Truth สำหรับ Routing)
 # ========================================================
-
-[[edge_functions]]
-  function = "domain-redirect"
-  path = "/*"
-
+# (ลบ block domain-redirect บน /* ออกไปแล้ว)
 
 [[edge_functions]]
   function = "sitemap"
