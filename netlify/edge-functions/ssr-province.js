@@ -1263,7 +1263,7 @@ export default async (req, context) => {
       return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
-    // 2.1 เข้าผ่าน /province/... -> 301 ไป /location/...
+    
     if (segments[0] === "province" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
       const targetPath = segments[2]
@@ -1311,10 +1311,11 @@ export default async (req, context) => {
     }
 
     // ========================================================
-    // 4. แก้ปัญหาบั๊ก /profiles?page=1 วนลูป (301 Loop FIX)
-    // ต้องดักก่อน Trailing Slash Check เพื่อไม่ให้ Netlify พ่วง ?page=1 กลับมา
+    // 4. แก้ปัญหาบั๊ก /profiles?page=1 วนลูป (301 Loop FIX แบบเด็ดขาด)
+    // รองรับทั้ง /profiles, /profiles/, และ /Profiles
     // ========================================================
-    if (cleanPath === "/profiles") {
+    const normalizedBasePath = cleanPath.toLowerCase();
+    if (normalizedBasePath === "/profiles") {
       const pageParam = url.searchParams.get("page");
       if (pageParam !== null && /^0*1$/.test(pageParam.trim())) {
         const cleanUrl = new URL(url.toString());
@@ -1324,11 +1325,12 @@ export default async (req, context) => {
           ? `${redirectOrigin}/profiles?${remainingQuery}`
           : `${redirectOrigin}/profiles`;
 
+        // 🟢 เปลี่ยน Cache-Control ไม่ให้ CDN แคช 301 ค้างข้ามวันเด็ดขาด
         return new Response(null, {
           status: 301,
           headers: {
             "Location": finalLocation,
-            "Cache-Control": "public, max-age=86400"
+            "Cache-Control": "public, max-age=0, s-maxage=300, must-revalidate"
           }
         });
       }
@@ -1341,13 +1343,20 @@ export default async (req, context) => {
       try { return decodeURIComponent(url.pathname); } catch (_) { return url.pathname; }
     })();
     if (url.pathname !== "/" && (url.pathname.endsWith("/") || decodedPath !== decodedOriginalPath.replace(/\/+$/, ""))) {
-      return Response.redirect(`${redirectOrigin}${cleanPath}${url.search}`, 301);
+      // 🟢 หากมี ?page=1 ปนมากับ Trailing slash ให้ตัด page ออกไปด้วยทันที ไม่ส่งต่อวนลูป
+      const safeParams = new URLSearchParams(url.search);
+      if (safeParams.get("page") === "1" && normalizedBasePath === "/profiles") {
+        safeParams.delete("page");
+      }
+      const safeQueryStr = safeParams.toString();
+      return Response.redirect(`${redirectOrigin}${cleanPath}${safeQueryStr ? `?${safeQueryStr}` : ""}`, 301);
     }
 
     // ========================================================
     // 6. ข้ามเส้นทาง Static Pages (Bypass Routes)
+    // 🟢 เอา "/index-en" ออกจาก Bypass เพื่อให้ SSR รันแทนที่ตัวเลข '--' สดใหม่เสมอ!
     // ========================================================
-    const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations", "/index-en"];
+    const BYPASS_ROUTES = ["/about", "/faq", "/blog", "/privacy-policy", "/locations"];
     if (BYPASS_ROUTES.some((p) => cleanPath === p || cleanPath.startsWith(p + "/"))) {
       return await context.next();
     }
@@ -2437,7 +2446,8 @@ export default async (req, context) => {
     let finalHtml = templateHtml || (await getTemplateHtml(url, isForceRefresh));
     if (!finalHtml) return await context.next();
 
-    const minRequired = activeZoneObj ? 2 : 1;
+    // 🟢 1. เกณฑ์ Index: โซนย่อยต้องมีอย่างน้อย 3 คนขึ้นไป (แก้ปัญหา Thin Pages 6 โซนย่อย)
+    const minRequired = activeZoneObj ? 3 : 2;
     const shouldIndex =
       !isLocal &&
       (isProfilesDirectory ? actualVisibleProfiles.length > 0 : profilesList.length >= minRequired);
@@ -2479,7 +2489,11 @@ export default async (req, context) => {
       `  <link rel="canonical" id="canonical-link" href="${canonicalUrl}">\n  <meta property="og:url" content="${canonicalUrl}">\n</head>`
     );
 
-    const cleanOgImageBlock = `<meta property="og:image" content="${heroImage}">\n  <meta property="og:image:secure_url" content="${heroImage}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="${escapeHTML(CONFIG.BRAND_NAME)} ศูนย์รวมสาวรับงานและไซด์ไลน์ฟิวแฟน${escapeHTML(provinceNameThai)}">`;
+    const ogAltText = isEnglishHome
+      ? `${escapeHTML(CONFIG.BRAND_NAME)} Verified Travel Companions Thailand`
+      : `${escapeHTML(CONFIG.BRAND_NAME)} ศูนย์รวมสาวรับงานและไซด์ไลน์ฟิวแฟน${escapeHTML(provinceNameThai)}`;
+
+    const cleanOgImageBlock = `<meta property="og:image" content="${heroImage}">\n  <meta property="og:image:secure_url" content="${heroImage}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="${ogAltText}">`;
     finalHtml = finalHtml.replace(
       /<meta\s+property=["']og:image["'][^>]*>[\s\S]*?<meta\s+property=["']og:image:alt["'][^>]*>/i,
       cleanOgImageBlock
@@ -2511,13 +2525,13 @@ export default async (req, context) => {
     );
 
     const heroAriaLabel = isNational
-      ? "ศูนย์รวมสาวรับงานและไซด์ไลน์ทั่วไทย"
+      ? (isEnglishHome ? "Verified Travel Companions Thailand" : "ศูนย์รวมสาวรับงานและไซด์ไลน์ทั่วไทย")
       : zoneSlug
         ? `สาวรับงานและไซด์ไลน์${provinceNameThai} โซน${zoneSlug}`
         : `ศูนย์รวมสาวรับงานและไซด์ไลน์${provinceNameThai}`;
 
     const heroCommentLabel = isNational
-      ? "หน้าแรก"
+      ? (isEnglishHome ? "English Home" : "หน้าแรก")
       : zoneSlug
         ? `${provinceNameThai} โซน${zoneSlug}`
         : provinceNameThai;
@@ -2529,6 +2543,7 @@ export default async (req, context) => {
 
     finalHtml = finalHtml.replace(/<!--\s*Hero Section\s+[^>]*-->/i, `<!-- Hero Section ${heroCommentLabel} -->`);
 
+    // 🟢 2. จัดการปุ่ม Filter Pills
     if (!isNational) {
       let pills = `
         <a href="/location/${provinceSlug}" class="filter-pill-tab ${!activeZoneObj ? "active" : ""}" data-tag="all">
@@ -2552,28 +2567,20 @@ export default async (req, context) => {
         /<div class="filter-pills-scroll-row" id="quick-filter-pills">[\s\S]*?<\/div>/i,
         `<div class="filter-pills-scroll-row" id="quick-filter-pills">${pills}</div>`
       );
-    } else if (isNational) {
+    } else if (isNational && !isEnglishHome) {
       const ALL_PROVINCE_PILLS = [
         { key: "chiangmai", label: "เชียงใหม่", title: "ไซด์ไลน์เชียงใหม่ รับงานเชียงใหม่ ฟิวแฟน" },
         { key: "chiangrai", label: "เชียงราย", title: "ไซด์ไลน์เชียงราย รับงานเชียงราย ฟิวแฟน" },
         { key: "lampang", label: "ลำปาง", title: "ไซด์ไลน์ลำปาง รับงานลำปาง ฟิวแฟน" },
-        { key: "lamphun", label: "ลำพูน", title: "ไซด์ไลน์ลำพูน รับงานลำพูน ฟิวแฟน" },
-        { key: "phitsanulok", label: "พิษณุโลก", title: "ไซด์ไลน์พิษณุโลก รับงานพิษณุโลก ฟิวแฟน" },
-        { key: "bangkok", label: "กรุงเทพฯ", title: "ไซด์ไลน์กรุงเทพฯ รับงานกรุงเทพฯ ฟิวแฟน" },
-        { key: "chonburi", label: "พัทยา-ชลบุรี", title: "ไซด์ไลน์พัทยา ไซด์ไลน์ชลบุรี รับงานพัทยา" },
-        { key: "ayutthaya", label: "อยุธยา", title: "ไซด์ไลน์อยุธยา รับงานอยุธยา ฟิวแฟน" },
         { key: "khon-kaen", label: "ขอนแก่น", title: "ไซด์ไลน์ขอนแก่น รับงานขอนแก่น ฟิวแฟน" },
         { key: "udonthani", label: "อุดรธานี", title: "ไซด์ไลน์อุดรธานี รับงานอุดรธานี ฟิวแฟน" },
-        { key: "korat", label: "โคราช", title: "ไซด์ไลน์โคราช รับงานโคราช นครราชสีมา" },
-        { key: "phuket", label: "ภูเก็ต", title: "ไซด์ไลน์ภูเก็ต รับงานภูเก็ต ฟิวแฟน" },
-        { key: "songkhla", label: "หาดใหญ่", title: "ไซด์ไลน์หาดใหญ่ รับงานหาดใหญ่ สงขลา" },
-        { key: "suratthani", label: "สุราษฎร์-สมุย", title: "ไซด์ไลน์สุราษฎร์ธานี ไซด์ไลน์สมุย รับงานสมุย" }
+        { key: "phuket", label: "ภูเก็ต", title: "ไซด์ไลน์ภูเก็ต รับงานภูเก็ต ฟิวแฟน" }
       ];
 
       const liveProvLinks = ALL_PROVINCE_PILLS.filter((item) => (provinceCounts[item.key] || 0) > 0)
         .map(
           (item) =>
-            `<a href="/location/${item.key}" class="filter-pill-tab" style="text-decoration: none;" title="${item.title}">📍 ${item.label}</a>`
+            `<a href="/location/${item.key}" class="filter-pill-tab" style="text-decoration: none;" title="${item.title}">📍 ${item.label} (${provinceCounts[item.key] || 0})</a>`
         )
         .join("\n      ");
 
@@ -2631,13 +2638,14 @@ export default async (req, context) => {
       );
     }
 
+    // 🟢 3. แทนที่ตัวเลขสถิติ ป้องกันเลข '--' ในหน้าเว็บจริง
     finalHtml = finalHtml.replace(
       /<strong\b[^>]*\bid=["']live-profile-count["'][^>]*>[\s\S]*?<\/strong>/i,
       `<strong class="stat-number" id="live-profile-count">${totalCount}</strong>`
     );
     finalHtml = finalHtml.replace(
       /<strong\b[^>]*\bid=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>/i,
-      `<strong class="stat-number" id="live-province-count">${isNational ? activeProvincesCount : 1}</strong>`
+      `<strong class="stat-number" id="live-province-count">${isNational || isEnglishHome ? activeProvincesCount || 6 : 1}</strong>`
     );
 
     const sortedStoryPool = [...profilesList].sort((a, b) => {
@@ -2718,6 +2726,63 @@ export default async (req, context) => {
     } else {
       finalHtml = finalHtml.replace(/<section id="featured-profiles"[\s\S]*?<\/section>/i, "");
     }
+
+    // 🟢 4. สร้างกล่อง Freshness (อัปเดตสดวันนี้) เตรียมไว้แสดง Above-the-fold
+    let topModelCandidates = profilesList;
+    if (zoneSlug) {
+      const cleanZ = zoneSlug.toLowerCase().replace(/^(โซน|ย่าน)/, "").trim();
+      const primaryZoneModels = profilesList.filter((p) => getZoneRelevanceScore(p, activeZoneObj || cleanZ) === 3);
+      if (primaryZoneModels.length > 0) {
+        topModelCandidates = primaryZoneModels;
+      }
+    }
+
+    const seenNamesToday = new Set();
+    const uniqueTopModels = [];
+    for (const p of topModelCandidates) {
+      const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+      if (!cleanN || seenNamesToday.has(cleanN)) continue;
+      seenNamesToday.add(cleanN);
+      uniqueTopModels.push(p);
+      if (uniqueTopModels.length >= 5) break;
+    }
+
+    const liveTopModels = uniqueTopModels
+      .map((p) => {
+        const rawClean = normalizeThai(p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim();
+        const cleanN = escapeHTML(rawClean || "สาวสวย");
+        const pSlug = encodeURIComponent(getCanonicalProfileSlug(p));
+        return `<a href="/sideline/${pSlug}" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.2); color: #4C1D95; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 100px; text-decoration: none;">✨ น้อง${cleanN}</a>`;
+      })
+      .join("");
+
+    const dynamicRosterBlock = liveTopModels
+      ? `
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;">
+        <span style="font-weight: 800; color: #1E1B4B; font-size: 11.5px;">🔥 แนะนำวันนี้${zoneSlug ? ` (${escapeHTML(zoneSlug)})` : ""}:</span>
+        ${liveTopModels}
+      </div>
+    `
+      : "";
+
+    // ย้าย Freshness Box ขึ้นมาแสดงด้านบนใกล้การ์ด (แก้ปัญหา MEDIUM 14, 17)
+    const freshnessBoxAboveFold = `
+      <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(225, 29, 72, 0.04) 100%); border: 1px solid rgba(124, 58, 237, 0.18); padding: 12px 14px; margin-bottom: 14px; border-radius: 14px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 800; color: #1E1B4B; display: flex; align-items: center; gap: 5px;">
+            <span style="display: inline-block; width: 7px; height: 7px; background: #059669; border-radius: 50%;"></span>
+            อัปเดตข้อมูลสด (${escapeHTML(provinceNameThai)}${zoneSlug ? ` โซน${escapeHTML(zoneSlug)}` : ""})
+          </span>
+          <time class="fmh-relative-time" datetime="${latestActualIso}" style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); color: #4C1D95; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">
+            ${realProvinceTimeText}
+          </time>
+        </div>
+        <p style="font-size: 11.5px; color: #475569; margin: 6px 0 0 0; line-height: 1.5;">
+          ปัจจุบันมีผู้ลงประกาศในพื้นที่พร้อมสแตนด์บายทั้งหมด <strong>${totalCount} โปรไฟล์</strong> การันตีตรงปก จ่ายเงินหน้างาน
+        </p>
+        ${dynamicRosterBlock}
+      </div>
+    `;
 
     let displayAreaHtml = "";
     if (isNational) {
@@ -2800,6 +2865,7 @@ export default async (req, context) => {
         }
 
         <section class="section-content-wrapper" style="margin-top: 10px;">
+          ${!isProfilesDirectory ? freshnessBoxAboveFold : ""}
           <div class="province-header-row">
             <h2 class="province-clean-title">
               <span class="province-pin-icon"><i class="fas fa-heart" style="color: #E11D48;"></i></span>
@@ -2820,6 +2886,7 @@ export default async (req, context) => {
     } else {
       displayAreaHtml = `
         <div class="section-content-wrapper">
+          ${freshnessBoxAboveFold}
           <div class="province-header-row">
               <h2 class="province-clean-title">
                   <span class="province-pin-icon"><i class="fas fa-map-marker-alt"></i></span>
@@ -2844,66 +2911,72 @@ export default async (req, context) => {
       () => `<script type="application/ld+json" id="dynamic-schema">\n${schemaJsonStr}\n</script>`
     );
 
-    let topModelCandidates = profilesList;
-    if (zoneSlug) {
-      const cleanZ = zoneSlug.toLowerCase().replace(/^(โซน|ย่าน)/, "").trim();
-      const primaryZoneModels = profilesList.filter((p) => getZoneRelevanceScore(p, activeZoneObj || cleanZ) === 3);
-      if (primaryZoneModels.length > 0) {
-        topModelCandidates = primaryZoneModels;
+    // 🟢 5. เพิ่มการดึง 'รีวิวล่าสุด (UGC Content)' แสดงฝั่ง SSR (แก้ปัญหา HIGH 4, 6, 9, 10)
+    let recentReviewsHtml = "";
+    try {
+      if (typeof supabase !== "undefined") {
+        const { data: revData } = await supabase
+          .from("profile_reviews")
+          .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
+          .eq("status", "approved")
+          .eq("profiles.active", true)
+          .order("created_at", { ascending: false })
+          .limit(4);
+
+        if (Array.isArray(revData) && revData.length > 0) {
+          const revCards = revData
+            .map((r) => {
+              const p = r.profiles || {};
+              const pName = `น้อง${escapeHTML(normalizeThai(p.name || "สาวสวย").replace(/^(น้อง\s?)+/gi, ""))}`;
+              const pSlug = getCanonicalProfileSlug(p);
+              const pUrl = `/sideline/${encodeURIComponent(pSlug)}`;
+              const starCount = Math.min(5, Math.max(1, Number(r.rating) || 5));
+              const stars = "★".repeat(starCount);
+              const commentShort = escapeHTML((r.comment || "").slice(0, 95));
+              const reviewerName = escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม");
+              return `
+                <div style="background: #FAF8FD; border: 1.5px solid rgba(124, 58, 237, 0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <a href="${pUrl}" style="color: #7C3AED; font-size: 12.5px; font-weight: 800; text-decoration: none;">${pName}</a>
+                    <span style="color: #F59E0B; font-size: 11px;">${stars}</span>
+                  </div>
+                  <p style="font-size: 11.5px; color: #334155; line-height: 1.5; margin: 2px 0;">"${commentShort}..."</p>
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #64748B; margin-top: 4px;">
+                    <span>โดย ${reviewerName}</span>
+                    <span style="color: #059669; font-weight: 700;">✓ จ่ายหน้างาน</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          recentReviewsHtml = `
+            <section id="ssr-recent-reviews-section" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 8px;">
+                <span style="font-size: 14px; font-weight: 900; color: #140F22;">⭐ รีวิวล่าสุดจากผู้ใช้บริการจริง</span>
+                <span style="font-size: 11px; color: #059669; font-weight: 700;">✓ การันตีความตรงปก 100%</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
+                ${revCards}
+              </div>
+            </section>
+          `;
+        }
       }
+    } catch (_) {}
+
+    // แทรกกล่องรีวิวไว้เหนือ SEO Drawer
+    if (recentReviewsHtml) {
+      finalHtml = finalHtml.replace(
+        /<div id="seo-drawer-wrapper"/i,
+        `${recentReviewsHtml}\n        <div id="seo-drawer-wrapper"`
+      );
     }
-
-    const seenNamesToday = new Set();
-    const uniqueTopModels = [];
-    for (const p of topModelCandidates) {
-      const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-      if (!cleanN || seenNamesToday.has(cleanN)) continue;
-      seenNamesToday.add(cleanN);
-      uniqueTopModels.push(p);
-      if (uniqueTopModels.length >= 5) break;
-    }
-
-    const liveTopModels = uniqueTopModels
-      .map((p) => {
-        const rawClean = normalizeThai(p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim();
-        const cleanN = escapeHTML(rawClean || "สาวสวย");
-        const pSlug = encodeURIComponent(getCanonicalProfileSlug(p));
-        return `<a href="/sideline/${pSlug}" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.2); color: #4C1D95; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 100px; text-decoration: none;">✨ น้อง${cleanN}</a>`;
-      })
-      .join("");
-
-    const dynamicRosterBlock = liveTopModels
-      ? `
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;">
-        <span style="font-weight: 800; color: #1E1B4B; font-size: 11.5px;">🔥 แนะนำวันนี้${zoneSlug ? ` (${escapeHTML(zoneSlug)})` : ""}:</span>
-        ${liveTopModels}
-      </div>
-    `
-      : "";
-
-    const freshnessBox = `
-      <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(225, 29, 72, 0.04) 100%); border: 1px solid rgba(124, 58, 237, 0.18); padding: 12px 14px; margin-bottom: 14px; border-radius: 14px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-          <span style="font-size: 12px; font-weight: 800; color: #1E1B4B; display: flex; align-items: center; gap: 5px;">
-            <span style="display: inline-block; width: 7px; height: 7px; background: #059669; border-radius: 50%;"></span>
-            อัปเดตข้อมูลสด (${escapeHTML(provinceNameThai)}${zoneSlug ? ` โซน${escapeHTML(zoneSlug)}` : ""})
-          </span>
-          <time class="fmh-relative-time" datetime="${latestActualIso}" style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); color: #4C1D95; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">
-            ${realProvinceTimeText}
-          </time>
-        </div>
-        <p style="font-size: 11.5px; color: #475569; margin: 6px 0 0 0; line-height: 1.5;">
-          ปัจจุบันมีผู้ลงประกาศในพื้นที่พร้อมสแตนด์บายทั้งหมด <strong>${totalCount} โปรไฟล์</strong> การันตีตรงปก จ่ายเงินหน้างาน
-        </p>
-        ${dynamicRosterBlock}
-      </div>
-    `;
 
     finalHtml = finalHtml.replace(
       /<div id="seo-drawer-wrapper"[\s\S]*?(?=<div\s+id=["']faq-wrapper-block["'])/i,
       () => `<div id="seo-drawer-wrapper" class="seo-drawer-wrapper" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
           <div class="seo-content-inner">
-              ${freshnessBox}
               ${linkedIntro}
           </div>
        </div>\n\n        `
@@ -2978,6 +3051,7 @@ export default async (req, context) => {
       };
     });
 
+    // 🟢 6. จำกัดจำนวนโปรไฟล์ที่ Serialize ลง HTML ไม่ให้ขนาดหน้าเว็บใหญ่เกิน (แก้ LOW 21 & 22)
     let initialClientProfiles;
     if (isProfilesDirectory) {
       const clientProfileById = new Map(clientProfilesData.map((c) => [String(c.id), c]));
@@ -3003,7 +3077,8 @@ export default async (req, context) => {
         ...extraClientProfiles.slice(0, Math.max(0, 50 - priorityClientProfiles.length))
       ];
     } else {
-      initialClientProfiles = clientProfilesData;
+      // หน้าต่างจังหวัดจำกัดสูงสุด 60 คนแรก เพื่อให้ HTML ไม่เกิน 200KB ส่วนที่เหลือ Client โหลดผ่าน API
+      initialClientProfiles = clientProfilesData.slice(0, 60);
     }
 
     const seenProvOpts = new Set();
@@ -3133,9 +3208,10 @@ export default async (req, context) => {
 
     finalHtml = finalHtml.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
 
+    // 🟢 7. ปรับตั้งเวลา CDN Cache เหลือ 300 วิ (5 นาที) (แก้ปัญหา HIGH 3 และ 5)
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
-      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
+      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
+      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=300, stale-while-revalidate=86400",
       "Netlify-Vary": "query=page|refresh",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
