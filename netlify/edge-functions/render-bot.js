@@ -953,22 +953,20 @@ export default async (req, context) => {
     };
 
         const serviceProductSchema = {
-      "@type": "Service",
+      "@type": ["Product", "Service"],
       "@id": `${canonicalUrl}#service`,
-      "serviceType": "เพื่อนเที่ยวฟิวแฟน",
       "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
       "description": stripHTML(metaDescription),
       "image": [heroImageLarge],
-      "provider": { "@id": `${canonicalUrl}#person` },
-      "areaServed": {
-        "@type": "Place",
-        "name": schemaPlaceText
+      "brand": {
+        "@type": "Brand",
+        "name": CONFIG.BRAND_NAME
       },
+      "provider": { "@id": `${canonicalUrl}#person` },
       "offers": offerNode,
       ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {}),
       ...(reviewItemsSchema ? { "review": reviewItemsSchema } : {})
     };
-
 
     const personSchema = {
       "@type": "Person",
