@@ -3752,9 +3752,20 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
             if (r.slug) appState.rawProfileBySlug.set(String(r.slug).toLowerCase(), r);
           }
 
+                    const countEl = document.getElementById("live-profile-count");
+          const provEl = document.getElementById("live-province-count");
+          if (countEl && countEl.textContent.trim() === "--") {
+            countEl.textContent = String(window.totalProfilesCount || cleanProfiles.length);
+          }
+          if (provEl && provEl.textContent.trim() === "--") {
+            const activeProvs = new Set(cleanProfiles.map(p => p.provinceKey).filter(Boolean)).size;
+            provEl.textContent = String(appState.provincesMap.size || activeProvs || 6);
+          }
+
           const hasSSRGrid = domCache.profilesDisplayArea && domCache.profilesDisplayArea.children.length > 0;
           if (hasSSRGrid) {
             const vipSwiperEl = document.getElementById("vip-swiper-container");
+
             if (vipSwiperEl) {
               const existingVipCards = vipSwiperEl.querySelectorAll(".vip-card-item");
               if (existingVipCards.length > 0) {
