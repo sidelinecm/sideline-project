@@ -2953,15 +2953,15 @@ export default async (req, context) => {
               const commentShort = escapeHTML((r.comment || "").slice(0, 95));
               const reviewerName = escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม");
               return `
-                <div style="background: #FAF8FD; border: 1.5px solid rgba(124, 58, 237, 0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
+                <div style="background: #F8F5FC; border: 1.5px solid rgba(124, 58, 237, 0.18); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <a href="${pUrl}" style="color: #7C3AED; font-size: 12.5px; font-weight: 800; text-decoration: none;">${pName}</a>
-                    <span style="color: #F59E0B; font-size: 11px;">${stars}</span>
+                    <a href="${pUrl}" style="color: #6D28D9; font-size: 12.5px; font-weight: 900; text-decoration: none;">${pName}</a>
+                    <span style="color: #D97706; font-size: 11px; font-weight: 900;">${stars}</span>
                   </div>
-                  <p style="font-size: 11.5px; color: #334155; line-height: 1.5; margin: 2px 0;">"${commentShort}..."</p>
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #64748B; margin-top: 4px;">
+                  <p style="font-size: 11.5px; color: #1E293B; line-height: 1.5; margin: 2px 0; font-weight: 600;">"${commentShort}..."</p>
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #475569; margin-top: 4px; font-weight: 700;">
                     <span>โดย ${reviewerName}</span>
-                    <span style="color: #059669; font-weight: 700;">✓ จ่ายหน้างาน</span>
+                    <span style="color: #047857; font-weight: 900; background: #ECFDF5; padding: 1px 6px; border-radius: 4px;">✓ จ่ายหน้างาน</span>
                   </div>
                 </div>
               `;
@@ -2969,10 +2969,10 @@ export default async (req, context) => {
             .join("");
 
           recentReviewsHtml = `
-            <section id="ssr-recent-reviews-section" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 8px;">
+            <section id="ssr-recent-reviews-section" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.2); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(124, 58, 237, 0.2); padding-bottom: 8px;">
                 <span style="font-size: 14px; font-weight: 900; color: #140F22;">⭐ รีวิวล่าสุดจากผู้ใช้บริการจริง</span>
-                <span style="font-size: 11px; color: #059669; font-weight: 700;">✓ การันตีความตรงปก 100%</span>
+                <span style="font-size: 11px; color: #047857; font-weight: 900; background: #ECFDF5; padding: 2px 8px; border-radius: 6px;">✓ การันตีความตรงปก 100%</span>
               </div>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
                 ${revCards}
