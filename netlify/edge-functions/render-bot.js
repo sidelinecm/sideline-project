@@ -952,21 +952,23 @@ export default async (req, context) => {
       "url": canonicalUrl
     };
 
-    const serviceProductSchema = {
-      "@type": ["Product", "Service"],
+        const serviceProductSchema = {
+      "@type": "Service",
       "@id": `${canonicalUrl}#service`,
+      "serviceType": "เพื่อนเที่ยวฟิวแฟน",
       "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
       "description": stripHTML(metaDescription),
       "image": [heroImageLarge],
-      "brand": {
-        "@type": "Brand",
-        "name": CONFIG.BRAND_NAME
-      },
       "provider": { "@id": `${canonicalUrl}#person` },
+      "areaServed": {
+        "@type": "Place",
+        "name": schemaPlaceText
+      },
       "offers": offerNode,
       ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {}),
       ...(reviewItemsSchema ? { "review": reviewItemsSchema } : {})
     };
+
 
     const personSchema = {
       "@type": "Person",
@@ -1509,14 +1511,18 @@ if (!sourcePath) {
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
-        <a href="${escapeHTML(lineId)}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
+               <a href="${escapeHTML(lineId)}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
           <i class="fab fa-line" style="font-size: 18px;"></i>
-          <span>ทักแชตสอบถามคิว${escapeHTML(displayName)}</span>
-          <span style="font-size: 10.5px; background: rgba(0,0,0,0.2); padding: 2px 7px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
+          <span>ทักแชต${escapeHTML(displayName)}</span>
+          <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
         </a>
+        <button type="button" onclick="(function(btn){ var raw='${escapeHTML(rawLineInput || lineId)}'; var id=raw.replace(/^.*\/ti\/p\/~?/i,'').replace(/^https?:\/\/page\.line\.me\//i,'@'); navigator.clipboard.writeText(id); window.__fmhTrackLine('${profile.id}'); var orig=btn.innerHTML; btn.innerHTML='✓ คัดลอกแล้ว'; setTimeout(function(){ btn.innerHTML=orig; }, 2000); })(this)" style="height: 42px; padding: 0 12px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #065F46; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+          📋 คัดลอก ID
+        </button>
         <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 42px; height: 42px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
           <i class="fas fa-share-alt" style="font-size: 15px;"></i>
         </button>
+
       </div>
 ${
   lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "")

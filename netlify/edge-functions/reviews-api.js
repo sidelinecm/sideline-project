@@ -151,17 +151,18 @@ export default async (req) => {
           ? (ratingRows.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratingRows.length).toFixed(1)
           : "5.0";
 
-      return new Response(
+            return new Response(
         method === "HEAD" ? null : JSON.stringify({ reviews, avg, count }),
         {
           status: 200,
           headers: buildApiHeaders({
-            "Cache-Control": "public, max-age=15, s-maxage=30",
-            "Netlify-CDN-Cache-Control": "public, s-maxage=30",
+            "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=3600",
+            "Netlify-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600",
             "Netlify-Vary": "query=profileId"
           })
         }
       );
+
     } catch (e) {
       console.error("reviews-api GET unexpected error:", e?.message || e);
       return jsonResponse({ reviews: [], avg: "5.0", count: 0 }, 200);

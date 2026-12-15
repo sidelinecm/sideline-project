@@ -1024,15 +1024,19 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
     rightBadgeHtml = `<span class="badge-verified-top" style="background: rgba(124, 58, 237, 0.08); color: #7C3AED;"><span aria-hidden="true">✨</span> แนะนำ</span>`;
   }
 
-  const rawLikes = Number(p.likes_count ?? p.likes ?? 0) || 0;
-  const likesText = rawLikes >= 10 ? `${rawLikes} 💗` : "แนะนำ 💗";
-
+    const rawLikes = Number(p.likes_count ?? p.likes ?? 0) || 0;
   const cardRevCount = Number(p.review_count || 0);
   const cardRevAvg = Number(p.rating_avg || p.rating || 5.0);
-  const cardRatingBadgeHtml =
-    cardRevCount > 0
-      ? `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span></span>`
-      : "";
+
+  let socialBadgeOutput = "";
+  if (cardRevCount > 0) {
+    socialBadgeOutput = `<span class="social-badge-rating" style="background: #FEF3C7; color: #B45309; padding: 2px 7px; border-radius: 100px; font-weight: 800;"><i class="fas fa-star" aria-hidden="true"></i><span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span></span>`;
+  } else if (rawLikes >= 10) {
+    socialBadgeOutput = `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${rawLikes} 💗</span></span>`;
+  } else if (isVerifiedModel) {
+    socialBadgeOutput = `<span style="background: rgba(5, 150, 105, 0.88); color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 100px;">✓ ยืนยันรูปจริง</span>`;
+  }
+
 
   const altText = generateNaturalAlt(cleanName, provinceName, displayLoc);
 
@@ -1060,9 +1064,10 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
         <div class="profile-card-info-content">
           <div class="profile-card-tags-row">${vibeTagsHtml}</div>
-          <div class="profile-card-social-strip">
-            ${cardRatingBadgeHtml || `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${likesText}</span></span>`}
+                    <div class="profile-card-social-strip">
+            ${socialBadgeOutput}
           </div>
+
           <div class="profile-card-title-row">
             <strong class="profile-card-name">น้อง${cleanName}</strong>
             <span class="profile-card-age-tag">${ageStr}</span>
@@ -2270,10 +2275,24 @@ export default async (req, context) => {
       });
     }
 
-    const gridProfilesList = profilesList;
+        const gridProfilesList = profilesList;
+    const nameCounter = gridProfilesList.reduce((acc, item) => {
+      const n = normalizeThai((item.name || "").replace(/^(น้อง\s?)+/gi, "")).trim().toLowerCase();
+      if (n) acc[n] = (acc[n] || 0) + 1;
+      return acc;
+    }, {});
+
     const allCardsHtml = gridProfilesList
-      .map((p, i) => renderCardHtml(p, !hotSwiperCardsHtml && i === 0, provinceNameThai, zoneSlug))
+      .map((p, i) => {
+        const cleanN = normalizeThai((p.name || "").replace(/^(น้อง\s?)+/gi, "")).trim().toLowerCase();
+        const isDup = cleanN && nameCounter[cleanN] > 1;
+        const pClone = isDup && p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim())
+          ? { ...p, name: `${p.name} (${String(p.age).replace(/\D/g, "")})` }
+          : p;
+        return renderCardHtml(pClone, !hotSwiperCardsHtml && i === 0, provinceNameThai, zoneSlug);
+      })
       .join("");
+
 
     const faqsHtml = generateDynamicFAQsHTML(activeFaqs);
     const zonesStr = (seoData.zones || [])
@@ -3226,14 +3245,15 @@ export default async (req, context) => {
 
     finalHtml = finalHtml.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
 
-    // 🟢 7. ปรับตั้งเวลา CDN Cache เหลือ 300 วิ (5 นาที) (แก้ปัญหา HIGH 3 และ 5)
+        // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
-      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=300, stale-while-revalidate=86400",
+      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
+      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=page|refresh",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
+
 
     if (!isForceRefresh) {
       setSafePageCache(cacheKey, { html: finalHtml, headers: responseHeaders, version: GLOBAL_VERSION });
