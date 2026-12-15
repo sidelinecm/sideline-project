@@ -1107,8 +1107,21 @@ export default async (req, context) => {
     const primaryDomain = CONFIG.PRIMARY_DOMAIN;
     const isLocal = isLocalOrPreviewHost(url.hostname);
     const redirectOrigin = isLocal ? url.origin : primaryDomain;
+    
+   
+    const reqPath = url.pathname.replace(/\/+$/, "").toLowerCase(); 
+    if (reqPath === "/profiles") { 
+      const pageParam = url.searchParams.get("page"); 
+      if (pageParam !== null && /^0*1$/.test(pageParam.trim())) { 
+        const cleanParams = new URLSearchParams(url.search); 
+        cleanParams.delete("page"); 
+        const remainingQuery = cleanParams.toString(); 
+        const destination = remainingQuery ? `/profiles?${remainingQuery}` : `/profiles`; 
+        return Response.redirect(`${redirectOrigin}${destination}`, 301); 
+      } 
+    }
 
-    // 🟢 1. API สำหรับล้างแคชระดับ Edge & CDN
+    
     if (url.pathname === "/api/clear-cache" || url.pathname === "/api/purge-cache") {
       if (!["GET", "POST"].includes(method)) {
         return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
@@ -1310,23 +1323,7 @@ export default async (req, context) => {
       }
     }
 
-    // ========================================================
-    // 4. แก้ปัญหาบั๊ก /profiles?page=1 วนลูป (301 Loop FIX)
-    // ========================================================
-    const reqPath = url.pathname.replace(/\/+$/, "").toLowerCase();
-    
-    if (reqPath === "/profiles") {
-      const pageParam = url.searchParams.get("page");
-      // ถ้ามี ?page=1 ให้สั่ง 301 ไปที่ /profiles (แบบไม่มี ?page=1) ทันที
-      if (pageParam !== null && /^0*1$/.test(pageParam.trim())) {
-        const cleanParams = new URLSearchParams(url.search);
-        cleanParams.delete("page");
-        const remainingQuery = cleanParams.toString();
-        const destination = remainingQuery ? `/profiles?${remainingQuery}` : `/profiles`;
-        
-        return Response.redirect(`${redirectOrigin}${destination}`, 301);
-      }
-    }
+  
 
     // ========================================================
     // 5. ปรับ Case และตัด Trailing Slash (เช่น /Profiles/ -> /profiles)
@@ -2436,7 +2433,7 @@ export default async (req, context) => {
     if (!finalHtml) return await context.next();
 
     // 🟢 1. เกณฑ์ Index: โซนย่อยต้องมีอย่างน้อย 3 คนขึ้นไป (แก้ปัญหา Thin Pages 6 โซนย่อย)
-    const minRequired = activeZoneObj ? 3 : 2;
+    const minRequired = activeZoneObj ? 3 : 3;
     const shouldIndex =
       !isLocal &&
       (isProfilesDirectory ? actualVisibleProfiles.length > 0 : profilesList.length >= minRequired);
