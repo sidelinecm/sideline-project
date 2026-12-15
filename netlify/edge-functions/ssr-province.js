@@ -1353,8 +1353,9 @@ export default async (req, context) => {
       cleanPath === "/" ||
       cleanPath === "" ||
       cleanPath === "/profiles" ||
+      cleanPath === "/index-en" ||
       (segments[0] === "location" && (segments.length === 2 || segments.length === 3));
-
+      
     if (!isAllowedRoute) {
       if (segments[0] === "location" && segments.length > 3) {
         return new Response("404 Not Found", {
