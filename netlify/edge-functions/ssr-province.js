@@ -1311,47 +1311,35 @@ export default async (req, context) => {
     }
 
     // ========================================================
-    // 4. แก้ปัญหาบั๊ก /profiles?page=1 วนลูป (301 Loop FIX แบบเด็ดขาด)
-    // รองรับทั้ง /profiles, /profiles/, และ /Profiles
+    // 4. แก้ปัญหาบั๊ก /profiles?page=1 วนลูป (301 Loop FIX)
     // ========================================================
-    const normalizedBasePath = cleanPath.toLowerCase();
-    if (normalizedBasePath === "/profiles") {
+    const reqPath = url.pathname.replace(/\/+$/, "").toLowerCase();
+    
+    if (reqPath === "/profiles") {
       const pageParam = url.searchParams.get("page");
+      // ถ้ามี ?page=1 ให้สั่ง 301 ไปที่ /profiles (แบบไม่มี ?page=1) ทันที
       if (pageParam !== null && /^0*1$/.test(pageParam.trim())) {
-        const cleanUrl = new URL(url.toString());
-        cleanUrl.searchParams.delete("page");
-        const remainingQuery = cleanUrl.searchParams.toString();
-        const finalLocation = remainingQuery
-          ? `${redirectOrigin}/profiles?${remainingQuery}`
-          : `${redirectOrigin}/profiles`;
-
-        // 🟢 เปลี่ยน Cache-Control ไม่ให้ CDN แคช 301 ค้างข้ามวันเด็ดขาด
-        return new Response(null, {
-          status: 301,
-          headers: {
-            "Location": finalLocation,
-            "Cache-Control": "public, max-age=0, s-maxage=300, must-revalidate"
-          }
-        });
+        const cleanParams = new URLSearchParams(url.search);
+        cleanParams.delete("page");
+        const remainingQuery = cleanParams.toString();
+        const destination = remainingQuery ? `/profiles?${remainingQuery}` : `/profiles`;
+        
+        return Response.redirect(`${redirectOrigin}${destination}`, 301);
       }
     }
 
     // ========================================================
     // 5. ปรับ Case และตัด Trailing Slash (เช่น /Profiles/ -> /profiles)
     // ========================================================
-    const decodedOriginalPath = (() => {
-      try { return decodeURIComponent(url.pathname); } catch (_) { return url.pathname; }
-    })();
-    if (url.pathname !== "/" && (url.pathname.endsWith("/") || decodedPath !== decodedOriginalPath.replace(/\/+$/, ""))) {
-      // 🟢 หากมี ?page=1 ปนมากับ Trailing slash ให้ตัด page ออกไปด้วยทันที ไม่ส่งต่อวนลูป
+    if (url.pathname !== "/" && (url.pathname.endsWith("/") || url.pathname !== reqPath)) {
       const safeParams = new URLSearchParams(url.search);
-      if (safeParams.get("page") === "1" && normalizedBasePath === "/profiles") {
+      if (reqPath === "/profiles" && safeParams.get("page") === "1") {
         safeParams.delete("page");
       }
-      const safeQueryStr = safeParams.toString();
-      return Response.redirect(`${redirectOrigin}${cleanPath}${safeQueryStr ? `?${safeQueryStr}` : ""}`, 301);
+      const q = safeParams.toString();
+      return Response.redirect(`${redirectOrigin}${reqPath}${q ? `?${q}` : ""}`, 301);
     }
-
+    
     // ========================================================
     // 6. ข้ามเส้นทาง Static Pages (Bypass Routes)
     // 🟢 เอา "/index-en" ออกจาก Bypass เพื่อให้ SSR รันแทนที่ตัวเลข '--' สดใหม่เสมอ!
