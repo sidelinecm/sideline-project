@@ -21,6 +21,8 @@ import {
   matchProfileToZone,
   fetchAllActiveProfiles,
   getCanonicalProfileSlug,
+  deduplicateAcrossProvinces,
+  getNationalPersonKey,
   safeOptimizeImg
 } from "./shared-config.js";
 
@@ -960,9 +962,18 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
     firstPart = firstPart.replace(new RegExp(`^(ในตัวเมือง|ตัวเมือง)\\s+${provinceName}$`, "gi"), `ในเมือง${provinceName}`);
   }
 
-  const displayLoc = currentZone ? currentZone : firstPart || provinceName;
+  const extraList = !currentZone && Array.isArray(p._extraProvinceNames) ? p._extraProvinceNames : [];
+  const extraProvText =
+    extraList.length === 1
+      ? ` (+${extraList[0]})`
+      : extraList.length > 1
+        ? ` (+อีก ${extraList.length} จังหวัด)`
+        : "";
+  const baseLoc = currentZone ? currentZone : firstPart || provinceName;
+  const displayLoc = `${baseLoc}${extraProvText}`;
   const loc = escapeHTML(displayLoc);
-
+  const locTitle = extraList.length > 0 ? `${baseLoc} (${extraList.join(", ")})` : baseLoc;
+  
   const canonicalProfileSlug = getCanonicalProfileSlug(p);
   const profileUrl = `/sideline/${encodeURIComponent(canonicalProfileSlug)}`;
   const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some((s) =>
@@ -1038,7 +1049,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   }
 
 
-  const altText = generateNaturalAlt(cleanName, provinceName, displayLoc);
+  const altText = generateNaturalAlt(cleanName, provinceName, baseLoc);
 
   return `
     <div class="profile-card-new-container">
@@ -1073,7 +1084,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
             <span class="profile-card-age-tag">${ageStr}</span>
           </div>
           <div class="profile-card-bottom-row">
-            <span class="profile-card-location">
+            <span class="profile-card-location" title="${escapeHTML(locTitle)}">
               <i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${loc}
             </span>
             <span class="profile-card-price">${luxuryPrice}</span>
@@ -1423,7 +1434,7 @@ export default async (req, context) => {
         : supabase.from("provinces").select("id, nameThai, key").in("key", provinceKeyVariants).limit(1).maybeSingle(),
       fetchAllActiveProfiles(
         supabase,
-        "id, slug, name, imagePath, galleryPaths, provinceKey, provinceThai, location, description, quote, rate, age, height, weight, stats, lineId, likes, likes_count, rating_avg, review_count, availability, isfeatured, verified, styleTags, active, created_at, updated_at, image_updated_at"
+        "id, slug, name, person_key, imagePath, galleryPaths, provinceKey, provinceThai, location, description, quote, rate, age, height, weight, stats, lineId, likes, likes_count, rating_avg, review_count, availability, isfeatured, verified, styleTags, active, created_at, updated_at, image_updated_at"
       ),
       supabase.from("provinces").select("key, nameThai").order("nameThai", { ascending: true }),
       supabase.from("site_settings").select("key, value"),
@@ -1658,6 +1669,11 @@ export default async (req, context) => {
         .join("");
     }
 
+    const nationalUniqueProfiles = isNational
+      ? deduplicateAcrossProvinces(deduplicatedProfiles)
+      : [];
+    const hotPersonKeys = new Set(hotProfiles.map((h) => getNationalPersonKey(h)));
+
     const hotIdSet = new Set(hotProfiles.map((h) => String(h.id)));
     const hotNameSet = new Set(
       hotProfiles.map((h) => (h.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase()).filter(Boolean)
@@ -1665,14 +1681,17 @@ export default async (req, context) => {
 
     const featuredIdSet = new Set();
     const usedHomeNames = new Set();
+    const featuredPersonKeys = new Set();
     if (isNational && !isProfilesDirectory) {
       const featuredProfiles = [];
-      for (const p of deduplicatedProfiles) {
-        if (hotIdSet.has(String(p.id))) continue;
+      for (const p of nationalUniqueProfiles) {
+        const pk = getNationalPersonKey(p);
+        if (hotIdSet.has(String(p.id)) || hotPersonKeys.has(pk)) continue;
         if (!(p.isfeatured || p.is_featured)) continue;
         const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-        if (!cleanN || hotNameSet.has(cleanN) || usedHomeNames.has(cleanN)) continue;
+        if (!cleanN || hotNameSet.has(cleanN) || usedHomeNames.has(cleanN) || featuredPersonKeys.has(pk)) continue;
         usedHomeNames.add(cleanN);
+        featuredPersonKeys.add(pk);
         featuredProfiles.push(p);
         if (featuredProfiles.length >= 8) break;
       }
@@ -1684,16 +1703,17 @@ export default async (req, context) => {
         })
         .join("");
     }
+    
+const liveTotalProfiles = isNational ? nationalUniqueProfiles.length : provinceProfiles.length;
 
-    const liveTotalProfiles = isNational ? deduplicatedProfiles.length : provinceProfiles.length;
-
-    const nationalFeedProfiles = isNational
-      ? [...deduplicatedProfiles].sort((a, b) => {
-          const featA = a.isfeatured || a.is_featured ? 1 : 0;
-          const featB = b.isfeatured || b.is_featured ? 1 : 0;
-          return featB - featA;
-        })
-      : [];
+const nationalFeedProfiles = isNational
+  ? [...nationalUniqueProfiles].sort((a, b) => {
+      const featA = a.isfeatured || a.is_featured ? 1 : 0;
+      const featB = b.isfeatured || b.is_featured ? 1 : 0;
+      if (featB !== featA) return featB - featA;
+      return (Number(b.id) || 0) - (Number(a.id) || 0); // Tie-breaker กันซ้ำข้ามหน้า 1->2->3
+    })
+  : [];
 
     const dirPerPage = 32;
     const dirTotalPages = Math.max(1, Math.ceil(nationalFeedProfiles.length / dirPerPage));
@@ -1721,23 +1741,15 @@ export default async (req, context) => {
 
     const feedWithoutFeatured = [];
     const seenFeedNames = new Set([...hotNameSet, ...usedHomeNames]);
-    const feedAddedIds = new Set();
+    const seenFeedPersonKeys = new Set([...hotPersonKeys, ...featuredPersonKeys]);
     for (const p of nationalFeedProfiles) {
-      if (featuredIdSet.has(String(p.id)) || hotIdSet.has(String(p.id))) continue;
+      const pk = getNationalPersonKey(p);
+      if (featuredIdSet.has(String(p.id)) || hotIdSet.has(String(p.id)) || seenFeedPersonKeys.has(pk)) continue;
       const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
       if (cleanN && seenFeedNames.has(cleanN)) continue;
       if (cleanN) seenFeedNames.add(cleanN);
-      feedAddedIds.add(String(p.id));
+      seenFeedPersonKeys.add(pk);
       feedWithoutFeatured.push(p);
-    }
-    if (feedWithoutFeatured.length < 24) {
-      for (const p of nationalFeedProfiles) {
-        const pId = String(p.id);
-        if (featuredIdSet.has(pId) || hotIdSet.has(pId) || feedAddedIds.has(pId)) continue;
-        feedAddedIds.add(pId);
-        feedWithoutFeatured.push(p);
-        if (feedWithoutFeatured.length >= 24) break;
-      }
     }
 
     const actualVisibleProfiles = isProfilesDirectory
@@ -3019,6 +3031,13 @@ export default async (req, context) => {
       return urlStr.replace(/res\.cloudinary\.com\/(?:adjucgga|dyynjlbuj|drffioary)\//gi, "res.cloudinary.com/l7hfxozn/");
     };
 
+    const extraProvsMap = new Map(
+      (typeof nationalUniqueProfiles !== "undefined" && Array.isArray(nationalUniqueProfiles)
+        ? nationalUniqueProfiles
+        : []
+      ).map((u) => [String(u.id), Array.isArray(u._extraProvinceNames) ? u._extraProvinceNames : []])
+    );
+
     const clientProfilesData = profilesList.map((p) => {
       let rawGal = p.galleryPaths || p.gallery_paths || p.gallery || [];
       if (typeof rawGal === "string") {
@@ -3041,9 +3060,19 @@ export default async (req, context) => {
       const sanitizedImgPath = optimizeImg(forceAdjucgga(rawImgPath), 600);
       const sanitizedGallery = (Array.isArray(rawGal) ? rawGal : []).map((g) => optimizeImg(forceAdjucgga(g), 600)).filter(Boolean);
 
+      const extraNames = extraProvsMap.get(String(p.id)) || [];
+      const extraProvincesText =
+        extraNames.length === 1
+          ? `(+${extraNames[0]})`
+          : extraNames.length > 1
+            ? `(+อีก ${extraNames.length} จังหวัด)`
+            : "";
+
       return {
         id: p.id,
         slug: getCanonicalProfileSlug(p),
+        person_key: p.person_key || "",
+        extraProvincesText,
         name: normalizeThai((p.name || "น้อง").replace(/^(น้อง\s?)+/gi, "").trim()),
         imagePath: sanitizedImgPath,
         galleryPaths: sanitizedGallery,

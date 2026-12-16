@@ -821,4 +821,110 @@ export function safeOptimizeImg(imagePath, mode = "card") {
   return `${CONFIG.CLOUDINARY_BASE_URL}${transform}/${finalPath}`;
 }
 
+export function getProfileImageSigs(p) {
+  const sigs = [];
+  const addSig = (urlStr) => {
+    const s = String(urlStr || "").trim().toLowerCase();
+    if (!s || s.length < 10 || s.includes("firstmodelhub.webp")) return;
+    const file = s.split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
+    if (file && !sigs.includes(file)) sigs.push(file);
+  };
+  addSig(getProfileMainImage(p));
+  let gal = p?.galleryPaths || p?.gallery_paths || p?.gallery || [];
+  if (typeof gal === "string") {
+    try { gal = JSON.parse(gal); } catch { gal = gal.split(","); }
+  }
+  if (Array.isArray(gal)) gal.forEach((g) => addSig(typeof g === "object" ? (g?.url || g?.src || g?.imagePath) : g));
+  return sigs;
+}
+
+export function getNationalPersonKey(p) {
+  if (!p) return "";
+  const explicitKey = String(p.person_key || "").trim();
+  if (explicitKey) return `pk:${explicitKey}`;
+
+  const rawLine = String(p.lineId || p.line_id || p.line || "").trim().toLowerCase();
+  const isDefaultAdminLine = !rawLine || /u8bz9hsay8|zrdtq11|vos730x|318afxwt|6lj8m9g|store\.line\.me/i.test(rawLine);
+  if (!isDefaultAdminLine && rawLine.length >= 4) return `ln:${rawLine}`;
+
+  const cleanName = normalizeThai(p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+  const ageDigits = p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()) ? String(p.age).replace(/\D/g, "") : "";
+  if (cleanName && ageDigits) return `na:${cleanName}::${ageDigits}`;
+
+  const sig = p._imgSig || getProfileImageSigs(p)[0] || "";
+  if (sig) return `im:${sig}`;
+
+  return cleanName ? `nm:${cleanName}` : `id:${p.id}`;
+}
+
+export function deduplicateAcrossProvinces(profilesList = []) {
+  const groups = new Map();
+  const sigToGroupKey = new Map();
+
+  // จัดกลุ่ม (เช็กทั้ง person_key / ชื่อ+อายุ และรูปร่วมใน gallery เผื่อสลับรูปปก)
+  for (const p of profilesList) {
+    if (!p) continue;
+    const imgSigs = getProfileImageSigs(p);
+    let groupKey = "";
+
+    // ถ้ามีรูปตรงกับกลุ่มก่อนหน้า (เช่น น้องสตาร์สลับรูปปกกับรูปในแกลเลอรี) ให้รวมเข้ากลุ่มเดียวกัน
+    for (const s of imgSigs) {
+      if (sigToGroupKey.has(s)) {
+        groupKey = sigToGroupKey.get(s);
+        break;
+      }
+    }
+    if (!groupKey) groupKey = getNationalPersonKey(p);
+
+    for (const s of imgSigs) {
+      if (!sigToGroupKey.has(s)) sigToGroupKey.set(s, groupKey);
+    }
+
+    if (!groups.has(groupKey)) groups.set(groupKey, []);
+    groups.get(groupKey).push(p);
+  }
+
+  // เลือกการ์ดตัวแทนที่ดีที่สุด 1 ใบต่อ 1 คน + เก็บจังหวัด/โซนทั้งหมดของน้องไว้
+  const result = [];
+  for (const items of groups.values()) {
+    const sorted = [...items].sort((a, b) => {
+      const vDiff = (b.verified ? 1 : 0) - (a.verified ? 1 : 0);
+      if (vDiff !== 0) return vDiff;
+      const fDiff = (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0);
+      if (fDiff !== 0) return fDiff;
+      const lDiff = (Number(b.likes_count ?? b.likes ?? 0) || 0) - (Number(a.likes_count ?? a.likes ?? 0) || 0);
+      if (lDiff !== 0) return lDiff;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+
+    const primary = { ...sorted[0] };
+    const seenProv = new Set();
+    const allProvinces = [];
+
+    for (const item of sorted) {
+      const pKey = item.provinceKey || detectAccurateProvince(item);
+      if (!pKey || seenProv.has(pKey)) continue;
+      seenProv.add(pKey);
+      const pName = normalizeThai(item.provinceThai || PROVINCE_NAME_MAP[pKey] || pKey);
+      const firstZone = sanitizeThaiText(item.location || "")
+        .split(/[,/]|และใกล้เคียง|และ/)[0]
+        .replace(/^(โซน|ย่าน)\s*/gi, "")
+        .trim();
+      allProvinces.push({
+        id: item.id,
+        slug: getCanonicalProfileSlug(item),
+        provinceKey: pKey,
+        provinceName: pName,
+        zone: firstZone || pName
+      });
+    }
+
+    primary._allProvinces = allProvinces;
+    primary._extraProvinceNames = allProvinces.slice(1).map((x) => x.provinceName);
+    result.push(primary);
+  }
+
+  return result;
+}
+
 export default async (req, context) => context.next();
