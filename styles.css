@@ -3173,3 +3173,88 @@ body.is-profile-page #page-header {
   top: 8px !important;
   border-radius: 18px !important;
 }
+/* ==========================================================================
+   🛡️ GLOBAL WCAG AA CONTRAST GUARD (วางต่อท้าย styles.css ล่างสุด)
+   ========================================================================== */
+
+/* 1. ปรับตัวแปรสีหลักให้เข้มผ่านเกณฑ์บนพื้นสว่างทุกจุด */
+:root {
+  --fmh-emerald: #046C4E !important;
+  --emerald-live: #046C4E !important;
+  --text-muted: #475569 !important;
+  --fmh-text-muted: #475569 !important;
+}
+
+/* 2. แก้จุดที่ 1: สีเขียว #059669 และสีเทาอ่อน #64748B บนพื้นขาว/สว่างทั้งหมด */
+[style*="color: #059669" i],
+[style*="color:#059669" i],
+.fmh-rate-col .price-val,
+#lightboxRatesGrid strong {
+  color: #046C4E !important;
+}
+
+[style*="color: #64748B" i],
+[style*="color:#64748B" i],
+.dock-item .dock-label,
+.hot-swipe-cue,
+.bento-sub-desc,
+.step-desc,
+.trust-text-content p,
+.digest-header-link,
+.footer-bottom-bar {
+  color: #475569 !important;
+}
+
+/* 3. แก้จุดที่ 2: บล็อกจังหวัดท้ายเว็บ (Footer Directory) ให้พื้นทึบและตัวอักษรคมชัด */
+.footer-locations-block,
+.directory-region-col {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #181424 !important;
+}
+
+.directory-region-col strong {
+  color: #5B21B6 !important;
+}
+
+.directory-region-col a {
+  color: #1E1B4B !important;
+}
+
+.directory-region-col span[style*="background"] {
+  background: #F3E8FF !important;
+  color: #5B21B6 !important;
+}
+
+/* 4. ป้องกันสีม่วง/ชมพูบนพื้นสว่างอ่อนเกินไป (เช่น ใน Hero, Vibes, รีวิว, แท็ก) */
+[style*="color: #7C3AED" i],
+[style*="color:#7C3AED" i],
+.stories-micro-hint,
+.lightbox-tag-pill,
+.metric-pill.pill-stats #live-profile-count {
+  color: #5B21B6 !important;
+}
+
+.seo-h1-title .h1-line-2,
+.vibes-bento-wrapper .bento-tag-pill,
+.metric-pill.pill-stats #live-province-count {
+  color: #BE123C !important;
+  -webkit-text-fill-color: #BE123C !important;
+}
+
+/* 5. ปุ่มสีเขียวตัวอักษรขาว (LINE CTA): ใช้โทนมรกตเข้มเพื่อให้ตัวขาว 100% อ่านง่ายผ่านเกณฑ์ */
+.lightbox-line-cta,
+.fmh-btn-line-cta,
+.btn-concierge-line,
+.sidebar-line-btn,
+nav.floating-app-dock .dock-btn-line {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+  color: #FFFFFF !important;
+}
+
+.lightbox-line-cta span,
+.fmh-btn-line-cta span,
+.btn-concierge-line span,
+nav.floating-app-dock .dock-btn-line .dock-btn-text {
+  color: #FFFFFF !important;
+}
