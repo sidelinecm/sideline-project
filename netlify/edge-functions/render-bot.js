@@ -535,7 +535,7 @@ export default async (req, context) => {
         ? `
       <section style="margin-top: 1.5rem; border-top: 1px solid rgba(124, 58, 237, 0.12); padding-top: 1.25rem;">
         <h2 style="color: #7C3AED; font-size: 13.5px; font-weight: 900; margin: 0 0 10px 0; text-align: center;">${relatedHeadingText}</h2>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
           ${relatedProfiles
             .map((rp) => {
               const rpName = `น้อง${escapeHTML(normalizeThai((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")))}`;
@@ -952,7 +952,7 @@ export default async (req, context) => {
       "url": canonicalUrl
     };
 
-        const serviceProductSchema = {
+    const serviceProductSchema = {
       "@type": ["Product", "Service"],
       "@id": `${canonicalUrl}#service`,
       "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
@@ -1148,7 +1148,8 @@ export default async (req, context) => {
     <meta name="twitter:image" content="${ogImageSocial}">
 
     <script type="application/ld+json">${JSON.stringify(schemaGraph).replace(/</g, "\\u003c")}</script>
-<script>
+
+    <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){ window.dataLayer.push(arguments); }
     window.gtag = gtag;
@@ -1196,9 +1197,9 @@ export default async (req, context) => {
     })();
   </script>
 </head>
-<body class="fmh-app-page is-profile-page" style="background-color: #F8F6FC; color: #140F22;">
+<body class="fmh-app-page is-profile-page" style="background-color: #FAFAFC; color: #181424;">
 <div class="fmh-profile-container">
-        <header id="page-header" style="position: relative; margin-bottom: 1rem; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;">
+        <header id="page-header" style="margin-bottom: 14px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(124, 58, 237, 0.14); border-radius: 18px; box-shadow: 0 4px 20px rgba(24, 20, 36, 0.04);">
           <div class="header-logo-container" style="flex-shrink: 0;">
             <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
                 <span class="luxe-star-crest" aria-hidden="true">
@@ -1219,8 +1220,8 @@ export default async (req, context) => {
                 <span class="luxe-hub-badge">HUB</span>
             </a> 
           </div> 
-         <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;">
-            <i class="fas fa-arrow-left" style="flex-shrink: 0;"></i>
+          <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="background: #F5F3FF; border: 1px solid rgba(124, 58, 237, 0.18); color: #6D28D9; font-size: 11.5px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52%; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.06);">
+            <i class="fas fa-arrow-left" style="flex-shrink: 0; font-size: 10.5px;"></i>
             <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zoneLinkLabel) ? ` ${escapeHTML(zoneLinkLabel)}` : `โซน${escapeHTML(zoneLinkLabel)}`) : `${escapeHTML(rawProvinceName)}`}</span>
           </a>
         </header>
@@ -1516,18 +1517,14 @@ if (!sourcePath) {
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
-               <a href="${escapeHTML(lineId)}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
+        <a href="${escapeHTML(lineId)}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
           <i class="fab fa-line" style="font-size: 18px;"></i>
-          <span>ทักแชต${escapeHTML(displayName)}</span>
-          <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
+          <span>ทักแชตสอบถามคิว${escapeHTML(displayName)}</span>
+          <span style="font-size: 10.5px; background: rgba(0,0,0,0.2); padding: 2px 7px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
         </a>
-        <button type="button" onclick="(function(btn){ var raw='${escapeHTML(rawLineInput || lineId)}'; var id=raw.replace(/^.*\/ti\/p\/~?/i,'').replace(/^https?:\/\/page\.line\.me\//i,'@'); navigator.clipboard.writeText(id); window.__fmhTrackLine('${profile.id}'); var orig=btn.innerHTML; btn.innerHTML='✓ คัดลอกแล้ว'; setTimeout(function(){ btn.innerHTML=orig; }, 2000); })(this)" style="height: 42px; padding: 0 12px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #065F46; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-          📋 คัดลอก ID
-        </button>
         <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 42px; height: 42px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
           <i class="fas fa-share-alt" style="font-size: 15px;"></i>
         </button>
-
       </div>
 ${
   lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "")

@@ -1041,7 +1041,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
   let socialBadgeOutput = "";
   if (cardRevCount > 0) {
-    socialBadgeOutput = `<span class="social-badge-rating" style="background: #FEF3C7; color: #B45309; padding: 2px 7px; border-radius: 100px; font-weight: 800;"><i class="fas fa-star" aria-hidden="true"></i><span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span></span>`;
+    socialBadgeOutput = `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span></span>`;
   } else if (rawLikes >= 10) {
     socialBadgeOutput = `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${rawLikes} 💗</span></span>`;
   } else if (isVerifiedModel) {
