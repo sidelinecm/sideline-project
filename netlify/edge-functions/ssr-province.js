@@ -2451,9 +2451,10 @@ export default async (req, context) => {
     let finalHtml = templateHtml || (await getTemplateHtml(url, isForceRefresh));
     if (!finalHtml) return await context.next();
 
-    // 🟢 1. เกณฑ์ Index: โซนย่อยต้องมีอย่างน้อย 3 คนขึ้นไป (แก้ปัญหา Thin Pages 6 โซนย่อย)
-    const minRequired = activeZoneObj ? 3 : 3;
+        
+    const minRequired = activeZoneObj ? 3 : 1;
     const shouldIndex =
+
       !isLocal &&
       (isProfilesDirectory ? actualVisibleProfiles.length > 0 : profilesList.length >= minRequired);
     const robotsDirectives = shouldIndex

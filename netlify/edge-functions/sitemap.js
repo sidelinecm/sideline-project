@@ -154,13 +154,14 @@ export default async (req) => {
       appendUrl(buildSafeUrl(domain, `/location/${cleanKey}`), provDate, "daily", "0.9");
     });
 
-    Object.entries(MASTER_ZONES).forEach(([provSlug, zones]) => {
+        Object.entries(MASTER_ZONES).forEach(([provSlug, zones]) => {
       zones.forEach((z) => {
         if (z.deprecated) return;
         const zoneProfiles = validProfiles.filter(
           (p) => p._provKey === provSlug && matchProfileToZone(p, z)
         );
-        if (zoneProfiles.length < 2) return;
+        if (zoneProfiles.length < 3) return;
+
 
         const zoneDate = getLatestIsoDate(zoneProfiles, fallbackDate);
         appendUrl(buildSafeUrl(domain, `/location/${provSlug}/${z.slug}`), zoneDate, "daily", "0.9");
