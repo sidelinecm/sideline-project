@@ -419,6 +419,88 @@ window.handleLineBooking = function(profileId, lineUrl) {
     });
   }
 
+  function deduplicateAcrossProvincesClient(list) {
+    if (!Array.isArray(list) || list.length === 0) return [];
+    const groups = new Map();
+    const sigToKey = new Map();
+
+    const extractSig = (urlStr) => {
+      const s = String(urlStr || "").trim().toLowerCase();
+      if (!s || s.length < 10 || s.includes("firstmodelhub.webp")) return "";
+      return s.split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
+    };
+
+    for (const p of list) {
+      if (!p) continue;
+      const sigs = [];
+      const addSig = (u) => {
+        const sg = extractSig(u);
+        if (sg && !sigs.includes(sg)) sigs.push(sg);
+      };
+      if (Array.isArray(p.images)) p.images.forEach((im) => addSig(im?.cardSrc || im?.src || im));
+      addSig(p.imagePath || p.image_url || p.imageUrl || p.img);
+      if (Array.isArray(p.galleryPaths)) p.galleryPaths.forEach(addSig);
+
+      let gKey = "";
+      for (const s of sigs) {
+        if (sigToKey.has(s)) {
+          gKey = sigToKey.get(s);
+          break;
+        }
+      }
+      if (!gKey) {
+        const pk = String(p.person_key || "").trim();
+        const rawLine = String(p.lineId || p.line_id || p.line || "").trim().toLowerCase();
+        const isAdminLine = !rawLine || /u8bz9hsay8|zrdtq11|vos730x|318afxwt|6lj8m9g|store\.line\.me/i.test(rawLine);
+        const cleanN = (p.displayName || p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+        const cleanAge = p.safeAge || (p.age ? String(p.age).replace(/\D/g, "") : "");
+        if (pk) gKey = `pk:${pk}`;
+        else if (!isAdminLine && rawLine.length >= 4) gKey = `ln:${rawLine}`;
+        else if (cleanN && cleanAge) gKey = `na:${cleanN}::${cleanAge}`;
+        else if (sigs[0]) gKey = `im:${sigs[0]}`;
+        else gKey = `nm:${cleanN || p.id}`;
+      }
+      for (const s of sigs) {
+        if (!sigToKey.has(s)) sigToKey.set(s, gKey);
+      }
+
+      if (!groups.has(gKey)) groups.set(gKey, []);
+      groups.get(gKey).push(p);
+    }
+
+    const out = [];
+    for (const items of groups.values()) {
+      const sorted = [...items].sort((a, b) => {
+        const vDiff = (b.isVerified || b.verified ? 1 : 0) - (a.isVerified || a.verified ? 1 : 0);
+        if (vDiff !== 0) return vDiff;
+        const fDiff = (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0);
+        if (fDiff !== 0) return fDiff;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+      const best = sorted[0];
+      const seenP = new Set([best.provinceKey]);
+      const extras = [];
+      for (let i = 1; i < sorted.length; i++) {
+        const pk = sorted[i].provinceKey;
+        if (pk && !seenP.has(pk)) {
+          seenP.add(pk);
+          extras.push(sorted[i].provinceNameThai || appState.provincesMap.get(pk) || pk);
+        }
+      }
+      const fallbackExtraText =
+        extras.length === 1
+          ? `(+${extras[0]})`
+          : extras.length > 1
+            ? `(+อีก ${extras.length} จังหวัด)`
+            : "";
+      out.push({
+        ...best,
+        extraProvincesText: best.extraProvincesText || fallbackExtraText
+      });
+    }
+    return out;
+  }
+
   function escapeHTML(str) {
     if (str === null || str === undefined) return "";
     return String(str).replace(/[&<>'"]/g, tag => ({
@@ -1155,9 +1237,11 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       results = results.filter(p => Boolean(p.isfeatured || p.is_featured));
     }
 
-    const totalMatchingCount = results.length;
+    if (isNationHome) {
+      results = deduplicateAcrossProvincesClient(results);
+    }
 
-    
+    const totalMatchingCount = results.length;
 
     // 6. เรียงลำดับ (ปลดล็อกให้เรียงได้ทุกหน้า และเรียงตามหัวใจได้)
     results.sort((a, b) => {
@@ -1167,12 +1251,12 @@ if (activeProvince !== "all" && activeProvince !== "national") {
         case "rating": {
           const scoreA = Number(a.rating) || Number(a.likes_count) || Number(a.likes) || 0;
           const scoreB = Number(b.rating) || Number(b.likes_count) || Number(b.likes) || 0;
-          return scoreB - scoreA || (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0);
+          return scoreB - scoreA || (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0) || (Number(b.id) || 0) - (Number(a.id) || 0);
         }
         case "featured":
         default:
           if (currentCriteria.zone) return 0; // ในหน้าโซน ให้คงลำดับคะแนนความตรงจุดไว้
-          return (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0) || (a.name || "").localeCompare(b.name || "", "th");
+          return (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0) || (Number(b.id) || 0) - (Number(a.id) || 0);
       }
     });
   
@@ -1380,7 +1464,7 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
     });
     const featuredIds = appState.featuredIds || new Set();
     
-    const feedProfiles = deduplicateProfilesByName(
+   const feedProfiles = deduplicateAcrossProvincesClient(
       sortedProfiles.filter(p => !featuredIds.has(String(p.id)))
     );
     const sourceForCounts = (appState.allProfiles && appState.allProfiles.length > 0) ? appState.allProfiles : profiles;
@@ -1720,6 +1804,9 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
       locName = tokens[0] || (p.provinceNameThai || "ทั่วไทย");
       if (/^(ในตัวเมือง|ตัวเมือง|ในเมือง)$/.test(locName)) {
         locName = `ในเมือง${p.provinceNameThai || ""}`;
+      }
+      if (p.extraProvincesText) {
+        locName = `${locName} ${p.extraProvincesText}`;
       }
     }
 
@@ -3789,9 +3876,9 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
             populateInitialComponents();
           }
 
-          // โหลดโปรไฟล์ทั้งหมดให้ครบเมื่อมีการค้นหา พร้อมระบบดึงซ้ำอัตโนมัติหากเน็ตกระตุก
           window.__hydrateRemainingProfiles = async () => {
-            if (window.__hydrateDone || !window.totalProfilesCount || appState.rawList.length >= window.totalProfilesCount) return;
+            const isFullProv = window.currentProvinceSlug && window.currentProvinceSlug !== "national" && appState.rawList.length < 60 && appState.rawList.length >= (window.totalProfilesCount || 0);
+            if (window.__hydrateDone || !window.totalProfilesCount || isFullProv) return;
             if (window.__hydratePromise) return window.__hydratePromise;
             window.__hydratePromise = (async () => {
               try {
