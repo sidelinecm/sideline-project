@@ -147,7 +147,7 @@
         gtmLoaded = true;
 
         EVENTS.forEach(function(ev) {
-          window.removeEventListener(ev, loadGTM);
+          window.removeEventListener(ev, scheduleGTM);
         });
 
         var s = document.createElement('script');
@@ -161,14 +161,22 @@
         });
       };
 
+      const scheduleGTM = function() {
+        if (gtmLoaded) return;
+        EVENTS.forEach(function(ev) {
+          window.removeEventListener(ev, scheduleGTM);
+        });
+        setTimeout(loadGTM, 350);
+      };
+
       window.__ensureGtmLoaded = loadGTM;
 
       EVENTS.forEach(function(ev) {
-        window.addEventListener(ev, loadGTM, { once: true, passive: true });
+        window.addEventListener(ev, scheduleGTM, { once: true, passive: true });
       });
 
       window.addEventListener('load', function() {
-        setTimeout(loadGTM, 1800);
+        setTimeout(loadGTM, 2200);
       }, { once: true });
     })();
   </script>

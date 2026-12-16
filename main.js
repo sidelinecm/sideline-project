@@ -294,15 +294,17 @@ const ZONE_SLUG_MAP = {
 };
 
  window.trackLineClick = function(profileId) {
-  try {
-    if (typeof window.__ensureGtmLoaded === "function") window.__ensureGtmLoaded();
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "line_booking_click", {
-        profile_id: String(profileId),
-        page_path: window.location.pathname
-      });
-    }
-  } catch (_) {}
+  setTimeout(() => {
+    try {
+      if (typeof window.__ensureGtmLoaded === "function") window.__ensureGtmLoaded();
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "line_booking_click", {
+          profile_id: String(profileId),
+          page_path: window.location.pathname
+        });
+      }
+    } catch (_) {}
+  }, 0);
 
   try {
     const idNum = Number(profileId);
@@ -730,7 +732,7 @@ window.optimizeImg = optimizeImg;
       return;
     }
     const runChunk = () => {
-      const end = Math.min(appState.normalizedCount + 12, appState.rawList.length);
+      const end = Math.min(appState.normalizedCount + 3, appState.rawList.length);
       for (let i = appState.normalizedCount; i < end; i++) {
         const raw = appState.rawList[i];
         if (!raw) continue;
@@ -2227,7 +2229,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const wasAlreadyOpen = isLightboxCurrentlyOpen;
     isLightboxCurrentlyOpen = true;
-    document.documentElement.classList.add("lightbox-open");
 
     lightboxEl.style.display = "flex";
     lightboxEl.style.transition = "opacity 0.18s ease";
@@ -2236,7 +2237,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     window.__setLayerA11y(lightboxEl, true);
     lightboxEl.classList.add("active");
     lightboxEl.style.opacity = "1";
-    
 
     if (contentWrapperEl) {
       contentWrapperEl.style.transition = "none";
@@ -2244,7 +2244,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       contentWrapperEl.style.opacity = "1";
     }
 
-    if (dockEl) dockEl.classList.add("is-lightbox-hidden");
     if (wasAlreadyOpen && scrollBodyEl) {
       requestAnimationFrame(() => { scrollBodyEl.scrollTop = 0; });
     }
@@ -2327,13 +2326,16 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
       if (hiResSrc && hiResSrc !== instantSrc) {
         const currentSid = window.__lightboxSessionId;
-        const hiLoader = new Image();
-        hiLoader.onload = () => {
-          if (window.__lightboxSessionId === currentSid && isLightboxCurrentlyOpen) {
-            heroImg.src = hiResSrc;
-          }
-        };
-        hiLoader.src = hiResSrc;
+        setTimeout(() => {
+          if (window.__lightboxSessionId !== currentSid || !isLightboxCurrentlyOpen) return;
+          const hiLoader = new Image();
+          hiLoader.onload = () => {
+            if (window.__lightboxSessionId === currentSid && isLightboxCurrentlyOpen) {
+              heroImg.src = hiResSrc;
+            }
+          };
+          hiLoader.src = hiResSrc;
+        }, 80);
       }
     }
 
@@ -2676,25 +2678,30 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const currentSessionId = window.__lightboxSessionId;
     requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
-        syncLightboxGalleryUI();
-        const descContainer = document.getElementById("lightboxDescriptionContainer");
-        const descContent = document.getElementById("lightboxDescriptionContent");
-        if (descContent && typeof generateModalPersonaBox === "function") {
-          descContent.innerHTML = generateModalPersonaBox(profile, displayName, pProvText, primaryZone);
-          descContent.style.cssText = "margin: 10px 0;";
-          if (descContainer) descContainer.style.display = "block";
-        }
+      requestAnimationFrame(() => {
         setTimeout(() => {
           if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
-          runDeferredStep2();
+          document.documentElement.classList.add("lightbox-open");
+          if (dockEl) dockEl.classList.add("is-lightbox-hidden");
 
-          if (typeof window.loadReviewsForLightbox === "function") {
-            window.loadReviewsForLightbox(profile.id, displayName);
+          syncLightboxGalleryUI();
+          const descContainer = document.getElementById("lightboxDescriptionContainer");
+          const descContent = document.getElementById("lightboxDescriptionContent");
+          if (descContent && typeof generateModalPersonaBox === "function") {
+            descContent.innerHTML = generateModalPersonaBox(profile, displayName, pProvText, primaryZone);
+            descContent.style.cssText = "margin: 10px 0;";
+            if (descContainer) descContainer.style.display = "block";
           }
-        }, 16);
-      }, 0);
+          setTimeout(() => {
+            if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
+            runDeferredStep2();
+
+            if (typeof window.loadReviewsForLightbox === "function") {
+              window.loadReviewsForLightbox(profile.id, displayName);
+            }
+          }, 24);
+        }, 20);
+      });
     });
   };
     
