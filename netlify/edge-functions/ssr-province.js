@@ -1417,7 +1417,7 @@ export default async (req, context) => {
     if (provinceSlug === "chiangmai") provinceKeyVariants.push("chiang-mai", "chiang_mai");
     if (provinceSlug === "khon-kaen" || provinceSlug === "khonkaen") provinceKeyVariants.push("khonkaen", "khon_kaen");
 
-    const [provinceDataRes, profilesRes, allProvincesRes, settingsRes, templateHtml] = await Promise.all([
+    const [provinceDataRes, profilesRes, allProvincesRes, settingsRes, templateHtml, reviewsRes] = await Promise.all([
       isNational
         ? Promise.resolve({ data: { id: 0, nameThai: "ทั่วไทย", key: "national" } })
         : supabase.from("provinces").select("id, nameThai, key").in("key", provinceKeyVariants).limit(1).maybeSingle(),
@@ -1427,7 +1427,16 @@ export default async (req, context) => {
       ),
       supabase.from("provinces").select("key, nameThai").order("nameThai", { ascending: true }),
       supabase.from("site_settings").select("key, value"),
-      getTemplateHtml(url, isForceRefresh)
+      getTemplateHtml(url, isForceRefresh),
+      supabase
+        .from("profile_reviews")
+        .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
+        .eq("status", "approved")
+        .eq("profiles.active", true)
+        .order("created_at", { ascending: false })
+        .limit(20)
+        .then((res) => res)
+        .catch(() => ({ data: [] }))
     ]);
 
     if (profilesRes?.error) {
@@ -2410,32 +2419,34 @@ export default async (req, context) => {
               if (zMatchCount < 2) return "";
 
               const zoneHref = `/location/${p.key}/${slugPart}`;
+              const shortLabel = z.replace(/^โซน/g, "").trim();
 
               return `
-          <li style="padding-left: 10px;">
-            <a href="${zoneHref}" style="color: #475569; text-decoration: none; font-size: 12px; min-height: 28px; display: flex; align-items: center;">• ${escapeHTML(z)}</a>
+          <li style="margin: 0 !important; padding: 0 !important; width: auto !important; flex: 0 0 auto !important; background: none !important; border: none !important;">
+            <a href="${zoneHref}" title="${escapeHTML(z)}" style="display: inline-flex !important; align-items: center !important; width: auto !important; min-height: 28px !important; padding: 3px 10px !important; margin: 0 !important; background: #F8F5FC !important; border: 1px solid rgba(124, 58, 237, 0.16) !important; border-radius: 100px !important; color: #334155 !important; font-size: 11px !important; font-weight: 600 !important; text-decoration: none !important; white-space: nowrap !important;">${escapeHTML(shortLabel)}</a>
           </li>
         `;
             })
             .join("");
 
           return `
-        <li style="margin-bottom: 6px;">
-            <a href="/location/${p.key}" style="color: #1E293B; text-decoration: none; font-weight: 800; font-size: 12.5px; min-height: 28px; display: flex; align-items: center;">
-              ${escapeHTML(p.name)} (${count} คน)
+        <li style="margin: 0 0 10px 0 !important; padding: 0 !important; width: 100% !important; background: none !important; border: none !important;">
+            <a href="/location/${p.key}" style="display: inline-flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; min-height: 30px !important; padding: 4px 10px !important; margin-bottom: 6px !important; background: #FFFFFF !important; border: 1px solid rgba(124, 58, 237, 0.18) !important; border-radius: 10px !important; color: #1E293B !important; font-weight: 800 !important; font-size: 12px !important; text-decoration: none !important;">
+              <span>▸ ${escapeHTML(p.name)}</span>
+              <span style="color: #6D28D9; font-size: 11px; font-weight: 800;">${count} คน</span>
             </a>
-            ${zonesHtml ? `<ul style="list-style: none; padding: 0; margin: 0;">${zonesHtml}</ul>` : ""}
+            ${zonesHtml ? `<ul style="list-style: none !important; padding: 0 !important; margin: 0 !important; display: flex !important; flex-wrap: wrap !important; gap: 5px !important;">${zonesHtml}</ul>` : ""}
           </li>
         `;
         })
         .join("");
 
       return `
-        <div class="directory-region-col">
-          <strong style="color: #7C3AED; font-size: 13px; display: block; margin-bottom: 8px;">
+        <div class="directory-region-col" style="padding: 12px !important;">
+          <strong style="color: #6D28D9; font-size: 12.5px; display: block; margin-bottom: 8px;">
             ${region.icon} ${region.name} (${totalRegionProfiles} โปรไฟล์)
           </strong>
-          <ul style="list-style: none; padding: 0; margin: 0; font-size: 12px; line-height: 1.8;">${provListHtml}</ul>
+          <ul style="list-style: none; padding: 0; margin: 0;">${provListHtml}</ul>
         </div>
       `;
     })
@@ -2758,34 +2769,30 @@ export default async (req, context) => {
         const rawClean = normalizeThai(p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim();
         const cleanN = escapeHTML(rawClean || "สาวสวย");
         const pSlug = encodeURIComponent(getCanonicalProfileSlug(p));
-        return `<a href="/sideline/${pSlug}" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.2); color: #4C1D95; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 100px; text-decoration: none;">✨ น้อง${cleanN}</a>`;
+        return `<a href="/sideline/${pSlug}" style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.22); color: #4C1D95; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 100px; text-decoration: none; white-space: nowrap;">✨ น้อง${cleanN}</a>`;
       })
       .join("");
 
     const dynamicRosterBlock = liveTopModels
       ? `
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;">
-        <span style="font-weight: 800; color: #1E1B4B; font-size: 11.5px;">🔥 แนะนำวันนี้${zoneSlug ? ` (${escapeHTML(zoneSlug)})` : ""}:</span>
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
+        <span style="flex-shrink: 0; font-weight: 800; color: #1E1B4B; font-size: 11px;">🔥 แนะนำ${zoneSlug ? ` ${escapeHTML(zoneSlug)}` : ""}:</span>
         ${liveTopModels}
       </div>
     `
       : "";
 
-    // ย้าย Freshness Box ขึ้นมาแสดงด้านบนใกล้การ์ด (แก้ปัญหา MEDIUM 14, 17)
     const freshnessBoxAboveFold = `
-      <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(225, 29, 72, 0.04) 100%); border: 1px solid rgba(124, 58, 237, 0.18); padding: 12px 14px; margin-bottom: 14px; border-radius: 14px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-          <span style="font-size: 12px; font-weight: 800; color: #1E1B4B; display: flex; align-items: center; gap: 5px;">
-            <span style="display: inline-block; width: 7px; height: 7px; background: #059669; border-radius: 50%;"></span>
-            อัปเดตข้อมูลสด (${escapeHTML(provinceNameThai)}${zoneSlug ? ` โซน${escapeHTML(zoneSlug)}` : ""})
+      <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.06) 0%, rgba(225, 29, 72, 0.03) 100%); border: 1px solid rgba(124, 58, 237, 0.16); padding: 8px 12px; margin-bottom: 10px; border-radius: 14px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+          <span style="font-size: 11.5px; font-weight: 800; color: #1E1B4B; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            <span style="flex-shrink: 0; display: inline-block; width: 6px; height: 6px; background: #047857; border-radius: 50%;"></span>
+            อัปเดตสด ${escapeHTML(provinceNameThai)}${zoneSlug ? ` (${escapeHTML(zoneSlug)})` : ""} • ${totalCount} คน
           </span>
-          <time class="fmh-relative-time" datetime="${latestActualIso}" style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); color: #4C1D95; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">
+          <time class="fmh-relative-time" datetime="${latestActualIso}" style="flex-shrink: 0; background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.16); color: #4C1D95; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 100px; white-space: nowrap;">
             ${realProvinceTimeText}
           </time>
         </div>
-        <p style="font-size: 11.5px; color: #475569; margin: 6px 0 0 0; line-height: 1.5;">
-          ปัจจุบันมีผู้ลงประกาศในพื้นที่พร้อมสแตนด์บายทั้งหมด <strong>${totalCount} โปรไฟล์</strong> การันตีตรงปก จ่ายเงินหน้างาน
-        </p>
         ${dynamicRosterBlock}
       </div>
     `;
@@ -2917,93 +2924,66 @@ export default async (req, context) => {
       () => `<script type="application/ld+json" id="dynamic-schema">\n${schemaJsonStr}\n</script>`
     );
 
-    // 🟢 5. เพิ่มการดึง 'รีวิวล่าสุด (UGC Content)' แสดงฝั่ง SSR (กรองตามจังหวัดอัตโนมัติ)
+    // 🟢 5. แสดงรีวิวล่าสุด (UGC) แบบประหยัดพื้นที่ & กรองตรงจังหวัด (ดึงมาจาก Promise.all รอบเดียว)
     let recentReviewsHtml = "";
     try {
-      if (typeof supabase !== "undefined") {
-        // สร้าง Query พื้นฐานสำหรับดึงรีวิวที่อนุมัติแล้ว
-        let revQuery = supabase
-          .from("profile_reviews")
-          .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
-          .eq("status", "approved")
-          .eq("profiles.active", true);
-
-        // ถ้าไม่ใช่หน้าแรก (เป็นหน้ารายจังหวัด) ให้กรองเอาเฉพาะรีวิวของจังหวัดนั้นๆ ก่อน
+      const allApprovedRevs = Array.isArray(reviewsRes?.data) ? reviewsRes.data : [];
+      if (allApprovedRevs.length > 0) {
+        let revData = allApprovedRevs;
         if (!isNational && provinceSlug && provinceSlug !== "national") {
-          revQuery = revQuery.eq("profiles.provinceKey", provinceSlug);
+          const sameProvRevs = allApprovedRevs.filter(
+            (r) => normalizeProvKey(r.profiles?.provinceKey || "") === provinceSlug
+          );
+          const otherRevs = allApprovedRevs.filter(
+            (r) => normalizeProvKey(r.profiles?.provinceKey || "") !== provinceSlug
+          );
+          revData = [...sameProvRevs, ...otherRevs].slice(0, 6);
+        } else {
+          revData = allApprovedRevs.slice(0, 6);
         }
 
-        let { data: revData } = await revQuery
-          .order("created_at", { ascending: false })
-          .limit(4);
-
-        // 🛡️ Fallback ป้องกันกรณีจังหวัดนั้นๆ ยังไม่มีรีวิว: ถ้าได้ไม่ครบ 4 ให้ดึงรีวิวล่าสุดรวมทั่วไทยมาเติมให้เต็ม
-        if (!Array.isArray(revData) || revData.length < 4) {
-          const existingIds = new Set((revData || []).map(r => r.id));
-          const needed = 4 - (revData || []).length;
-          
-          let fallbackQuery = supabase
-            .from("profile_reviews")
-            .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
-            .eq("status", "approved")
-            .eq("profiles.active", true);
-
-          if (existingIds.size > 0) {
-            fallbackQuery = fallbackQuery.not("id", "in", `(${Array.from(existingIds).join(",")})`);
-          }
-
-          const { data: fallbackData } = await fallbackQuery
-            .order("created_at", { ascending: false })
-            .limit(needed);
-
-          if (Array.isArray(fallbackData) && fallbackData.length > 0) {
-            revData = [...(revData || []), ...fallbackData];
-          }
-        }
-
-        if (Array.isArray(revData) && revData.length > 0) {
-          const revCards = revData
-            .map((r) => {
-              const p = r.profiles || {};
-              const pName = `น้อง${escapeHTML(normalizeThai(p.name || "สาวสวย").replace(/^(น้อง\s?)+/gi, ""))}`;
-              const pSlug = getCanonicalProfileSlug(p);
-              const pUrl = `/sideline/${encodeURIComponent(pSlug)}`;
-              const starCount = Math.min(5, Math.max(1, Number(r.rating) || 5));
-              const stars = "★".repeat(starCount);
-              const commentShort = escapeHTML((r.comment || "").slice(0, 95));
-              const reviewerName = escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม");
-              return `
-                <div style="background: #F8F5FC; border: 1.5px solid rgba(124, 58, 237, 0.18); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
+        const revCards = revData
+          .map((r) => {
+            const p = r.profiles || {};
+            const pName = `น้อง${escapeHTML(normalizeThai(p.name || "สาวสวย").replace(/^(น้อง\s?)+/gi, ""))}`;
+            const pSlug = getCanonicalProfileSlug(p);
+            const pUrl = `/sideline/${encodeURIComponent(pSlug)}`;
+            const starCount = Math.min(5, Math.max(1, Number(r.rating) || 5));
+            const stars = "★".repeat(starCount);
+            const commentShort = escapeHTML((r.comment || "").slice(0, 75));
+            const reviewerName = escapeHTML(r.reviewer_name || "ผู้ใช้งาน");
+            return `
+              <div style="flex: 0 0 235px; background: #F8F5FC; border: 1px solid rgba(124, 58, 237, 0.18); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; scroll-snap-align: start;">
+                <div>
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <a href="${pUrl}" style="color: #6D28D9; font-size: 12.5px; font-weight: 900; text-decoration: none;">${pName}</a>
                     <span style="color: #D97706; font-size: 11px; font-weight: 900;">${stars}</span>
                   </div>
-                  <p style="font-size: 11.5px; color: #1E293B; line-height: 1.5; margin: 2px 0; font-weight: 600;">"${commentShort}..."</p>
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #475569; margin-top: 4px; font-weight: 700;">
-                    <span>โดย ${reviewerName}</span>
-                    <span style="color: #047857; font-weight: 900; background: #ECFDF5; padding: 1px 6px; border-radius: 4px;">✓ จ่ายหน้างาน</span>
-                  </div>
+                  <p style="font-size: 11.5px; color: #1E293B; line-height: 1.45; margin: 4px 0; font-weight: 600;">"${commentShort}${r.comment?.length > 75 ? "..." : ""}"</p>
                 </div>
-              `;
-            })
-            .join("");
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #475569; font-weight: 700; margin-top: 2px;">
+                  <span>โดย ${reviewerName}</span>
+                  <span style="color: #047857; font-weight: 900; background: #ECFDF5; padding: 1px 6px; border-radius: 4px;">✓ จ่ายหน้างาน</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
 
-          recentReviewsHtml = `
-            <section id="ssr-recent-reviews-section" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.2); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(124, 58, 237, 0.2); padding-bottom: 8px;">
-                <span style="font-size: 14px; font-weight: 900; color: #140F22;">⭐ รีวิวล่าสุดจากผู้ใช้บริการจริง</span>
-                <span style="font-size: 11px; color: #047857; font-weight: 900; background: #ECFDF5; padding: 2px 8px; border-radius: 6px;">✓ การันตีความตรงปก 100%</span>
-              </div>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
-                ${revCards}
-              </div>
-            </section>
-          `;
-        }
+        recentReviewsHtml = `
+          <section id="ssr-recent-reviews-section" style="margin: 16px 0; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.18); border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 12px rgba(124, 58, 237, 0.04);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px;">
+              <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0;">⭐ รีวิวล่าสุด${!isNational ? ` (${escapeHTML(provinceNameThai)})` : ""}</h2>
+              <span style="font-size: 10.5px; color: #047857; font-weight: 900; background: #ECFDF5; padding: 2px 8px; border-radius: 6px; white-space: nowrap;">✓ ตรงปก 100%</span>
+            </div>
+            <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
+              ${revCards}
+            </div>
+          </section>
+        `;
       }
     } catch (_) {}
 
-    // แทรกกล่องรีวิวไว้เหนือ SEO Drawer
     if (recentReviewsHtml) {
       finalHtml = finalHtml.replace(
         /<div id="seo-drawer-wrapper"/i,
