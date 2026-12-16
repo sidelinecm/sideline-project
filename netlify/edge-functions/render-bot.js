@@ -1148,46 +1148,53 @@ export default async (req, context) => {
     <meta name="twitter:image" content="${ogImageSocial}">
 
     <script type="application/ld+json">${JSON.stringify(schemaGraph).replace(/</g, "\\u003c")}</script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ window.dataLayer.push(arguments); }
+    window.gtag = gtag;
 
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){ window.dataLayer.push(arguments); }
-      window.gtag = gtag;
+    (function() {
+      let gtmLoaded = false;
+      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
 
-      (function() {
-        let gtmLoaded = false;
-        const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-
-        const loadGTM = function() {
-          if (gtmLoaded) return;
-          gtmLoaded = true;
-
-          EVENTS.forEach(function(ev) {
-            window.removeEventListener(ev, loadGTM);
-          });
-
-          var s = document.createElement('script');
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
-          s.async = true;
-          document.head.appendChild(s);
-          gtag('js', new Date());
-          gtag('config', 'G-PG0QFDWTTG', {
-            'send_page_view': true,
-            'cookie_flags': 'SameSite=None;Secure'
-          });
-        };
-
-        window.__ensureGtmLoaded = loadGTM;
+      const loadGTM = function() {
+        if (gtmLoaded) return;
+        gtmLoaded = true;
 
         EVENTS.forEach(function(ev) {
-          window.addEventListener(ev, loadGTM, { once: true, passive: true });
+          window.removeEventListener(ev, scheduleGTM);
         });
 
-        window.addEventListener('load', function() {
-          setTimeout(loadGTM, 1800);
-        }, { once: true });
-      })();
-    </script>
+        var s = document.createElement('script');
+        s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
+        s.async = true;
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-PG0QFDWTTG', {
+          'send_page_view': true,
+          'cookie_flags': 'SameSite=None;Secure'
+        });
+      };
+
+      const scheduleGTM = function() {
+        if (gtmLoaded) return;
+        EVENTS.forEach(function(ev) {
+          window.removeEventListener(ev, scheduleGTM);
+        });
+        setTimeout(loadGTM, 350);
+      };
+
+      window.__ensureGtmLoaded = loadGTM;
+
+      EVENTS.forEach(function(ev) {
+        window.addEventListener(ev, scheduleGTM, { once: true, passive: true });
+      });
+
+      window.addEventListener('load', function() {
+        setTimeout(loadGTM, 2200);
+      }, { once: true });
+    })();
+  </script>
 </head>
 <body class="fmh-app-page is-profile-page" style="background-color: #F8F6FC; color: #140F22;">
 <div class="fmh-profile-container">
