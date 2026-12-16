@@ -2515,50 +2515,74 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     // 🚀 STAGE 2: แบ่งการเรนเดอร์ส่วนล่างออกเป็น 2 เฟรมย่อย ไม่บล็อกเธรดหลัก
     const runDeferredStep2 = () => {
       const relatedTitle = document.getElementById("lightboxRelatedTitle");
-      if (relatedTitle) {
-        relatedTitle.textContent = isEn ? `Recommended Models in ${pProvText}` : `น้องๆ แนะนำเพิ่มเติมในจังหวัด${pProvText}`;
-      }
-
       const relatedGrid = document.getElementById("lightboxRelatedGrid");
       const relatedMore = document.getElementById("lightboxRelatedMoreLink");
+
       if (relatedGrid) {
         const pKey = (profile.provinceKey || profile.province_slug || "chiangmai").toLowerCase();
         const rawPool = appState.rawList.length > 0 ? appState.rawList : (window.profilesData || []);
+
+        const currentCleanName = (profile.name || profile.displayName || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+        const getImgSig = (u) => String(u || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
+        const currentImgSig = getImgSig(profile.imagePath || (profile.images && profile.images[0]?.src));
+
+        const seenRelatedNames = new Set(currentCleanName ? [currentCleanName] : []);
+        const seenRelatedImgs = new Set(currentImgSig ? [currentImgSig] : []);
         const sameRaw = [];
         const otherRaw = [];
 
         for (let i = 0; i < rawPool.length; i++) {
           const item = rawPool[i];
           if (!item || String(item.id) === String(profile.id)) continue;
+
+          const itemCleanName = (item.name || item.displayName || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+          if (!itemCleanName || seenRelatedNames.has(itemCleanName)) continue;
+
+          const itemImgSig = getImgSig(item.imagePath || (item.images && item.images[0]?.src));
+          if (itemImgSig && itemImgSig !== "firstmodelhub" && seenRelatedImgs.has(itemImgSig)) continue;
+
+          seenRelatedNames.add(itemCleanName);
+          if (itemImgSig) seenRelatedImgs.add(itemImgSig);
+
           const itemProv = String(item.provinceKey || item.province_slug || "").toLowerCase();
           if (itemProv === pKey) {
             if (sameRaw.length < 6) sameRaw.push(item);
           } else {
             if (otherRaw.length < 6) otherRaw.push(item);
           }
-          if (sameRaw.length >= 6 && otherRaw.length >= 3) break;
+          if (sameRaw.length >= 6) break;
         }
 
-        let candidatesRaw = [...sameRaw, ...otherRaw];
-        if (candidatesRaw.length < 6) {
-          for (let i = 0; i < rawPool.length && candidatesRaw.length < 6; i++) {
-            const item = rawPool[i];
-            if (item && String(item.id) !== String(profile.id) && !candidatesRaw.includes(item)) {
-              candidatesRaw.push(item);
-            }
-          }
-        }
-
+        
+        const candidatesRaw = [...sameRaw, ...otherRaw].slice(0, 6);
         const candidates = candidatesRaw.map(r => getOrNormalizeProfile(r.id, r.slug) || r).filter(Boolean);
+
+        // อัปเดตหัวข้อให้ตรงความจริง (ถ้าดึงต่างจังหวัดมาผสม ให้ใช้คำว่า "แนะนำเพิ่มเติม")
+        if (relatedTitle) {
+          const allSameProv = candidates.length > 0 && candidates.every(c => String(c.provinceKey || c.province_slug || "").toLowerCase() === pKey);
+          relatedTitle.textContent = isEn
+            ? (allSameProv ? `Recommended Models in ${pProvText}` : `More Recommended Models`)
+            : (allSameProv ? `น้องๆ แนะนำเพิ่มเติมในจังหวัด${pProvText}` : `น้องๆ แนะนำเพิ่มเติม`);
+        }
+
         if (candidates.length > 0) {
           relatedGrid.innerHTML = candidates.map(rm => {
             const rmName = rm.displayName || formatDisplayName(rm.name || "สาวสวย");
-            const rmImg = rm.images && rm.images[0] ? (rm.images[0].src || rm.images[0]) : optimizeImg(rm.imagePath || "", "card");
+            const rmImg = rm.images && rm.images[0] ? (rm.images[0].cardSrc || rm.images[0].src || rm.images[0]) : optimizeImg(rm.imagePath || "", "card");
             const rmSlug = encodeURIComponent(rm.slug || rm.id);
+            const rmPrice = formatLuxuryRate(rm.rate || rm._price || rm.price);
+            const rmLoc = escapeHTML((rm.location || rm.provinceNameThai || pProvText).split(/[,/]/)[0].trim());
+
             return `
-              <div class="lightbox-related-item" data-profile-id="${rm.id}" data-profile-slug="${rmSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-                <img src="${rmImg}" alt="${escapeHTML(rmName)}" loading="lazy" decoding="async" width="100" height="125" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
-                <div style="padding: 6px 2px; font-size: 11px; font-weight: 800; color: #140F22;">${escapeHTML(rmName)}</div>
+              <div class="lightbox-related-item" data-profile-id="${rm.id}" data-profile-slug="${rmSlug}" style="background: #FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid rgba(124, 58, 237, 0.14); cursor: pointer; box-shadow: 0 4px 12px rgba(24, 20, 36, 0.05); transition: transform 0.15s ease;">
+                <div style="position: relative; aspect-ratio: 3/3.8; overflow: hidden; background: #F4F1FA;">
+                  <img src="${rmImg}" alt="${escapeHTML(rmName)}" loading="lazy" decoding="async" width="180" height="228" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
+                  <span style="position: absolute; bottom: 6px; right: 6px; background: rgba(15, 10, 26, 0.82); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.5); font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">${rmPrice}</span>
+                </div>
+                <div style="padding: 8px 10px; text-align: left;">
+                  <div style="font-size: 12.5px; font-weight: 800; color: #181424; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(rmName)}</div>
+                  <div style="font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">📍 ${rmLoc}</div>
+                </div>
               </div>
             `;
           }).join("");
@@ -2588,7 +2612,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           };
         }
 
-       if (relatedMore) {
+       if (relatedMore) {        
           let originFullUrl = "";
           try {
             originFullUrl = window.__returnUrlBeforeModal || sessionStorage.getItem("fmh_last_list_path") || "";
