@@ -954,9 +954,6 @@ export default async (req, context) => {
               "ratingValue": String(Number(r.rating) || 5),
               "bestRating": "5",
               "worstRating": "1"
-            },
-            "itemReviewed": {
-              "@id": `${canonicalUrl}#person`
             }
           }))
         : undefined;
