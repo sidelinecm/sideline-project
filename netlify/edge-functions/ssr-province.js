@@ -1124,6 +1124,16 @@ export default async (req, context) => {
    
     const reqPath = url.pathname.replace(/\/+$/, "").toLowerCase(); 
     if (reqPath === "/profiles") { 
+      const provQuery = (url.searchParams.get("province") || "").trim().toLowerCase();
+      const provQueryMap = {
+        chiangrai: "chiangrai", lampang: "lampang",
+        "khon-kaen": "khon-kaen", khonkaen: "khon-kaen", khon_kaen: "khon-kaen",
+        chiangmai: "chiangmai", chiang_mai: "chiangmai", "chiang-mai": "chiangmai",
+        udonthani: "udonthani", phuket: "phuket"
+      };
+      if (provQueryMap[provQuery]) {
+        return Response.redirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 301);
+      }
       const pageParam = url.searchParams.get("page"); 
       if (pageParam !== null && /^0*1$/.test(pageParam.trim())) { 
         const cleanParams = new URLSearchParams(url.search); 
@@ -1795,15 +1805,15 @@ const nationalFeedProfiles = isNational
       ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์ <span class="t-chunk">ทั้งหมด${pageSuffix}</span></span>
                    <span class="h1-line-2">คัดกรองข้อมูลจริง ${liveTotalProfiles} โปรไฟล์ นัดพบชำระหน้างาน</span>`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ทั่วไทย อัปเดตคิวว่างล่าสุด | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">เพื่อนเที่ยวและไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
-                   <span class="h1-line-2">เช็กโซนที่พัก เรทบริการ และคิวว่างล่าสุดได้ทันที</span>`;
+      metaTitle = `สาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน ทั่วไทย ตรงปก 100% จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">สาวรับงาน ไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
+                   <span class="h1-line-2">รับงานฟิวแฟน เด็กเอ็น รูปจริงตรงปก 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (zoneSlug) {
       const hasProvInZone = zoneSlug.includes(zoneLocationParen);
       const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
-      metaTitle = `โปรไฟล์แนะนำย่าน${zoneSlug}${areaSuffix} อัปเดตล่าสุด | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">โปรไฟล์ย่าน<span class="t-chunk">${escapeHTML(zoneSlug)}</span>${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
-                   <span class="h1-line-2">พร้อมพิกัดนัดพบและเรทดูแลชัดเจน</span>`;
+      metaTitle = `ไซด์ไลน์${zoneSlug}${areaSuffix} สาวรับงานฟิวแฟน ตรงปก จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span>${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
+                   <span class="h1-line-2">สาวรับงานฟิวแฟน ตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else {
       metaTitle = `ไซด์ไลน์และเพื่อนเที่ยว ${provinceNameThai} อัปเดตล่าสุด | ${CONFIG.BRAND_NAME}`;
       ssrH1Html = `<span class="h1-line-1">โปรไฟล์แนะนำใน <span class="t-chunk">${escapeHTML(provinceNameThai)}</span></span>
@@ -1823,8 +1833,10 @@ const nationalFeedProfiles = isNational
       ? `Premium verified escorts and sidelines across Thailand (${totalCount} profiles). 100% real photos, pay directly on arrival, zero advance deposit.`
       : zoneSlug
         ? `ค้นหาโปรไฟล์ น้องๆ สาวๆ รับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง 100% ตรงปก นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`
-        : isNational
-          ? `ศูนย์รวม สาวๆรับงานไซด์ไลน์ เด็กเอ็น ทั่วไทย (${totalCount} โปรไฟล์)${dirPageDescNote} คัดรูปจริง 100% นัดเจอง่าย จ่ายเงินหน้างานตรงกับน้อง ปลอดภัย ไร้มัดจำ [อัปเดต ${realFreshnessDate}]`
+        : isProfilesDirectory
+          ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) คัดกรองตามจังหวัด โซนพื้นที่ และเรทราคา นัดเจอจ่ายหน้างาน 100% [อัปเดต ${realFreshnessDate}]`
+          : isNational
+            ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย (${totalCount} โปรไฟล์อัปเดตสด) รูปจริงตรงปก 100% มีรีวิวผู้ใช้จริง นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำ [อัปเดต ${realFreshnessDate}]`
           : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} (${totalCount} โปรไฟล์ล่าสุด) รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`;
 
     const cleanMetaDesc = stripHTML(metaDescription);
@@ -1897,7 +1909,7 @@ const nationalFeedProfiles = isNational
           "width": 180,
           "height": 180
         },
-        "description": "FirstModelHub ศูนย์รวมเพื่อนเที่ยวฟิวแฟน สาวไซด์ไลน์ และเด็กเอ็นทั่วไทย ตัวจริงตรงปก ปลอดภัยนัดเจอจ่ายหน้างาน ไร้มัดจำ",
+        "description": "FirstModelHub ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย รูปจริงตรงปก 100% ปลอดภัยนัดเจอจ่ายหน้างาน ไม่มีมัดจำ",
         "sameAs": CONFIG.SOCIAL_LINKS,
         "contactPoint": {
           "@type": "ContactPoint",
@@ -2645,7 +2657,7 @@ const nationalFeedProfiles = isNational
     const dynamicHeroDesc = isNational
       ? `<p class="hero-subtitle-p">เลือกดูโปรไฟล์ตามจังหวัดและสไตล์ที่ชอบ พร้อมข้อมูลสัดส่วน เรทบริการ และช่องทางนัดหมายโดยตรง ไม่มีค่ามัดจำล่วงหน้า</p>`
       : zoneSlug
-        ? `<p class="hero-subtitle-p">รายชื่อน้องๆ ที่สแตนด์บายใน${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} สามารถตรวจสอบเรทเวลาและทักสอบถามคิวว่างได้โดยตรง</p>`
+        ? `<p class="hero-subtitle-p">รวม ${totalCount} โปรไฟล์สาวรับงาน ไซด์ไลน์ฟิวแฟนที่สแตนด์บายใน${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} รูปจริงตรงปก 100% เช็กเรทและคิวว่างจ่ายหน้างาน ไม่มีมัดจำ</p>`
         : `<p class="hero-subtitle-p">รวม ${totalCount} โปรไฟล์ใน${escapeHTML(provinceNameThai)} เลือกกรองตามโซนที่สะดวก พร้อมรายละเอียดชัดเจนและชำระเงินหน้างานเมื่อพบตัวจริง</p>`;
 
     finalHtml = finalHtml.replace(

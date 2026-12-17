@@ -105,7 +105,7 @@ export function createProfileCard(p, index = 20) {
              
         <div style="position: absolute; top: 12px; left: 12px; z-index: 30; pointer-events: none;">
             <span class="neon-badge ${statusClass === 'status-available' ? 'status-available-neon' : 'status-busy-neon'}" style="background-color: rgba(0,0,0,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 100px; color: white; display: flex; align-items: center; gap: 6px;">
-                <span class="neon-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: ${statusClass === 'status-available' ? '#00E676' : '#FF2E63'}; box-shadow: 0 0 6px ${statusClass === 'status-available' ? '#00E676' : '#FF2E63'};"></span>
+                <span class="neon-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: ${statusClass === 'status-available' ? '#059669' : '#FF2E63'}; box-shadow: 0 0 6px ${statusClass === 'status-available' ? '#059669' : '#FF2E63'};"></span>
                 <span>${p.availability || 'สอบถาม'}</span>
             </span>
         </div>
@@ -191,7 +191,7 @@ export function populateLightboxData(p) {
     const cleanName = (p.displayName || p.name || 'ไม่ระบุชื่อ').trim();
     const isAvailable = !["ติดจอง", "ไม่ว่าง", "พัก", "หยุด"].some(kw => (p.availability || "").toLowerCase().includes(kw));
     const statusText = p.availability || 'สอบถาม';
-    const dotColor = isAvailable ? '#00E676' : '#FF2E63';
+    const dotColor = isAvailable ? '#059669' : '#FF2E63';
 
     document.getElementById('lightbox-profile-name-main').innerHTML = `
         <span class="text-gradient-main">น้อง${cleanName}</span>

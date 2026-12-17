@@ -196,38 +196,6 @@ async function handleDataLoading() {
     }
 }
 
-    showLoadingState(); 
-    let retryCount = 0;
-    const maxRetries = 3;
-    
-    try {
-        while (retryCount < maxRetries) {
-            try {
-                const success = await fetchDataDelta();
-                if (success) {
-                    initSearchAndFilters();
-                    await handleRouting(true);
-                    initRealtimeSubscription();
-                    
-                    if (dom.fetchErrorMessage) dom.fetchErrorMessage.classList.add('hidden');
-                    if (dom.profilesDisplayArea) dom.profilesDisplayArea.classList.remove('hidden');
-                    
-                    return; 
-                }
-            } catch (error) {
-                console.error(`Attempt ${retryCount + 1} failed:`, error);
-                retryCount++;
-                if (retryCount < maxRetries) {
-                    await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
-                }
-            }
-        }
-        showErrorState("ไม่สามารถโหลดข้อมูลได้หลังจากลองใหม่หลายครั้ง");
-    } finally {
-        hideLoadingState(); 
-    }
-}
-
 async function handleRouting(dataLoaded = false) {
     let path = window.location.pathname.toLowerCase();
     if (path.length > 1 && path.endsWith('/')) {

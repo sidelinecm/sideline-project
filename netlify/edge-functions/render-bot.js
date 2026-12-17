@@ -803,7 +803,7 @@ export default async (req, context) => {
     );
     const isOnlineNow = currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน" || (!isBusy && Boolean(currentAvail));
     const realStatusText = currentAvail || (isOnlineNow ? "พร้อมรับงาน" : "สอบถามคิว");
-    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#0D9488";
+    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#0F766E";
 
     const cleanHeightNum = cleanHeight ? parseInt(cleanHeight, 10) : 0;
     const cleanWeightNum = hasValidWeight ? parsedDbWeight : 0;
@@ -1386,11 +1386,11 @@ if (!sourcePath) {
                         <strong class="price-val">${rateNumber.toLocaleString()}.-</strong>
                       </div>
                      <div class="fmh-rate-col">
-                        <div class="time-label">2 ชม. <span style="font-size:9.5px; font-weight:700; color:#6D28D9;">(ประมาณการ)</span></div>
+                        <div class="time-label">2 ชม. <span style="font-size:11px; font-weight:700; color:#6D28D9;">(ประมาณการ)</span></div>
                         <strong class="price-val">${(Math.round((rateNumber * 1.8) / 100) * 100).toLocaleString()}.-</strong>
                       </div>
                       <div class="fmh-rate-col">
-                        <div class="time-label">ค้างคืน <span style="font-size:9.5px; font-weight:700; color:#6D28D9;">(เริ่มต้น)</span></div>
+                        <div class="time-label">ค้างคืน <span style="font-size:11px; font-weight:700; color:#6D28D9;">(เริ่มต้น)</span></div>
                         <strong class="price-val">${(Math.round((rateNumber * 4.5) / 500) * 500).toLocaleString()}.-</strong>
                       </div>
                     </div>
@@ -1404,12 +1404,12 @@ if (!sourcePath) {
                     <strong style="color: #0F766E; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
                       <span>🛡️ มาตรฐานการนัดพบ</span>
                     </strong>
-                    <span style="background: rgba(5,150,105,0.1); color: #0D9488; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 100px;">20+ ปีเท่านั้น</span>
+                    <span style="background: rgba(5,150,105,0.1); color: #0F766E; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 100px;">20+ ปีเท่านั้น</span>
                   </div>
                   <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11.5px; color: #334155;">
                     <div style="background: #F8FAFC; border-radius: 10px; padding: 8px 10px;">
                       <span style="color: #64748B; display: block; font-size: 10px;">รูปแบบการชำระเงิน</span>
-                      <strong style="color: #0D9488;">จ่ายหน้างาน 100% (ไม่มีมัดจำ)</strong>
+                      <strong style="color: #0F766E;">จ่ายหน้างาน 100% (ไม่มีมัดจำ)</strong>
                     </div>
                     <div style="background: #F8FAFC; border-radius: 10px; padding: 8px 10px;">
                       <span style="color: #64748B; display: block; font-size: 10px;">นโยบายความตรงปก</span>
@@ -1437,7 +1437,7 @@ if (!sourcePath) {
                           <span style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${ssrReviewAvg}</strong> / 5.0 (${ssrReviewCount} รีวิว)</span>
                         `
                             : `
-                          <span style="font-size: 11px; color: #0D9488; font-weight: 700;">✓ ยืนยันตัวตนแล้ว • ร่วมแชร์ประสบการณ์คนแรก</span>
+                          <span style="font-size: 11px; color: #0F766E; font-weight: 700;">✓ ยืนยันตัวตนแล้ว • ร่วมแชร์ประสบการณ์คนแรก</span>
                         `
                         }
                       </div>
@@ -1563,15 +1563,15 @@ if (!sourcePath) {
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
-               <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
+               <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0F766E 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
           <i class="fab fa-line" style="font-size: 18px;"></i>
           <span>ทักแชต${escapeHTML(displayName)}</span>
           <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
         </a>
-        <button type="button" data-line-raw="${escapeHTML(rawLineInput || lineId)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 42px; padding: 0 12px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+        <button type="button" data-line-raw="${escapeHTML(rawLineInput || lineId)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 44px; padding: 0 14px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
           📋 คัดลอก ID
         </button>
-        <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 42px; height: 42px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+        <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 44px; height: 44px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
           <i class="fas fa-share-alt" style="font-size: 15px;"></i>
         </button>
         <button type="button" class="fmh-save-btn" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
@@ -1580,7 +1580,7 @@ if (!sourcePath) {
 ${
   lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "")
     ? `
-      <a href="${escapeHTML(liveAdminLine)}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px;">
+      <a href="${escapeHTML(liveAdminLine)}" target="_blank" rel="noopener nofollow" style="text-align: center; color: #475569; font-size: 11.5px; font-weight: 700; text-decoration: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px;">
         <i class="fas fa-headset" style="color: #7C3AED;"></i>
         <span>ทักน้องไม่ตอบ? <span style="color: #6D28D9; text-decoration: underline;">ติดต่อแอดมินช่วยเช็กคิวทันที (ฟรี)</span></span>
       </a>`
@@ -1644,10 +1644,10 @@ ${
       <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" class="fmh-review-submit-btn">ส่งรีวิวเลย ✨</button>
     </div>
     <div id="reviewSuccessView" class="fmh-review-success-box">
-      <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #0D9488; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
+      <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #0F766E; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
       <h4 style="font-size: 17px; font-weight: 900; color: #140F22; margin: 0 0 6px 0;">ส่งรีวิวเรียบร้อยแล้วค่ะ!</h4>
       <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px 0;">ขอบคุณที่ร่วมแบ่งปันประสบการณ์นะคะ แอดมินกำลังตรวจสอบความเรียบร้อยก่อนนำขึ้นแสดงผลค่ะ</p>
-      <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%); box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);">ปิดหน้าต่าง</button>
+      <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #0F766E 0%, #047857 100%); box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);">ปิดหน้าต่าง</button>
     </div>
   </div>
 </div>

@@ -4081,8 +4081,8 @@ const validProfiles = uniqueStoryProfiles
       iconHtml = `<div style="font-size: 38px; margin-bottom: 12px; animation: spin 1s linear infinite; display: inline-block;">⚡</div>`;
       borderStyle = "1.5px solid rgba(124, 58, 237, 0.6)";
     } else if (status === "success") {
-      iconHtml = `<div style="font-size: 42px; margin-bottom: 12px; color: #00E676; text-shadow: 0 0 20px #00E676;">✓</div>`;
-      borderStyle = "2px solid #00E676";
+      iconHtml = `<div style="font-size: 42px; margin-bottom: 12px; color: #059669; text-shadow: 0 0 20px #059669;">✓</div>`;
+      borderStyle = "2px solid #059669";
       if (typeof triggerHaptic === "function") triggerHaptic("success");
     } else if (status === "error") {
       iconHtml = `<div style="font-size: 42px; margin-bottom: 12px; color: #FF1493; text-shadow: 0 0 20px #FF1493;">✕</div>`;
