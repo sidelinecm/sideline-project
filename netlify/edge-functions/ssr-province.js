@@ -1243,6 +1243,9 @@ export default async (req, context) => {
     if (cleanPath === "/index.html") {
       return Response.redirect(`${redirectOrigin}/`, 301);
     }
+    if (cleanPath === "/editorial") {
+      return Response.redirect(`${redirectOrigin}/blog`, 301);
+    }
 
     const LEGACY_EXACT_REDIRECTS = {
       "/nimman": "/location/chiangmai/nimman",
@@ -1780,10 +1783,9 @@ const nationalFeedProfiles = isNational
     } else if (isProfilesDirectory) {
       const pageSuffix = pageNumForProfiles > 1 ? ` (หน้า ${pageNumForProfiles})` : "";
       metaTitle = `รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ อัปเดตล่าสุด${pageSuffix} | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์ <span class="t-chunk">ทั้งหมด${pageSuffix}</span></span>
-                   <span class="h1-line-2">คัดกรองข้อมูลจริง ${liveTotalProfiles} โปรไฟล์ นัดพบชำระหน้างาน</span>`;
+      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์<span class="t-chunk">ไซด์ไลน์และเพื่อนเที่ยว</span> ทั้งหมด</span>`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
+      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย เพื่อนเที่ยวฟิวแฟน รูปจริง ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
       ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
                    <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (zoneSlug) {
@@ -1821,6 +1823,14 @@ const nationalFeedProfiles = isNational
 
     const breadcrumbItems = [{ "@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": `${primaryDomain}/` }];
 
+    // __fmh_bc_fixed
+    if (isProfilesDirectory) {
+      const bcLabel = pageNumForProfiles > 1 ? `รวมโปรไฟล์ทั้งหมด (หน้า ${pageNumForProfiles})` : "รวมโปรไฟล์ทั้งหมด";
+      finalHtml = finalHtml.replace('id="breadcrumb-wrapper" style="display: none;', 'id="breadcrumb-wrapper" style="display: block;');
+      finalHtml = finalHtml.replace(/<span id="breadcrumb-current-page"[^>]*><\/span>/i, `<span id="breadcrumb-current-page" style="color: #140F22; font-weight: 700;">${bcLabel}</span>`);
+    } else if (isNational) {
+      finalHtml = finalHtml.replace(/<div id="breadcrumb-wrapper"[\s\S]*?<\/nav>\s*<\/div>/i, "");
+    }
     if (!isNational) {
       breadcrumbItems.push({
         "@type": "ListItem",
@@ -2270,7 +2280,7 @@ const nationalFeedProfiles = isNational
             }
           ];
 
-    if (activeFaqs && activeFaqs.length > 0) {
+    if (activeFaqs && activeFaqs.length > 0 && !(isProfilesDirectory && pageNumForProfiles > 1)) {
       schemaGraph.push({
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
@@ -2481,11 +2491,11 @@ const nationalFeedProfiles = isNational
     if (!finalHtml) return await context.next();
 
         
-    const minRequired = activeZoneObj ? 3 : 1;
+    const minRequired = 1;
     const shouldIndex =
 
       !isLocal &&
-      (isProfilesDirectory ? actualVisibleProfiles.length > 0 : profilesList.length >= minRequired);
+      (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : profilesList.length >= minRequired);
     const robotsDirectives = shouldIndex
       ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       : "noindex, follow";
@@ -2747,6 +2757,12 @@ const nationalFeedProfiles = isNational
       finalHtml = finalHtml.replace(/<span class="hot-monthly-pill">[\s\S]*?<\/span>/i, `<span class="hot-monthly-pill">${hotPill}</span>`);
     } else {
       finalHtml = finalHtml.replace(/<section id="hot-profiles-section"[\s\S]*?<\/section>/i, "");
+    }
+    // __fmh_paginated_clean
+    if (isProfilesDirectory && pageNumForProfiles > 1) {
+      finalHtml = finalHtml.replace(/<section id="hot-profiles-section"[\s\S]*?<\/section>/i, "");
+      finalHtml = finalHtml.replace(/<section class="concierge-luxury-section"[\s\S]*?<\/section>/i, "");
+      finalHtml = finalHtml.replace(/<section[^>]*(?:id|class)=["'][^"']*faq[^"']*["'][\s\S]*?<\/section>/gi, "");
     }
 
     if (isNational && featuredCardsHtml) {
@@ -3123,7 +3139,7 @@ const nationalFeedProfiles = isNational
       ];
     } else {
       // หน้าต่างจังหวัดจำกัดสูงสุด 60 คนแรก เพื่อให้ HTML ไม่เกิน 200KB ส่วนที่เหลือ Client โหลดผ่าน API
-      initialClientProfiles = clientProfilesData.slice(0, 60);
+      initialClientProfiles = clientProfilesData.slice(0, 28);
     }
 
     const seenProvOpts = new Set();
