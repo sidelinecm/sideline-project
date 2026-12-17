@@ -782,7 +782,7 @@ export default async (req, context) => {
         ? primaryZone
         : `${primaryZone} ${rawProvinceName}`
       : rawProvinceName;
-    const profileSeoH1 = `${displayName} • ${rawProvinceName}${zoneParen}${dupSuffix}`;
+    const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen} รับงานฟิวแฟน${dupSuffix}`;
     const pageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
     const metaDescription = `โปรไฟล์ ${displayName} ไซด์ไลน์รับงาน${rawProvinceName}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- เพื่อนเที่ยวฟิวแฟน รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
@@ -1379,7 +1379,7 @@ if (!sourcePath) {
                 </div>
 
                 <section class="fmh-rates-box">
-                    <h2 style="color: #7C3AED; text-align: center; font-weight: 800; font-size: 13.5px; margin: 0 0 10px 0;">อัตราค่าบริการและเวลาดูแล</h2>
+                    <h2 style="color: #7C3AED; text-align: center; font-weight: 800; font-size: 13.5px; margin: 0 0 10px 0;">💰 อัตราค่าบริการ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(rawProvinceName)}${escapeHTML(zoneParen)}</h2>
                     <div class="fmh-rates-grid">
                       <div class="fmh-rate-col">
                         <div class="time-label">1 ชม.</div>

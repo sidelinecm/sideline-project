@@ -1805,9 +1805,9 @@ const nationalFeedProfiles = isNational
       ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์ <span class="t-chunk">ทั้งหมด${pageSuffix}</span></span>
                    <span class="h1-line-2">คัดกรองข้อมูลจริง ${liveTotalProfiles} โปรไฟล์ นัดพบชำระหน้างาน</span>`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `สาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน ทั่วไทย ตรงปก 100% จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">สาวรับงาน ไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
-                   <span class="h1-line-2">รับงานฟิวแฟน เด็กเอ็น รูปจริงตรงปก 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
+                   <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (zoneSlug) {
       const hasProvInZone = zoneSlug.includes(zoneLocationParen);
       const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
@@ -1815,9 +1815,9 @@ const nationalFeedProfiles = isNational
       ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span>${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
                    <span class="h1-line-2">สาวรับงานฟิวแฟน ตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else {
-      metaTitle = `ไซด์ไลน์และเพื่อนเที่ยว ${provinceNameThai} อัปเดตล่าสุด | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">โปรไฟล์แนะนำใน <span class="t-chunk">${escapeHTML(provinceNameThai)}</span></span>
-                   <span class="h1-line-2">ดูโซนที่พัก เรทบริการ และคิวว่างล่าสุด</span>`;
+      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
+                   <span class="h1-line-2">ฟิวแฟน รูปจริง ไม่มีมัดจำ</span>`;
     }
 
     const dynamicMetaZones = (seoData.zones || [])
