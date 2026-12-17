@@ -977,7 +977,7 @@ export default async (req, context) => {
     };
 
     const serviceProductSchema = {
-      "@type": "Service",
+      "@type": "Product",
       "@id": `${canonicalUrl}#service`,
       "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
       "description": stripHTML(metaDescription),
@@ -986,8 +986,20 @@ export default async (req, context) => {
         "@type": "Brand",
         "name": CONFIG.BRAND_NAME
       },
-      "provider": { "@id": `${canonicalUrl}#person` },
-      "offers": offerNode
+      "offers": {
+        ...offerNode,
+        "seller": { "@id": `${canonicalUrl}#person` }
+      },
+      ...(reviewRatingData ? {
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": reviewRatingData.ratingValue,
+          "reviewCount": reviewRatingData.reviewCount,
+          "bestRating": "5",
+          "worstRating": "1"
+        }
+      } : {}),
+      ...(reviewItemsSchema && reviewItemsSchema.length > 0 ? { "review": reviewItemsSchema } : {})
     };
 
     const personSchema = {
@@ -1006,10 +1018,6 @@ export default async (req, context) => {
         "height": 840
       },
       "url": canonicalUrl,
-      "makesOffer": {
-        ...offerNode,
-        "itemOffered": { "@id": `${canonicalUrl}#service` }
-      },
       "homeLocation": {
         "@type": "Place",
         "name": schemaPlaceText,
@@ -1020,20 +1028,7 @@ export default async (req, context) => {
           "addressRegion": stripHTML(rawProvinceName),
           "addressCountry": "TH"
         }
-      },
-      ...(reviewRatingData ? {
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": reviewRatingData.ratingValue,
-          "reviewCount": reviewRatingData.reviewCount,
-          "bestRating": "5",
-          "worstRating": "1",
-          "itemReviewed": {
-            "@id": `${canonicalUrl}#person`
-          }
-        }
-      } : {}),
-      ...(reviewItemsSchema && reviewItemsSchema.length > 0 ? { "review": reviewItemsSchema } : {})
+      }
     };
 
     if (cleanHeightNum > 0) {
