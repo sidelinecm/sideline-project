@@ -1005,6 +1005,9 @@ export default async (req, context) => {
     };
 
     const personSchema = {
+      ...(reviewRatingData ? { "aggregateRating": { ...reviewRatingData, "itemReviewed": { "@id": `${canonicalUrl}#person` } } } : {}),
+      ...(reviewItemsSchema && reviewItemsSchema.length > 0 ? { "review": reviewItemsSchema.map(rv => ({ ...rv, "itemReviewed": { "@id": `${canonicalUrl}#person` } })) } : {}),
+
       "@type": "Person",
       "@id": `${canonicalUrl}#person`,
       "name": stripHTML(displayName),
