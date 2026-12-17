@@ -1823,13 +1823,13 @@ const nationalFeedProfiles = isNational
 
     const breadcrumbItems = [{ "@type": "ListItem", "position": 1, "name": "หน้าแรก", "item": `${primaryDomain}/` }];
 
-    // __fmh_bc_fixed
     if (isProfilesDirectory) {
-      const bcLabel = pageNumForProfiles > 1 ? `รวมโปรไฟล์ทั้งหมด (หน้า ${pageNumForProfiles})` : "รวมโปรไฟล์ทั้งหมด";
-      finalHtml = finalHtml.replace('id="breadcrumb-wrapper" style="display: none;', 'id="breadcrumb-wrapper" style="display: block;');
-      finalHtml = finalHtml.replace(/<span id="breadcrumb-current-page"[^>]*><\/span>/i, `<span id="breadcrumb-current-page" style="color: #140F22; font-weight: 700;">${bcLabel}</span>`);
-    } else if (isNational) {
-      finalHtml = finalHtml.replace(/<div id="breadcrumb-wrapper"[\s\S]*?<\/nav>\s*<\/div>/i, "");
+      breadcrumbItems.push({
+        "@type": "ListItem",
+        "position": 2,
+        "name": "รวมโปรไฟล์ทั้งหมด",
+        "item": canonicalUrl
+      });
     }
     if (!isNational) {
       breadcrumbItems.push({
@@ -2649,6 +2649,14 @@ const nationalFeedProfiles = isNational
       finalHtml = finalHtml.replace(/<section id="map-section"[\s\S]*?<\/section>/i, "");
     }
 
+    // __fmh_bc_fixed
+    if (isProfilesDirectory) {
+      const bcLabel = pageNumForProfiles > 1 ? `รวมโปรไฟล์ทั้งหมด (หน้า ${pageNumForProfiles})` : "รวมโปรไฟล์ทั้งหมด";
+      finalHtml = finalHtml.replace('id="breadcrumb-wrapper" style="display: none;', 'id="breadcrumb-wrapper" style="display: block;');
+      finalHtml = finalHtml.replace(/<span id="breadcrumb-current-page"[^>]*><\/span>/i, `<span id="breadcrumb-current-page" style="color: #140F22; font-weight: 700;">${bcLabel}</span>`);
+    } else if (isNational) {
+      finalHtml = finalHtml.replace(/<div id="breadcrumb-wrapper"[\s\S]*?<\/nav>\s*<\/div>/i, "");
+    }
     if (!isNational) {
       finalHtml = finalHtml.replace('id="breadcrumb-wrapper" style="display: none;', 'id="breadcrumb-wrapper" style="display: block;');
 
