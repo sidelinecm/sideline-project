@@ -71,7 +71,7 @@ function updateLiveRelativeTimestamps() {
 
 const SUPABASE_REST_URL = "https://zxetzqwjaiumqhrpumln.supabase.co/rest/v1";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4";
-const PROFILE_SELECT_COLS = "*";
+const PROFILE_SELECT_COLS = "id,slug,name,imagePath,galleryPaths,provinceKey,provinceThai,location,description,quote,rate,age,height,weight,stats,likes,likes_count,rating_avg,review_count,availability,isfeatured,verified,styleTags,active,created_at,updated_at,image_updated_at";
 
 async function fetchSupabaseRest(endpoint) {
   try {
@@ -89,36 +89,25 @@ async function fetchSupabaseRest(endpoint) {
   }
 }
 
-async function fetchAllSupabaseProfiles(maxRows = 5000) {
-  const PAGE_SIZE = 1000;
-  const allRows = [];
-  for (let from = 0; from < maxRows; from += PAGE_SIZE) {
-    const to = Math.min(from + PAGE_SIZE - 1, maxRows - 1);
-    try {
-      const res = await fetch(
-        `${SUPABASE_REST_URL}/profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc.nullslast,created_at.desc.nullslast,id.desc`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Range: `${from}-${to}`
-          }
-        }
-      );
-      if (!res.ok) {
-        console.warn("Supabase paginated fetch failed:", res.status);
-        break;
-      }
-      const chunk = await res.json();
-      if (!Array.isArray(chunk) || chunk.length === 0) break;
-      allRows.push(...chunk);
-      if (chunk.length < PAGE_SIZE) break;
-    } catch (e) {
-      console.warn("Supabase paginated fetch error:", e);
-      break;
+async function fetchAllSupabaseProfiles(maxRows = 500) {
+  try {
+    const apiRes = await fetch(`/api/profiles-search?limit=${Math.min(500, maxRows)}`);
+    if (apiRes.ok) {
+      const payload = await apiRes.json();
+      if (Array.isArray(payload?.profiles)) return payload.profiles;
     }
+  } catch (_) {}
+  try {
+    const res = await fetch(
+      `${SUPABASE_REST_URL}/profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc.nullslast,created_at.desc.nullslast,id.desc&limit=${Math.min(500, maxRows)}`,
+      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+    );
+    if (!res.ok) return [];
+    const chunk = await res.json();
+    return Array.isArray(chunk) ? chunk : [];
+  } catch (_) {
+    return [];
   }
-  return allRows;
 }
 
 (function () {
@@ -1104,6 +1093,8 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
       province: activeProvince,
       zone: targetZoneCriteria,
       avail: (domCache.availabilitySelect?.value || "all").trim(),
+      budget: (document.getElementById("search-budget")?.value || "").trim(),
+      place: (document.getElementById("search-place")?.value || "").trim(),
       featured: domCache.featuredSelect?.value === "true",
       sort: domCache.sortSelect?.value || "featured"
     };
@@ -1165,8 +1156,11 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       });
     }
 
-    // 3. กรองตามแท็กหมวดหมู่ด่วน (ฟิวแฟน, เอ็นเตอร์เทน ฯลฯ)
-    if (appState.activePillTag && appState.activePillTag !== "all") {
+    // 3. กรองตามแท็กหมวดหมู่ด่วน และรายการที่บันทึกไว้
+    if (appState.activePillTag === "__saved__") {
+      const savedIds = typeof window.getSavedProfileIds === "function" ? window.getSavedProfileIds() : [];
+      results = results.filter(p => savedIds.includes(String(p.id)));
+    } else if (appState.activePillTag && appState.activePillTag !== "all") {
       const filterTag = appState.activePillTag.toLowerCase().trim();
       results = results.filter(p => {
         const tagStr = (Array.isArray(p.styleTags) ? p.styleTags.join(" ") : (p.styleTags || "")).toLowerCase();
@@ -1174,13 +1168,29 @@ if (activeProvince !== "all" && activeProvince !== "national") {
         const sloganStr = (p.slogan || p.quote || "").toLowerCase();
         const locStr = (p.location || "").toLowerCase();
         const combined = `${tagStr} ${descStr} ${sloganStr} ${locStr}`;
-
         if (filterTag === "ตรงปก") return p.isVerified || combined.includes("ตรงปก");
-        if (filterTag === "เอ็นเตอร์เทน") return combined.includes("เอ็นเตอร์เทน") || combined.includes("เด็กเอ็น") || combined.includes("เอ็นฯ") || /\ben\b/i.test(combined) || combined.includes("ชงเหล้า") || combined.includes("ปาร์ตี้");
+        if (filterTag === "เอ็นเตอร์เทน") return combined.includes("เอ็นเตอร์เทน") || combined.includes("เด็กเอ็น") || /\ben\b/i.test(combined) || combined.includes("ชงเหล้า") || combined.includes("ปาร์ตี้");
         if (filterTag === "ค้างคืน") return combined.includes("ค้างคืน") || combined.includes("overnight") || combined.includes("เหมาคืน");
         if (filterTag === "ฟิวแฟน") return combined.includes("ฟิวแฟน") || combined.includes("gfe") || combined.includes("แฟน");
-        
         return combined.includes(filterTag);
+      });
+    }
+    if (currentCriteria.budget) {
+      results = results.filter(p => {
+        const r = Number(p._price || parseRateToNumber(p.rate)) || 0;
+        if (currentCriteria.budget === "low") return r > 0 && r <= 1500;
+        if (currentCriteria.budget === "mid") return r > 1500 && r <= 2500;
+        if (currentCriteria.budget === "vip") return r > 2500;
+        return true;
+      });
+    }
+    if (currentCriteria.place) {
+      results = results.filter(p => {
+        const txt = `${p.description || ""} ${p.location || ""}`.toLowerCase();
+        if (currentCriteria.place === "verified") return Boolean(p.isVerified || p.verified || Number(p.review_count || 0) > 0);
+        if (currentCriteria.place === "incall") return txt.includes("ห้องส่วนตัว") || txt.includes("มีห้อง");
+        if (currentCriteria.place === "outcall") return txt.includes("ไปหา") || txt.includes("นอกสถานที่") || txt.includes("โรงแรม");
+        return true;
       });
     }
 
@@ -1249,8 +1259,8 @@ if (activeProvince !== "all" && activeProvince !== "national") {
         case "name_asc":
           return (a.displayName || a.name || "").localeCompare(b.displayName || b.name || "", "th");
         case "rating": {
-          const scoreA = Number(a.rating) || Number(a.likes_count) || Number(a.likes) || 0;
-          const scoreB = Number(b.rating) || Number(b.likes_count) || Number(b.likes) || 0;
+          const scoreA = Number(a.review_count) > 0 ? (Number(a.rating_avg || 5) * 100 + Number(a.review_count)) : (Number(a.likes_count) || Number(a.likes) || 0);
+          const scoreB = Number(b.review_count) > 0 ? (Number(b.rating_avg || 5) * 100 + Number(b.review_count)) : (Number(b.likes_count) || Number(b.likes) || 0);
           return scoreB - scoreA || (b.isfeatured ? 1 : 0) - (a.isfeatured ? 1 : 0) || (Number(b.id) || 0) - (Number(a.id) || 0);
         }
         case "featured":
@@ -1845,13 +1855,14 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
       return cleanTag === "ฟิวแฟน" || cleanTag === "ฟิลแฟน" || cleanTag === "gfe" || cleanTag.includes("ฟิวแฟน");
     });
 
+    const isFeaturedModel = Boolean(p.isfeatured || p.is_featured);
+    const rawLikes = Number(p.likes_count || p.likes || 0) || 0;
+    const revCount = Number(p.review_count || 0);
+    const revAvg = Number(p.rating_avg || p.rating || 5.0);
+
     let rightBadgeHtml = "";
-    if (isFiwFan) {
-      rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> HOT</span>`;
-    } else if (p.isVerified) {
-      rightBadgeHtml = `<span class="badge-verified-top"><span aria-hidden="true">✦</span> ตรงปก</span>`;
-    } else {
-      rightBadgeHtml = `<span class="badge-verified-top" style="background: rgba(124, 58, 237, 0.08); color: #7C3AED;"><span aria-hidden="true">✨</span> แนะนำ</span>`;
+    if (isFeaturedModel || rawLikes >= 25 || revCount >= 2) {
+      rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> แนะนำ</span>`;
     }
 
     const viewProfileAria = isEN ? `View profile of ${modelName}` : `ดูโปรไฟล์ ${modelName}`;
@@ -1861,14 +1872,14 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const richAltText = `${modelName}${altZone} ${provLabel} - FirstModelHub`;
 
   
-    const rawLikes = Number(p.likes_count || p.likes || 0) || 0;
-    const likesText = rawLikes >= 10 ? `${rawLikes} 💗` : "แนะนำ 💗";
-
-    const revCount = Number(p.review_count || 0);
-    const revAvg = Number(p.rating_avg || p.rating || 5.0);
-    const ratingBadgeHtml = revCount > 0
-      ? `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${revAvg.toFixed(1)} (${revCount})</span></span>`
-      : "";
+    let socialBadgeHtml = "";
+    if (revCount > 0) {
+      socialBadgeHtml = `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${revAvg.toFixed(1)} (${revCount})</span></span>`;
+    } else if (rawLikes >= 10) {
+      socialBadgeHtml = `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${rawLikes}</span></span>`;
+    } else if (p.isVerified) {
+      socialBadgeHtml = `<span class="badge-verified-mini">✓ ยืนยัน</span>`;
+    }
 
     const article = document.createElement("article");
     article.className = "profile-card-new interactive-card";
@@ -1914,7 +1925,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
           </div>
           
         <div class="profile-card-social-strip" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 4px; width: 100%;">
-            ${ratingBadgeHtml || `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${likesText}</span></span>`}
+            ${socialBadgeHtml}
           </div>
 
           <div class="profile-card-title-row"> 
@@ -2234,21 +2245,10 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
   const profileIdStr = String(profile.id || "1");
   const isVariantB = profileIdStr.charCodeAt(profileIdStr.length - 1) % 2 === 0;
 
-  const introText = isVariantB 
-    ? "รายละเอียดสัดส่วนและพิกัดบริการอัปเดตล่าสุด น้องน่ารัก นิสัยเฟรนด์ลี่ พูดเพราะ เทคแคร์เป็นกันเอง สบายใจได้กับการนัดเจอตัวจริงตรงปกแล้วค่อยจ่ายค่าขนมหน้างาน ไม่มีมัดจำล่วงหน้าค่ะ"
-    : "ข้อมูลโปรไฟล์และรูปถ่ายได้รับการตรวจสอบตัวตนเรียบร้อยแล้ว น้องเป็นคนอารมณ์ดี คุยสนุก สไตล์ฟิวแฟนแท้ มั่นใจในความปลอดภัยด้วยระบบนัดเจอเช็คความตรงปกหน้างานก่อนค่อยจ่ายเงินค่ะ";
-
-  const styleText = isVariantB
-    ? "เพื่อนเที่ยวฟิวแฟน: นิสัยขี้อ้อน อัธยาศัยดี ชวนคุยสนุก เทคแคร์ฟีลแฟนตัวจริง ผ่อนคลาย ไม่เร่งรอบตลอดเวลานัดหมาย"
-    : "สไตล์ฟิวแฟน & เที่ยวคาเฟ่: สุภาพ น่ารัก เอาใจเก่ง เหมาะสำหรับเดินเที่ยว ทานข้าว คาเฟ่ หรือพักผ่อนส่วนตัว";
-
-  const locationText = isVariantB
-    ? `การเดินทาง: สแตนด์บายอยู่ในย่าน${zoneName} พร้อมเดินทางไปหาที่โรงแรมหรือคอนโดส่วนตัวของคุณได้ทันที ตกลงเวลานัดหมายล่วงหน้าได้เลยค่ะ`
-    : `พิกัดให้บริการ: มีห้องพักส่วนตัวย่าน${zoneName} หรือพร้อมเดินทางไปหาถึงโรงแรมและที่พักในย่านใกล้เคียงอย่างรวดเร็วและเป็นส่วนตัวค่ะ`;
-
-  const safetyText = isVariantB
-    ? "การันตีความปลอดภัย: จ่ายเงินโดยตรงเมื่อเจอน้องตัวจริงหน้างานเรียบร้อยแล้วเท่านั้น ไม่มีโอนมัดจำล่วงหน้าทุกกรณี หากตัวจริงไม่ตรงปก ปฏิเสธยกเลิกได้ทันทีค่ะ"
-    : "กฎเหล็กเพื่อความสบายใจ: พบตัวจริงก่อนแล้วค่อยชำระเงินตรงกับน้อง ห้ามโอนเงินล่วงหน้าทุกกรณี ปลอดภัย 100% ค่ะ";
+  const introText = "รายละเอียดสัดส่วน พิกัดพื้นที่ และเรทดูแลเบื้องต้น สามารถทักแชตสอบถามตารางเวลาว่างก่อนนัดพบได้โดยตรง";
+  const styleText = "ดูแลเป็นกันเอง สุภาพ และไม่เร่งรีบตามเวลาที่ตกลง";
+  const locationText = `สแตนด์บายในโซน${zoneName} พร้อมเดินทางไปโรงแรมหรือคอนโดใกล้เคียงตามนัดหมาย`;
+  const safetyText = "ชำระเงินโดยตรงเมื่อพบหน้ากันเท่านั้น ไม่มีการโอนมัดจำล่วงหน้า";
 
   return `
     <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
@@ -2360,14 +2360,14 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const availStatus = isEn 
       ? (isAvail ? "Available Now" : "Inquire Schedule") 
       : (profile.availability || (isAvail ? "พร้อมรับงาน" : "สอบถามคิว"));
-    const statusColor = isAvail ? "#059669" : "#E11D48";
+    const statusColor = isAvail ? "#0F766E" : "#E11D48";
 
     // ⚡ 4. หยอดข้อมูลส่วนหัวและสถานะ
     const nameMainEl = document.getElementById("lightbox-profile-name-main");
     if (nameMainEl) {
       nameMainEl.innerHTML = `
         <span style="font-size: clamp(20px, 5vw, 24px) !important; font-weight: 900 !important; background: linear-gradient(135deg, #140F22 0%, #E11D48 100%) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important;">${displayName}</span>
-        ${profile.isVerified ? '<i class="fas fa-check-circle" style="color: #059669; margin-left: 6px; font-size: 16px;" title="Verified Profile"></i>' : ""}
+        ${profile.isVerified ? '<span class="fmh-verified-chip" style="margin-left: 6px; vertical-align: middle;"><i class="fas fa-check-circle"></i> ยืนยัน</span>' : ""}
       `;
     }
 
@@ -2445,7 +2445,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         <div style="background: #F0ECF8; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-tag" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Rate" : "ค่าขนม"}</span>
-                <span style="color: #059669; font-weight: 900; font-size: 15px;">${displayPrice}</span>
+                <span style="color: #0F766E; font-weight: 900; font-size: 15px;">${displayPrice}</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(0,0,0,0.08); padding-top: 6px;">
                 <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-map-marker-alt" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Location" : "พิกัดงาน"}</span>
@@ -2486,7 +2486,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     let lineUrl = "https://line.me/ti/p/u8Bz9HsaY8";
     if (!isInvalidLine) {
-      if (/^https?:\/\//i.test(rawLine)) lineUrl = rawLine;
+      if (/^(?:https?:\/\/|\/go\/line)/i.test(rawLine)) lineUrl = rawLine;
       else if (rawLine.startsWith("@")) lineUrl = `https://page.line.me/${rawLine.replace(/^@+/, "")}`;
       else {
         const cleanId = rawLine.replace(/[^a-zA-Z0-9_\-\.]/g, "");
@@ -2505,9 +2505,10 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
               <span style="font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${lineBtnText}</span>
               <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
           </a>
-         <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 48px; height: 48px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
-              <i class="fas fa-share-alt" style="font-size: 16px;"></i>
+          <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 44px; height: 44px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+              <i class="fas fa-share-alt" style="font-size: 15px;"></i>
           </button>
+          <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
         </div>
       `;
     }
@@ -2515,74 +2516,79 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     // 🚀 STAGE 2: แบ่งการเรนเดอร์ส่วนล่างออกเป็น 2 เฟรมย่อย ไม่บล็อกเธรดหลัก
     const runDeferredStep2 = () => {
       const relatedTitle = document.getElementById("lightboxRelatedTitle");
+      if (relatedTitle) {
+        relatedTitle.textContent = isEn ? `Recommended Models in ${pProvText}` : `น้องๆ แนะนำเพิ่มเติมในจังหวัด${pProvText}`;
+      }
+
       const relatedGrid = document.getElementById("lightboxRelatedGrid");
       const relatedMore = document.getElementById("lightboxRelatedMoreLink");
-
       if (relatedGrid) {
         const pKey = (profile.provinceKey || profile.province_slug || "chiangmai").toLowerCase();
         const rawPool = appState.rawList.length > 0 ? appState.rawList : (window.profilesData || []);
 
-        const currentCleanName = (profile.name || profile.displayName || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-        const getImgSig = (u) => String(u || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
-        const currentImgSig = getImgSig(profile.imagePath || (profile.images && profile.images[0]?.src));
+        // 1. ดึงชื่อ รูป และ person_key ของน้องโปรไฟล์ปัจจุบันที่กำลังเปิดดูอยู่ (ไม่ให้แนะนำตัวเอง)
+        const getCleanName = (name) => (name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+        const getImgSig = (url) => String(url || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
 
-        const seenRelatedNames = new Set(currentCleanName ? [currentCleanName] : []);
-        const seenRelatedImgs = new Set(currentImgSig ? [currentImgSig] : []);
+        const currentName = getCleanName(profile.displayName || profile.name);
+        const currentImgSig = getImgSig(profile.imagePath || (profile.images && profile.images[0]?.src));
+        const currentPersonKey = String(profile.person_key || "").trim();
+
+        // ตัวกันซ้ำ: เก็บชื่อ, รหัสรูป และ person_key ที่เคยหยิบไปแล้ว
+        const seenNames = new Set(currentName ? [currentName] : []);
+        const seenImgs = new Set(currentImgSig && currentImgSig !== "firstmodelhub" ? [currentImgSig] : []);
+        const seenKeys = new Set(currentPersonKey ? [currentPersonKey] : []);
+
         const sameRaw = [];
         const otherRaw = [];
 
+        // 2. ลูปคัดกรองโดยตัดคนที่ซ้ำกันออกทันที
         for (let i = 0; i < rawPool.length; i++) {
           const item = rawPool[i];
           if (!item || String(item.id) === String(profile.id)) continue;
 
-          const itemCleanName = (item.name || item.displayName || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-          if (!itemCleanName || seenRelatedNames.has(itemCleanName)) continue;
+          const itemCleanName = getCleanName(item.displayName || item.name);
+          const itemImgSig = getImgSig(item.imagePath || item.image_url || (item.images && item.images[0]?.src));
+          const itemPersonKey = String(item.person_key || "").trim();
 
-          const itemImgSig = getImgSig(item.imagePath || (item.images && item.images[0]?.src));
-          if (itemImgSig && itemImgSig !== "firstmodelhub" && seenRelatedImgs.has(itemImgSig)) continue;
+          
+          if (!itemCleanName || seenNames.has(itemCleanName)) continue;
+          if (itemImgSig && itemImgSig !== "firstmodelhub" && seenImgs.has(itemImgSig)) continue;
+          if (itemPersonKey && seenKeys.has(itemPersonKey)) continue;
 
-          seenRelatedNames.add(itemCleanName);
-          if (itemImgSig) seenRelatedImgs.add(itemImgSig);
+          
+          seenNames.add(itemCleanName);
+          if (itemImgSig && itemImgSig !== "firstmodelhub") seenImgs.add(itemImgSig);
+          if (itemPersonKey) seenKeys.add(itemPersonKey);
 
           const itemProv = String(item.provinceKey || item.province_slug || "").toLowerCase();
           if (itemProv === pKey) {
-            if (sameRaw.length < 6) sameRaw.push(item);
+            sameRaw.push(item);
           } else {
-            if (otherRaw.length < 6) otherRaw.push(item);
+            otherRaw.push(item);
           }
+
+          
           if (sameRaw.length >= 6) break;
         }
 
         
-        const candidatesRaw = [...sameRaw, ...otherRaw].slice(0, 6);
+        
+        let candidatesRaw = sameRaw.slice(0, 6);
+
+        // ถ้าจังหวัดนั้นมีน้องน้อยกว่า 6 คน ให้แสดงเท่าที่มี (ไม่เอาจังหวัดอื่นมาปนให้ลูกค้าสับสน)
         const candidates = candidatesRaw.map(r => getOrNormalizeProfile(r.id, r.slug) || r).filter(Boolean);
 
-        // อัปเดตหัวข้อให้ตรงความจริง (ถ้าดึงต่างจังหวัดมาผสม ให้ใช้คำว่า "แนะนำเพิ่มเติม")
-        if (relatedTitle) {
-          const allSameProv = candidates.length > 0 && candidates.every(c => String(c.provinceKey || c.province_slug || "").toLowerCase() === pKey);
-          relatedTitle.textContent = isEn
-            ? (allSameProv ? `Recommended Models in ${pProvText}` : `More Recommended Models`)
-            : (allSameProv ? `น้องๆ แนะนำเพิ่มเติมในจังหวัด${pProvText}` : `น้องๆ แนะนำเพิ่มเติม`);
-        }
-
+        
         if (candidates.length > 0) {
           relatedGrid.innerHTML = candidates.map(rm => {
             const rmName = rm.displayName || formatDisplayName(rm.name || "สาวสวย");
-            const rmImg = rm.images && rm.images[0] ? (rm.images[0].cardSrc || rm.images[0].src || rm.images[0]) : optimizeImg(rm.imagePath || "", "card");
+            const rmImg = rm.images && rm.images[0] ? (rm.images[0].src || rm.images[0]) : optimizeImg(rm.imagePath || "", "card");
             const rmSlug = encodeURIComponent(rm.slug || rm.id);
-            const rmPrice = formatLuxuryRate(rm.rate || rm._price || rm.price);
-            const rmLoc = escapeHTML((rm.location || rm.provinceNameThai || pProvText).split(/[,/]/)[0].trim());
-
             return `
-              <div class="lightbox-related-item" data-profile-id="${rm.id}" data-profile-slug="${rmSlug}" style="background: #FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid rgba(124, 58, 237, 0.14); cursor: pointer; box-shadow: 0 4px 12px rgba(24, 20, 36, 0.05); transition: transform 0.15s ease;">
-                <div style="position: relative; aspect-ratio: 3/3.8; overflow: hidden; background: #F4F1FA;">
-                  <img src="${rmImg}" alt="${escapeHTML(rmName)}" loading="lazy" decoding="async" width="180" height="228" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
-                  <span style="position: absolute; bottom: 6px; right: 6px; background: rgba(15, 10, 26, 0.82); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.5); font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">${rmPrice}</span>
-                </div>
-                <div style="padding: 8px 10px; text-align: left;">
-                  <div style="font-size: 12.5px; font-weight: 800; color: #181424; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(rmName)}</div>
-                  <div style="font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">📍 ${rmLoc}</div>
-                </div>
+              <div class="lightbox-related-item" data-profile-id="${rm.id}" data-profile-slug="${rmSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                <img src="${rmImg}" alt="${escapeHTML(rmName)}" loading="lazy" decoding="async" width="100" height="125" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
+                <div style="padding: 6px 2px; font-size: 11px; font-weight: 800; color: #140F22;">${escapeHTML(rmName)}</div>
               </div>
             `;
           }).join("");
@@ -2612,7 +2618,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           };
         }
 
-       if (relatedMore) {        
+       if (relatedMore) {
           let originFullUrl = "";
           try {
             originFullUrl = window.__returnUrlBeforeModal || sessionStorage.getItem("fmh_last_list_path") || "";
@@ -4400,6 +4406,11 @@ const validProfiles = uniqueStoryProfiles
         const styleSelect = document.getElementById("search-style");
         if (styleSelect) styleSelect.value = "";
 
+        const budgetSelect = document.getElementById("search-budget");
+        if (budgetSelect) budgetSelect.value = "";
+        const placeSelect = document.getElementById("search-place");
+        if (placeSelect) placeSelect.value = "";
+
         const availSelect = document.getElementById("search-availability");
         if (availSelect) availSelect.value = "";
 
@@ -4806,3 +4817,49 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
     container.style.display = "none";
   }
 };
+
+
+/* === FMH BOOKMARK SYSTEM === */
+(function initFmhBookmarkSystem() {
+  const STORAGE_KEY = "fmh_saved_profiles";
+  window.getSavedProfileIds = function() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(raw) ? raw.map(String) : [];
+    } catch (_) { return []; }
+  };
+  window.isProfileSaved = function(id) {
+    return window.getSavedProfileIds().includes(String(id));
+  };
+  window.syncSavedCountPill = function() {
+    const el = document.getElementById("saved-count-pill");
+    if (el) el.textContent = String(window.getSavedProfileIds().length);
+    document.querySelectorAll('.fmh-save-btn[data-profile-id]').forEach((b) => {
+      b.classList.toggle("is-saved", window.isProfileSaved(b.getAttribute("data-profile-id")));
+    });
+  };
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest('[data-action="toggle-save"]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const pid = String(btn.getAttribute("data-profile-id") || "");
+    if (!pid) return;
+    const list = window.getSavedProfileIds();
+    const idx = list.indexOf(pid);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      btn.classList.remove("is-saved");
+    } else {
+      list.push(pid);
+      btn.classList.add("is-saved");
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    window.syncSavedCountPill();
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.syncSavedCountPill);
+  } else {
+    window.syncSavedCountPill();
+  }
+})();

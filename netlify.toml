@@ -170,6 +170,14 @@
   function = "reviews-api"
   path = "/api/reviews/*"
 
+[[edge_functions]]
+  function = "profiles-search"
+  path = "/api/profiles-search"
+
+[[edge_functions]]
+  function = "go-line"
+  path = "/go/line"
+
 # ========================================================
 # INTERNAL REWRITES (200) — Redirects 301/302 ทั้งหมดรวมศูนย์อยู่ใน _redirects
 # ========================================================

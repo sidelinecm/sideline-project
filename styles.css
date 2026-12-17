@@ -3036,225 +3036,196 @@ i.fab, i.far, i.fas {
   font-size: 9.5px !important;
 }
 
-/* ==========================================================================
-   ✨ FMH PRO POLISH: PEARL EDITORIAL LUXURY (LIGHT THEME)
-   ========================================================================== */
 
-/* 1. พื้นหลังขาวมุกสะอาดตา + แสงออร่าจางๆ ไม่กลืนการ์ด */
-body, body.fmh-app-page {
-  background-color: #FAFAFC !important;
-  background-image:
-    radial-gradient(at 10% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%),
-    radial-gradient(at 90% 5%, rgba(124, 58, 237, 0.09) 0px, transparent 50%) !important;
-  color: #181424 !important;
+/* === FMH MASTER POLISH V2 (JADE-TEAL, COMPACT HERO & SPECS) === */
+:root {
+  --emerald-live: #0D9488;
+  --fmh-emerald: #0D9488;
+  --jade-deep: #0F766E;
+  --jade-mint: #5EEAD4;
 }
 
-/* 2. ปุ่มค้นหาบน Header (แก้ปัญหาปุ่มสีเทาขอบคมบนมือถือ) */
-.desktop-search-btn {
+@media (max-width: 768px) {
+  .hero-section.fmh-hero-surface.celestial-hero-box {
+    padding: 14px 12px 12px !important;
+    margin: 4px auto 10px !important;
+    gap: 6px !important;
+    border-radius: 20px !important;
+  }
+  .hero-section .seo-h1-title {
+    margin: 6px 0 4px !important;
+  }
+  .hero-description-inset {
+    padding: 7px 10px !important;
+    margin: 4px auto !important;
+  }
+}
+
+.badge-verified-mini {
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  height: 36px !important;
-  padding: 0 14px !important;
-  border-radius: 100px !important;
-  background: #FFFFFF !important;
-  border: 1px solid rgba(124, 58, 237, 0.16) !important;
-  color: #181424 !important;
-  font-family: Prompt, sans-serif !important;
-  font-size: 12px !important;
+  gap: 3px !important;
+  background: rgba(12, 26, 25, 0.78) !important;
+  border: 1px solid rgba(94, 234, 212, 0.42) !important;
+  color: #99F6E4 !important;
+  font-size: 9px !important;
   font-weight: 700 !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 8px rgba(15, 10, 26, 0.04) !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.1px !important;
 }
 
-@media (max-width: 1023px) {
-  /* บนมือถือมีปุ่ม "ตัวกรอง" ที่แถบลอยด้านล่างแล้ว หรือให้เหลือแค่ไอคอนวงกลม 36px ไม่เบียดโลโก้ */
-  .desktop-search-btn {
-    width: 36px !important;
-    padding: 0 !important;
-  }
-  .desktop-search-btn span {
-    display: none !important;
-  }
+.fmh-verified-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: #F0FDFA !important;
+  border: 1px solid rgba(13, 148, 136, 0.28) !important;
+  color: #0F766E !important;
+  padding: 2.5px 8px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
 }
 
-/* 3. Navbar ด้านบนให้ดูโปร่งพรีเมียม */
-#page-header {
-  background: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
-  border-bottom: 1px solid rgba(24, 20, 36, 0.06) !important;
-  box-shadow: 0 4px 20px rgba(24, 20, 36, 0.03) !important;
-}
-
-/* 8. แก้ปัญหา Lightbox โลโก้/ปุ่ม X ทับตัวหนังสือเวลาเลื่อนจอ + เปลี่ยนตารางแนะนำเป็น 2 คอลัมน์บนมือถือ */
-#lightbox-content-wrapper-el::before {
-  content: "";
-  position: sticky;
-  top: 0;
-  display: block;
-  width: 100%;
-  height: 58px;
-  margin-bottom: -58px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 45%, rgba(255, 255, 255, 0) 100%);
-  z-index: 45;
-  pointer-events: none;
-}
-
-#lightboxRelatedGrid {
-  grid-template-columns: repeat(2, 1fr) !important;
-  gap: 10px !important;
-}
-
-@media (min-width: 768px) {
-  #lightboxRelatedGrid {
-    grid-template-columns: repeat(3, 1fr) !important;
-  }
-}
-
-/* 5. แถบ "แนะนำยอดนิยม": เปลี่ยนจากแถบม่วงดำทึบเป็นสไตล์ Editorial โปร่งตา */
-.hot-header-bar-classic {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 4px 2px 8px !important;
-}
-
-.hot-main-title {
-  color: #181424 !important;
-  font-size: clamp(16px, 4.4vw, 19px) !important;
-}
-
-.hot-monthly-pill {
-  background: linear-gradient(135deg, #FCE7F3 0%, #EDE9FE 100%) !important;
-  color: #9D174D !important;
-  border: 1px solid rgba(225, 29, 72, 0.18) !important;
-  font-size: 10px !important;
-  padding: 3px 9px !important;
-}
-
-.hot-swipe-cue {
-  background: #FFFFFF !important;
-  color: #64748B !important;
-  border: 1px solid rgba(24, 20, 36, 0.08) !important;
+.fmh-verified-chip i {
+  color: #0D9488 !important;
   font-size: 10px !important;
 }
 
-/* 6. การ์ดโปรไฟล์: ลดกรอบขาวหนา ปรับป้ายให้อ่านง่ายและโชว์ภาพชัดขึ้น */
-.profile-card-new, .vip-card-item {
-  border: 1px solid rgba(24, 20, 36, 0.08) !important;
-  box-shadow: 0 8px 22px -6px rgba(24, 20, 36, 0.14) !important;
+.profile-card-new .badge-status {
+  font-size: 9px !important;
+  padding: 2.5px 8px !important;
 }
 
-.profile-card-new::before, .vip-card-overlay {
-  background: linear-gradient(to top, rgba(12, 8, 24, 0.90) 0%, rgba(12, 8, 24, 0.35) 36%, transparent 65%) !important;
+.profile-card-new .badge-status.status-online {
+  background: rgba(12, 22, 24, 0.82) !important;
+  border: 1px solid rgba(94, 234, 212, 0.5) !important;
+  color: #99F6E4 !important;
 }
 
-/* 7. Standalone Profile Container (แก้ปัญหา input_file_7.js ไม่มีคลาสนี้ใน CSS) */
-.fmh-profile-container {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 10px 12px 96px;
+.profile-card-new .badge-status.status-online .status-dot {
+  background-color: #2DD4BF !important;
 }
 
-
-/* 9. ปรับสีป้ายแท็กรีวิวให้นุ่มนวล ตัวหนังสือรีวิวเด่นขึ้น */
-#lightboxReviewsSection span[style*="border-radius: 100px"],
-#reviewsListContainer span[style*="border-radius: 100px"] {
-  background: #F4F2F8 !important;
-  color: #4A4458 !important;
-  border: 1px solid rgba(24, 20, 36, 0.06) !important;
+.profile-card-new .profile-card-price {
+  background: rgba(12, 22, 24, 0.84) !important;
+  border: 1px solid rgba(94, 234, 212, 0.45) !important;
+  color: #5EEAD4 !important;
+  font-size: 12px !important;
+  padding: 2px 8px !important;
 }
 
-/* ปรับ Header หน้าโปรไฟล์เดี่ยวให้ลอยขอบมนสวยงามเวลาเลื่อนจอ */
-body.is-profile-page #page-header {
-  top: 8px !important;
-  border-radius: 18px !important;
-}
-/* ==========================================================================
-   🛡️ GLOBAL WCAG AA CONTRAST GUARD (วางต่อท้าย styles.css ล่างสุด)
-   ========================================================================== */
-
-/* 1. ปรับตัวแปรสีหลักให้เข้มผ่านเกณฑ์บนพื้นสว่างทุกจุด */
-:root {
-  --fmh-emerald: #046C4E !important;
-  --emerald-live: #046C4E !important;
-  --text-muted: #475569 !important;
-  --fmh-text-muted: #475569 !important;
+.live-status-safe-badge,
+#lightbox .status-online {
+  color: #0F766E !important;
 }
 
-/* 2. แก้จุดที่ 1: สีเขียว #059669 และสีเทาอ่อน #64748B บนพื้นขาว/สว่างทั้งหมด */
-[style*="color: #059669" i],
-[style*="color:#059669" i],
-.fmh-rate-col .price-val,
-#lightboxRatesGrid strong {
-  color: #046C4E !important;
+.kiss-verified-pill {
+  background: #F0FDFA !important;
+  color: #0F766E !important;
+  border: 1px solid rgba(13, 148, 136, 0.28) !important;
+  font-size: 10px !important;
+  padding: 2px 8px !important;
 }
 
-[style*="color: #64748B" i],
-[style*="color:#64748B" i],
-.dock-item .dock-label,
-.hot-swipe-cue,
-.bento-sub-desc,
-.step-desc,
-.trust-text-content p,
-.digest-header-link,
-.footer-bottom-bar {
-  color: #475569 !important;
+.kiss-verified-pill i {
+  color: #0D9488 !important;
 }
 
-/* 3. แก้จุดที่ 2: บล็อกจังหวัดท้ายเว็บ (Footer Directory) ให้พื้นทึบและตัวอักษรคมชัด */
-.footer-locations-block,
-.directory-region-col {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  color: #181424 !important;
-}
-
-.directory-region-col strong {
-  color: #5B21B6 !important;
-}
-
-.directory-region-col a {
-  color: #1E1B4B !important;
-}
-
-.directory-region-col span[style*="background"] {
-  background: #F3E8FF !important;
-  color: #5B21B6 !important;
-}
-
-/* 4. ป้องกันสีม่วง/ชมพูบนพื้นสว่างอ่อนเกินไป (เช่น ใน Hero, Vibes, รีวิว, แท็ก) */
-[style*="color: #7C3AED" i],
-[style*="color:#7C3AED" i],
-.stories-micro-hint,
-.lightbox-tag-pill,
-.metric-pill.pill-stats #live-profile-count {
-  color: #5B21B6 !important;
-}
-
-.seo-h1-title .h1-line-2,
-.vibes-bento-wrapper .bento-tag-pill,
-.metric-pill.pill-stats #live-province-count {
-  color: #BE123C !important;
-  -webkit-text-fill-color: #BE123C !important;
-}
-
-/* 5. ปุ่มสีเขียวตัวอักษรขาว (LINE CTA): ใช้โทนมรกตเข้มเพื่อให้ตัวขาว 100% อ่านง่ายผ่านเกณฑ์ */
 .lightbox-line-cta,
 .fmh-btn-line-cta,
 .btn-concierge-line,
-.sidebar-line-btn,
-nav.floating-app-dock .dock-btn-line {
-  background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
-  color: #FFFFFF !important;
+.sidebar-line-btn {
+  background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%) !important;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.26) !important;
 }
 
-.lightbox-line-cta span,
-.fmh-btn-line-cta span,
-.btn-concierge-line span,
-nav.floating-app-dock .dock-btn-line .dock-btn-text {
-  color: #FFFFFF !important;
+.fmh-save-btn {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.22) !important;
+  color: #64748B !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  font-size: 16px !important;
+  transition: all 0.18s ease !important;
+}
+
+.fmh-save-btn.is-saved {
+  background: #FFF1F2 !important;
+  border-color: #E11D48 !important;
+  color: #E11D48 !important;
+}
+
+.fmh-quick-specs-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+.fmh-quick-spec-item {
+  background: #FAF8FC !important;
+  border: 1px solid rgba(124, 58, 237, 0.12) !important;
+  border-radius: 12px !important;
+  padding: 8px 10px !important;
+  font-size: 11.5px !important;
+}
+
+.fmh-quick-spec-label {
+  display: block !important;
+  font-size: 10px !important;
+  color: #64748B !important;
+  font-weight: 700 !important;
+}
+
+.fmh-quick-spec-val {
+  display: block !important;
+  color: #181424 !important;
+  font-weight: 800 !important;
+  margin-top: 2px !important;
+}
+
+.fmh-zone-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(124, 58, 237, 0.15);
+}
+
+.fmh-zone-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #FFFFFF;
+  text-align: left;
+}
+
+.fmh-zone-compare-table th {
+  background: #F5F3FF;
+  color: #4C1D95;
+  font-weight: 800;
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(124, 58, 237, 0.15);
+  white-space: nowrap;
+}
+
+.fmh-zone-compare-table td {
+  padding: 8px 10px;
+  color: #334155;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.fmh-zone-compare-table tr:last-child td {
+  border-bottom: none;
 }
