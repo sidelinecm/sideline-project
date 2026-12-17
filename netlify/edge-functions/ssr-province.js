@@ -820,8 +820,8 @@ function getDynamicIntro(provinceName, zones, provinceSlug = "chiangmai", zoneSl
 
   const seedKey = provinceSlug + (zoneSlug || "");
   const safetyVariants = [
-    `ผู้รับบริการชำระค่าบริการโดยตรงเมื่อพบตัวจริงหน้างานเท่านั้น หากตรวจสอบแล้วไม่ตรงปกตามรูป สามารถปฏิเสธการเริ่มงานและยกเลิกได้ทันทีโดยไม่มีค่าใช้จ่าย`,
-    `ข้อปฏิบัติความปลอดภัย: ชำระค่าบริการโดยตรงเมื่อพบตัวจริงหน้างานเท่านั้น ไม่มีนโยบายโอนมัดจำล่วงหน้าทุกกรณี หากข้อมูลไม่ตรงตามโปรไฟล์ สามารถปฏิเสธและยกเลิกได้ทันที`
+    `ตกลงเรทค่าบริการ เวลา และขอบเขตการดูแลให้ชัดเจนก่อนเริ่มงาน ชำระเงินโดยตรงเมื่อพบตัวจริงหน้างานเท่านั้น`,
+    `เพื่อความปลอดภัยของผู้ใช้งาน ไม่ควรโอนเงินล่วงหน้าทุกกรณี หากมีการเรียกร้องมัดจำก่อนพบหน้า ให้ปฏิเสธและแจ้งทีมงานได้ทันที`
   ];
   const termsVariants = [
     `<strong>ข้อกำหนดการใช้งาน:</strong> FirstModelHub เป็นพื้นที่สื่อกลางออนไลน์ในการลงประกาศข้อมูล กำหนดให้ผู้ใช้บริการและผู้ลงประกาศต้องมีอายุตั้งแต่ 20 ปีบริบูรณ์ขึ้นไปเท่านั้น`,
@@ -1025,27 +1025,24 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
       return cleanTag === "ฟิวแฟน" || cleanTag === "gfe" || cleanTag.includes("ฟิวแฟน");
     });
 
+  const isFeaturedModel = p.isfeatured === true || p.is_featured === true;
   const isVerifiedModel = p.verified === true || p.isVerified === true || p.is_verified === true;
-  let rightBadgeHtml = "";
-  if (isFiwFan) {
-    rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> HOT</span>`;
-  } else if (isVerifiedModel) {
-    rightBadgeHtml = `<span class="badge-verified-top"><span aria-hidden="true">✦</span> ตรงปก</span>`;
-  } else {
-    rightBadgeHtml = `<span class="badge-verified-top" style="background: rgba(124, 58, 237, 0.08); color: #7C3AED;"><span aria-hidden="true">✨</span> แนะนำ</span>`;
-  }
-
-    const rawLikes = Number(p.likes_count ?? p.likes ?? 0) || 0;
+  const rawLikes = Number(p.likes_count ?? p.likes ?? 0) || 0;
   const cardRevCount = Number(p.review_count || 0);
   const cardRevAvg = Number(p.rating_avg || p.rating || 5.0);
+
+  let rightBadgeHtml = "";
+  if (isFeaturedModel || rawLikes >= 25 || cardRevCount >= 2) {
+    rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> แนะนำ</span>`;
+  }
 
   let socialBadgeOutput = "";
   if (cardRevCount > 0) {
     socialBadgeOutput = `<span class="social-badge-rating"><i class="fas fa-star" aria-hidden="true"></i><span>${cardRevAvg.toFixed(1)} (${cardRevCount})</span></span>`;
   } else if (rawLikes >= 10) {
-    socialBadgeOutput = `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${rawLikes} 💗</span></span>`;
+    socialBadgeOutput = `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${rawLikes}</span></span>`;
   } else if (isVerifiedModel) {
-    socialBadgeOutput = `<span style="background: rgba(5, 150, 105, 0.88); color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 100px;">✓ ยืนยันรูปจริง</span>`;
+    socialBadgeOutput = `<span class="badge-verified-mini">✓ ยืนยัน</span>`;
   }
 
 
@@ -1790,27 +1787,27 @@ const nationalFeedProfiles = isNational
     const zoneLocationParen = provinceNameThai;
 
     if (isEnglishHome) {
-      metaTitle = `Thailand Travel Companions & VIP Dates • Real Photos | ${CONFIG.BRAND_NAME}`;
+      metaTitle = `Verified Companions & Private Dates in Thailand | ${CONFIG.BRAND_NAME}`;
       ssrH1Html = `<span class="h1-line-1">Verified Companions <span class="t-chunk">Thailand</span></span>`;
     } else if (isProfilesDirectory) {
       const pageSuffix = pageNumForProfiles > 1 ? ` (หน้า ${pageNumForProfiles})` : "";
-      metaTitle = `รวมโปรไฟล์สาวรับงาน ไซด์ไลน์ VIP อัปเดตล่าสุด${pageSuffix} | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์สาวรับงาน <span class="t-chunk">ไซด์ไลน์ทั้งหมด${pageSuffix}</span></span>
-                   <span class="h1-line-2">คัดรูปจริงตรงปก ${liveTotalProfiles} โปรไฟล์ จ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ อัปเดตล่าสุด${pageSuffix} | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์ <span class="t-chunk">ทั้งหมด${pageSuffix}</span></span>
+                   <span class="h1-line-2">คัดกรองข้อมูลจริง ${liveTotalProfiles} โปรไฟล์ นัดพบชำระหน้างาน</span>`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย ฟิวแฟน ตรงปก 100% | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
-                   <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ทั่วไทย อัปเดตคิวว่างล่าสุด | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">เพื่อนเที่ยวและไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
+                   <span class="h1-line-2">เช็กโซนที่พัก เรทบริการ และคิวว่างล่าสุดได้ทันที</span>`;
     } else if (zoneSlug) {
       const hasProvInZone = zoneSlug.includes(zoneLocationParen);
       const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
-      metaTitle = `ไซด์ไลน์${zoneSlug} รับงาน${zoneSlug}${areaSuffix} รูปจริง ไม่มีมัดจำ`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์${escapeHTML(zoneSlug)} รับงาน${escapeHTML(zoneSlug)}${hasProvInZone ? "" : ` <span class="t-chunk">${escapeHTML(zoneLocationParen)}</span>`}</span>
-                   <span class="h1-line-2">รูปจริงตรงปก ไม่มีมัดจำ</span>`;
+      metaTitle = `โปรไฟล์แนะนำย่าน${zoneSlug}${areaSuffix} อัปเดตล่าสุด | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">โปรไฟล์ย่าน<span class="t-chunk">${escapeHTML(zoneSlug)}</span>${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
+                   <span class="h1-line-2">พร้อมพิกัดนัดพบและเรทดูแลชัดเจน</span>`;
     } else {
-      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
-                   <span class="h1-line-2">ฟิวแฟน รูปจริง ไม่มีมัดจำ</span>`;
+      metaTitle = `ไซด์ไลน์และเพื่อนเที่ยว ${provinceNameThai} อัปเดตล่าสุด | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">โปรไฟล์แนะนำใน <span class="t-chunk">${escapeHTML(provinceNameThai)}</span></span>
+                   <span class="h1-line-2">ดูโซนที่พัก เรทบริการ และคิวว่างล่าสุด</span>`;
     }
 
     const dynamicMetaZones = (seoData.zones || [])
@@ -2330,7 +2327,26 @@ const nationalFeedProfiles = isNational
     const activeProvinceKeySet = new Set(Object.keys(provinceCounts).filter((k) => provinceCounts[k] > 0));
 
     const validIntroZones = isNational ? seoData.zones : activeZonesForPills.map((z) => z.thai);
-    const linkedIntro = getDynamicIntro(provinceNameThai, validIntroZones, provinceSlug, zoneSlug, activeProvinceKeySet);
+    let linkedIntro = getDynamicIntro(provinceNameThai, validIntroZones, provinceSlug, zoneSlug, activeProvinceKeySet);
+    if (!isNational && activeZonesForPills.length >= 2) {
+      const zoneCompareRows = activeZonesForPills.slice(0, 6).map((z) => {
+        const zProfs = baseProvProfiles.filter((p) => matchProfileToZone(p, z));
+        const rates = zProfs.map((p) => extractCleanNumber(p.rate)).filter((r) => r >= 500);
+        const minR = rates.length > 0 ? Math.min(...rates) : 1500;
+        return `<tr><td><a href="/location/${provinceSlug}/${z.slug}" style="color:#6D28D9;font-weight:800;text-decoration:none;">${escapeHTML(z.thai)}</a></td><td>${z.count} คน</td><td style="color:#0F766E;font-weight:800;">${minR.toLocaleString()}.-</td><td>ห้องส่วนตัว / ไปหาได้</td></tr>`;
+      }).join("");
+      linkedIntro += `
+        <div style="background:#FFFFFF;border:1px solid rgba(124,58,237,0.14);border-radius:16px;padding:14px 16px;margin-top:14px;">
+          <h3 style="font-size:13.5px;color:#181424;font-weight:800;margin:0 0 6px 0;">📊 เปรียบเทียบโซนยอดนิยมใน${escapeHTML(provinceNameThai)}</h3>
+          <div class="fmh-zone-table-wrap">
+            <table class="fmh-zone-compare-table">
+              <thead><tr><th>โซน / ย่าน</th><th>จำนวน</th><th>เรทเริ่มต้น</th><th>รูปแบบนัดพบ</th></tr></thead>
+              <tbody>${zoneCompareRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
 
     const REGION_CONFIG = [
       {
@@ -2627,10 +2643,10 @@ const nationalFeedProfiles = isNational
     const zoneHeroProvSuffix = zoneSlug && !zoneSlug.includes(provinceNameThai) ? ` ${provinceNameThai}` : "";
 
     const dynamicHeroDesc = isNational
-      ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">คัดสรรโปรไฟล์ยืนยันตัวตนตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีโอนมัดจำ</p>`
+      ? `<p class="hero-subtitle-p">เลือกดูโปรไฟล์ตามจังหวัดและสไตล์ที่ชอบ พร้อมข้อมูลสัดส่วน เรทบริการ และช่องทางนัดหมายโดยตรง ไม่มีค่ามัดจำล่วงหน้า</p>`
       : zoneSlug
-        ? `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(zoneHeroPhrase)} ไซด์ไลน์${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} ฟิวแฟน รูปจริงตรงปก นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`
-        : `<p class="hero-subtitle-p" style="margin: 0; font-size: 12px; color: #645D73; line-height: 1.55;">รวมสาวรับงาน${escapeHTML(provinceNameThai)} รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ</p>`;
+        ? `<p class="hero-subtitle-p">รายชื่อน้องๆ ที่สแตนด์บายใน${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} สามารถตรวจสอบเรทเวลาและทักสอบถามคิวว่างได้โดยตรง</p>`
+        : `<p class="hero-subtitle-p">รวม ${totalCount} โปรไฟล์ใน${escapeHTML(provinceNameThai)} เลือกกรองตามโซนที่สะดวก พร้อมรายละเอียดชัดเจนและชำระเงินหน้างานเมื่อพบตัวจริง</p>`;
 
     finalHtml = finalHtml.replace(
       /<div class="hero-description-inset">[\s\S]*?<\/div>/i,
@@ -2672,10 +2688,17 @@ const nationalFeedProfiles = isNational
       /<strong\b[^>]*\bid=["']live-profile-count["'][^>]*>[\s\S]*?<\/strong>/i,
       `<strong class="stat-number" id="live-profile-count">${totalCount}</strong>`
     );
-    finalHtml = finalHtml.replace(
-      /<strong\b[^>]*\bid=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>/i,
-      `<strong class="stat-number" id="live-province-count">${isNational || isEnglishHome ? activeProvincesCount || 6 : 1}</strong>`
-    );
+    if (isNational || isEnglishHome) {
+      finalHtml = finalHtml.replace(
+        /<strong\b[^>]*\bid=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>/i,
+        `<strong class="stat-number" id="live-province-count">${activeProvincesCount || 6}</strong>`
+      );
+    } else {
+      finalHtml = finalHtml.replace(
+        /<span><strong[^>]*id=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>\s*จังหวัด<\/span>/i,
+        `<span><strong id="live-province-count" class="stat-number" style="display:none;">1</strong>${escapeHTML(realProvinceTimeText)}</span>`
+      );
+    }
 
     const sortedStoryPool = [...profilesList].sort((a, b) => {
       const timeDiff = getNewestActivityTime(b) - getNewestActivityTime(a);
@@ -2731,11 +2754,7 @@ const nationalFeedProfiles = isNational
         /<div id="vip-swiper-container"[^>]*>[\s\S]*?<\/div>/i,
         () => `<div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ">${hotSwiperCardsHtml}</div>`
       );
-      const hotTitle = isNational
-        ? "แนะนำยอดนิยม"
-        : zoneSlug
-          ? `แนะนำยอดนิยม ${escapeHTML(zoneSlug)}`
-          : `แนะนำยอดนิยม ${escapeHTML(provinceNameThai)}`;
+      const hotTitle = "แนะนำยอดนิยม";
       const hotPill = isNational ? "ฟิวแฟน" : zoneSlug ? `${escapeHTML(zoneSlug)}` : `${escapeHTML(provinceNameThai)}`;
 
       finalHtml = finalHtml.replace(
@@ -2941,15 +2960,11 @@ const nationalFeedProfiles = isNational
     try {
       const allApprovedRevs = Array.isArray(reviewsRes?.data) ? reviewsRes.data : [];
       if (allApprovedRevs.length > 0) {
-        let revData = allApprovedRevs;
+        let revData = [];
         if (!isNational && provinceSlug && provinceSlug !== "national") {
-          const sameProvRevs = allApprovedRevs.filter(
-            (r) => normalizeProvKey(r.profiles?.provinceKey || "") === provinceSlug
-          );
-          const otherRevs = allApprovedRevs.filter(
-            (r) => normalizeProvKey(r.profiles?.provinceKey || "") !== provinceSlug
-          );
-          revData = [...sameProvRevs, ...otherRevs].slice(0, 6);
+          revData = allApprovedRevs
+            .filter((r) => detectAccurateProvince(r.profiles) === provinceSlug)
+            .slice(0, 6);
         } else {
           revData = allApprovedRevs.slice(0, 6);
         }
@@ -3085,7 +3100,7 @@ const nationalFeedProfiles = isNational
         height: p.height || "",
         weight: p.weight || "",
         stats: p.stats || "",
-        line_id: formatLineUrl(p.line_id || p.line || p.lineId, liveAdminLine),
+        line_id: `/go/line?id=${p.id}`,
         likes_count: p.likes_count || p.likes || 0,
         rating_avg: p.rating_avg || 5.0,
         review_count: p.review_count || 0,

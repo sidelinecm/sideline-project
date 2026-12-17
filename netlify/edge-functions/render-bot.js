@@ -164,9 +164,8 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
   const ratePart = extra.rateNumber ? ` เรทเริ่มต้น ${Number(extra.rateNumber).toLocaleString()}.-` : "";
 
   const summaryVariants = [
-    `${escapeHTML(displayName)} สาวไซด์ไลน์รับงาน${escapeHTML(provinceName)} สแตนด์บาย${escapeHTML(zoneTextPhrase)}${statsPart}${ratePart} ดูแลสไตล์เพื่อนเที่ยวฟิวแฟน ตัวจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ`,
-    `โปรไฟล์ ${escapeHTML(displayName)} รับงาน${escapeHTML(provinceName)} (${escapeHTML(zoneTextPhrase)}) ไซด์ไลน์สไตล์ฟิวแฟน${statsPart}${ratePart} นัดพบตัวจริงก่อนชำระเงินหน้างาน ปลอดภัยไร้มัดจำ`,
-    `ข้อมูลนัดพบ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(zoneTextPhrase)} ${escapeHTML(provinceName)}${statsPart}${ratePart} บริการเพื่อนเที่ยวฟิวแฟนสุภาพ ตรงเวลา ตรงปก จ่ายเงินหน้างาน 100%`
+    `${escapeHTML(displayName)} สแตนด์บาย${escapeHTML(zoneTextPhrase)} จ.${escapeHTML(provinceName)}${statsPart}${ratePart} — สอบถามตารางเวลาว่าง สถานที่นัดพบ และรายละเอียดเพิ่มเติมได้โดยตรง`,
+    `โปรไฟล์ของ ${escapeHTML(displayName)} พื้นที่${escapeHTML(zoneTextPhrase)} (${escapeHTML(provinceName)})${statsPart}${ratePart} สามารถทักเช็กคิวว่างและนัดหมายล่วงหน้าได้ทางแชต`
   ];
   const summaryParagraph = summaryVariants[pId % summaryVariants.length];
 
@@ -495,25 +494,53 @@ export default async (req, context) => {
       (rp) => String(rp.id) !== String(profile.id) && Boolean(getProfileMainImage(rp))
     );
 
-    const seenRelNames = new Set();
+    const currentName = (profile.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+    const seenRelNames = new Set(currentName ? [currentName] : []);
+    const seenRelImgs = new Set();
+
     const uniqueCandidates = candidates.filter((rp) => {
       const cleanN = (rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+      const rawImg = String(getProfileMainImage(rp) || "").split("?")[0].split("/").pop().toLowerCase();
+
       if (!cleanN || seenRelNames.has(cleanN)) return false;
+      if (rawImg && !rawImg.includes("firstmodelhub") && seenRelImgs.has(rawImg)) return false;
+
       seenRelNames.add(cleanN);
+      if (rawImg && !rawImg.includes("firstmodelhub")) seenRelImgs.add(rawImg);
       return true;
     });
 
-    const sameProv = uniqueCandidates.filter((rp) => {
+    // 1. กรองเอาเฉพาะน้องที่อยู่ "จังหวัดเดียวกัน" เท่านั้น ห้ามข้ามจังหวัด
+    const sameProvCandidates = uniqueCandidates.filter((rp) => {
       const rpProv = detectAccurateProvince(rp);
       return rpProv === provinceKey || provVariants.includes(rpProv);
     });
-    const otherProv = uniqueCandidates.filter((rp) => !sameProv.includes(rp));
 
-    if (sameProv.length > 6) {
-      const startIdx = (Number(profile.id) || 0) % sameProv.length;
-      relatedProfiles = [...sameProv.slice(startIdx), ...sameProv.slice(0, startIdx)].slice(0, 6);
+    // 2. ตัดชื่อซ้ำ หรือตัวตนซ้ำออกอย่างเด็ดขาด (เช่น น้องสตาร์คนละ ID)
+    const currentCleanName = (profile.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+    const currentImgSig = String(getProfileMainImage(profile) || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
+    
+    const seenNames = new Set(currentName ? [currentName] : []);
+    const seenImgs = new Set(currentImgSig && !currentImgSig.includes("firstmodelhub") ? [currentImgSig] : []);
+
+    const strictSameProv = sameProvCandidates.filter((rp) => {
+      const cleanN = (rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
+      const imgSig = String(getProfileMainImage(rp) || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
+
+      if (!cleanN || seenNames.has(cleanN)) return false;
+      if (imgSig && imgSig !== "firstmodelhub" && seenImgs.has(imgSig)) return false;
+
+      seenNames.add(cleanN);
+      if (imgSig && imgSig !== "firstmodelhub") seenImgs.add(imgSig);
+      return true;
+    });
+
+    // 3. เลือกมาแสดงสูงสุด 6 คนเฉพาะในจังหวัดเดียวกันเท่านั้น (ถ้ามีไม่ถึง 6 ก็เอาเท่าที่มี ไม่ดึงจังหวัดอื่นมามั่ว)
+    if (strictSameProv.length > 6) {
+      const startIdx = (Number(profile.id) || 0) % strictSameProv.length;
+      relatedProfiles = [...strictSameProv.slice(startIdx), ...strictSameProv.slice(0, startIdx)].slice(0, 6);
     } else {
-      relatedProfiles = [...sameProv, ...otherProv].slice(0, 6);
+      relatedProfiles = strictSameProv.slice(0, 6);
     }
 
     const displayName = `น้อง${normalizeThai((profile.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`;
@@ -535,7 +562,7 @@ export default async (req, context) => {
         ? `
       <section style="margin-top: 1.5rem; border-top: 1px solid rgba(124, 58, 237, 0.12); padding-top: 1.25rem;">
         <h2 style="color: #7C3AED; font-size: 13.5px; font-weight: 900; margin: 0 0 10px 0; text-align: center;">${relatedHeadingText}</h2>
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
           ${relatedProfiles
             .map((rp) => {
               const rpName = `น้อง${escapeHTML(normalizeThai((rp.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, "")))}`;
@@ -761,7 +788,7 @@ export default async (req, context) => {
         ? primaryZone
         : `${primaryZone} ${rawProvinceName}`
       : rawProvinceName;
-    const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen}${dupSuffix} รับงานฟิวแฟน`;
+    const profileSeoH1 = `${displayName} • ${rawProvinceName}${zoneParen}${dupSuffix}`;
     const pageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
     const metaDescription = `โปรไฟล์ ${displayName} ไซด์ไลน์รับงาน${rawProvinceName}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- เพื่อนเที่ยวฟิวแฟน รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
@@ -782,7 +809,7 @@ export default async (req, context) => {
     );
     const isOnlineNow = currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน" || (!isBusy && Boolean(currentAvail));
     const realStatusText = currentAvail || (isOnlineNow ? "พร้อมรับงาน" : "สอบถามคิว");
-    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#059669";
+    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#0D9488";
 
     const cleanHeightNum = cleanHeight ? parseInt(cleanHeight, 10) : 0;
     const cleanWeightNum = hasValidWeight ? parsedDbWeight : 0;
@@ -827,12 +854,12 @@ export default async (req, context) => {
 
     const profileFaqs = [
       {
-        q: `ค่าบริการและวิธีจ่ายเงินเมื่อนัดพบ${displayName} (${primaryZone}) เป็นอย่างไร?`,
-        a: `เรทเริ่มต้นของ${displayName} อยู่ที่ ${rateNumber.toLocaleString()} บาท/ชม. ชำระเงินสดหรือโอนให้น้องโดยตรงเมื่อพบตัวจริงหน้างานเท่านั้น ไม่มีมัดจำล่วงหน้าทุกกรณีค่ะ`
+        q: `ควรทักสอบถามคิวของ${displayName} ล่วงหน้านานแค่ไหน?`,
+        a: `แนะนำให้ทักสอบถามคิวว่างล่วงหน้า 30–60 นาที พร้อมแจ้งโซนที่พักหรือโรงแรมเพื่อประเมินเวลาเดินทางได้ตรงเวลาค่ะ`
       },
       {
-        q: `หากตัวจริงไม่ตรงตามรูปโปรไฟล์ของ${displayName} สามารถยกเลิกได้ไหม?`,
-        a: `ได้ทันทีโดยไม่มีค่าใช้จ่ายใดๆ ค่ะ หากตรวจสอบหน้างานแล้วไม่ตรงปก สามารถปฏิเสธและยกเลิกการนัดหมายได้ 100% ค่ะ`
+        q: `เรทเริ่มต้น ${rateNumber.toLocaleString()} บาท รวมค่าเดินทางแล้วหรือยัง?`,
+        a: `เรทดังกล่าวเป็นค่าดูแลตามเวลา หากนัดพบในโซน${primaryZone}มักไม่มีค่าเดินทางเพิ่ม กรณีนอกโซนอาจมีค่าเดินทางตามจริงโดยตกลงกันก่อนเริ่มงานค่ะ`
       }
     ];
 
@@ -952,8 +979,8 @@ export default async (req, context) => {
       "url": canonicalUrl
     };
 
-    const serviceProductSchema = {
-      "@type": ["Product", "Service"],
+        const serviceProductSchema = {
+      "@type": "Service",
       "@id": `${canonicalUrl}#service`,
       "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
       "description": stripHTML(metaDescription),
@@ -1148,8 +1175,7 @@ export default async (req, context) => {
     <meta name="twitter:image" content="${ogImageSocial}">
 
     <script type="application/ld+json">${JSON.stringify(schemaGraph).replace(/</g, "\\u003c")}</script>
-
-    <script>
+<script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){ window.dataLayer.push(arguments); }
     window.gtag = gtag;
@@ -1197,9 +1223,9 @@ export default async (req, context) => {
     })();
   </script>
 </head>
-<body class="fmh-app-page is-profile-page" style="background-color: #FAFAFC; color: #181424;">
+<body class="fmh-app-page is-profile-page" style="background-color: #F8F6FC; color: #140F22;">
 <div class="fmh-profile-container">
-        <header id="page-header" style="margin-bottom: 14px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(124, 58, 237, 0.14); border-radius: 18px; box-shadow: 0 4px 20px rgba(24, 20, 36, 0.04);">
+        <header id="page-header" style="position: relative; margin-bottom: 1rem; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;">
           <div class="header-logo-container" style="flex-shrink: 0;">
             <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
                 <span class="luxe-star-crest" aria-hidden="true">
@@ -1220,8 +1246,8 @@ export default async (req, context) => {
                 <span class="luxe-hub-badge">HUB</span>
             </a> 
           </div> 
-          <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="background: #F5F3FF; border: 1px solid rgba(124, 58, 237, 0.18); color: #6D28D9; font-size: 11.5px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52%; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.06);">
-            <i class="fas fa-arrow-left" style="flex-shrink: 0; font-size: 10.5px;"></i>
+         <a id="profile-back-btn" href="${hasValidZoneSlug ? zoneHubUrl : provinceHubUrl}" style="color: #7C3AED; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 54%; display: inline-flex; align-items: center; gap: 4px;">
+            <i class="fas fa-arrow-left" style="flex-shrink: 0;"></i>
             <span id="profile-back-label" style="overflow: hidden; text-overflow: ellipsis;">ย้อนกลับ${hasValidZoneSlug ? (/^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ)/.test(zoneLinkLabel) ? ` ${escapeHTML(zoneLinkLabel)}` : `โซน${escapeHTML(zoneLinkLabel)}`) : `${escapeHTML(rawProvinceName)}`}</span>
           </a>
         </header>
@@ -1335,10 +1361,10 @@ if (!sourcePath) {
                   </h1>
 
                   <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 6px;">
-                      <div style="display: inline-flex; align-items: center; gap: 5px; background: rgba(5, 150, 105, 0.08); border: 1px solid rgba(5, 150, 105, 0.2); padding: 4px 10px; border-radius: 100px;">
-                          <i class="fas fa-check-circle" style="color: #059669; font-size: 12px;"></i>
-                          <span style="color: #065F46; font-size: 11px; font-weight: 700;">ยืนยันรูปถ่ายจริงแล้ว</span>
-                      </div>
+                      <span class="fmh-verified-chip">
+                          <i class="fas fa-check-circle" aria-hidden="true"></i>
+                          <span>ยืนยันตัวตน</span>
+                      </span>
                       <div style="display: inline-flex; align-items: center; gap: 5px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.15); padding: 4px 12px; border-radius: 100px;">
                           <span style="width: 7px; height: 7px; border-radius: 50%; background: ${statusDotColor};"></span>
                           <span style="color: #140F22; font-size: 11.5px; font-weight: 800;">${escapeHTML(realStatusText)}</span>
@@ -1346,14 +1372,20 @@ if (!sourcePath) {
                           <time class="fmh-relative-time" datetime="${isoUpdatedTime}" style="color: #475569; font-size: 11.5px; font-weight: 600;">${realTimeText}</time>
                       </div>
                   </div>
-                </header>
+              </header>
 
                 <div class="fmh-spec-grid">
                     ${specTilesHtml}
                 </div>
+                <div class="fmh-quick-specs-grid" style="margin-bottom: 1.25rem;">
+                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">⏰ เวลารับงาน</span><span class="fmh-quick-spec-val">11:00 – 02:00 น.</span></div>
+                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">📍 รูปแบบสถานที่</span><span class="fmh-quick-spec-val">มีห้องส่วนตัว / เดินทางได้</span></div>
+                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">💳 การชำระเงิน</span><span class="fmh-quick-spec-val" style="color:#0F766E;">ชำระหน้างานโดยตรง</span></div>
+                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">📅 ตรวจสอบรูปเมื่อ</span><span class="fmh-quick-spec-val">${escapeHTML(actualDateText)}</span></div>
+                </div>
 
                 <section class="fmh-rates-box">
-                    <h2 style="color: #7C3AED; text-align: center; font-weight: 900; font-size: 13.5px; margin: 0 0 10px 0;">💰 อัตราค่าบริการ ${escapeHTML(displayName)} ไซด์ไลน์${escapeHTML(rawProvinceName)}${hasDistinctZone ? ` (${escapeHTML(primaryZone)})` : ""}</h2>
+                    <h2 style="color: #7C3AED; text-align: center; font-weight: 800; font-size: 13.5px; margin: 0 0 10px 0;">อัตราค่าบริการและเวลาดูแล</h2>
                     <div class="fmh-rates-grid">
                       <div class="fmh-rate-col">
                         <div class="time-label">1 ชม.</div>
@@ -1375,15 +1407,15 @@ if (!sourcePath) {
 
                 <section class="fmh-verification-box" style="margin-top: 1.25rem; background: #FFFFFF; border: 1.5px solid rgba(5, 150, 105, 0.22); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.04);">
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                    <strong style="color: #065F46; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+                    <strong style="color: #0F766E; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
                       <span>🛡️ มาตรฐานการนัดพบ</span>
                     </strong>
-                    <span style="background: rgba(5,150,105,0.1); color: #059669; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 100px;">20+ ปีเท่านั้น</span>
+                    <span style="background: rgba(5,150,105,0.1); color: #0D9488; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 100px;">20+ ปีเท่านั้น</span>
                   </div>
                   <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11.5px; color: #334155;">
                     <div style="background: #F8FAFC; border-radius: 10px; padding: 8px 10px;">
                       <span style="color: #64748B; display: block; font-size: 10px;">รูปแบบการชำระเงิน</span>
-                      <strong style="color: #059669;">จ่ายหน้างาน 100% (ไม่มีมัดจำ)</strong>
+                      <strong style="color: #0D9488;">จ่ายหน้างาน 100% (ไม่มีมัดจำ)</strong>
                     </div>
                     <div style="background: #F8FAFC; border-radius: 10px; padding: 8px 10px;">
                       <span style="color: #64748B; display: block; font-size: 10px;">นโยบายความตรงปก</span>
@@ -1411,7 +1443,7 @@ if (!sourcePath) {
                           <span style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${ssrReviewAvg}</strong> / 5.0 (${ssrReviewCount} รีวิว)</span>
                         `
                             : `
-                          <span style="font-size: 11px; color: #059669; font-weight: 700;">✓ ยืนยันตัวตนแล้ว • ร่วมแชร์ประสบการณ์คนแรก</span>
+                          <span style="font-size: 11px; color: #0D9488; font-weight: 700;">✓ ยืนยันตัวตนแล้ว • ร่วมแชร์ประสบการณ์คนแรก</span>
                         `
                         }
                       </div>
@@ -1517,14 +1549,19 @@ if (!sourcePath) {
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
       <div style="display: flex; align-items: center; gap: 8px;">
-        <a href="${escapeHTML(lineId)}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
+               <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
           <i class="fab fa-line" style="font-size: 18px;"></i>
-          <span>ทักแชตสอบถามคิว${escapeHTML(displayName)}</span>
-          <span style="font-size: 10.5px; background: rgba(0,0,0,0.2); padding: 2px 7px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
+          <span>ทักแชต${escapeHTML(displayName)}</span>
+          <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
         </a>
+        <button type="button" onclick="(function(btn){ var raw='${escapeHTML(rawLineInput || lineId)}'; var id=raw.replace(/^.*\/ti\/p\/~?/i,'').replace(/^https?:\/\/page\.line\.me\//i,'@'); navigator.clipboard.writeText(id); window.__fmhTrackLine('${profile.id}'); var orig=btn.innerHTML; btn.innerHTML='✓ คัดลอกแล้ว'; setTimeout(function(){ btn.innerHTML=orig; }, 2000); })(this)" style="height: 42px; padding: 0 12px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+          📋 คัดลอก ID
+        </button>
         <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 42px; height: 42px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
           <i class="fas fa-share-alt" style="font-size: 15px;"></i>
         </button>
+        <button type="button" class="fmh-save-btn" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
+
       </div>
 ${
   lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "")
@@ -1593,10 +1630,10 @@ ${
       <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" class="fmh-review-submit-btn">ส่งรีวิวเลย ✨</button>
     </div>
     <div id="reviewSuccessView" class="fmh-review-success-box">
-      <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #059669; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
+      <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #0D9488; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
       <h4 style="font-size: 17px; font-weight: 900; color: #140F22; margin: 0 0 6px 0;">ส่งรีวิวเรียบร้อยแล้วค่ะ!</h4>
       <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px 0;">ขอบคุณที่ร่วมแบ่งปันประสบการณ์นะคะ แอดมินกำลังตรวจสอบความเรียบร้อยก่อนนำขึ้นแสดงผลค่ะ</p>
-      <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);">ปิดหน้าต่าง</button>
+      <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%); box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);">ปิดหน้าต่าง</button>
     </div>
   </div>
 </div>
