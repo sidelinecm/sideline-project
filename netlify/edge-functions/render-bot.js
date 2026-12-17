@@ -985,7 +985,19 @@ export default async (req, context) => {
       },
       "provider": { "@id": `${canonicalUrl}#person` },
       "offers": offerNode,
-      ...(reviewRatingData ? { "aggregateRating": reviewRatingData } : {}),
+      ...(reviewRatingData ? {
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": reviewRatingData.ratingValue,
+          "reviewCount": reviewRatingData.reviewCount,
+          "bestRating": "5",
+          "worstRating": "1",
+          "itemReviewed": {
+            "@type": "Person",
+            "name": stripHTML(displayName)
+          }
+        }
+      } : {}),
       ...(reviewItemsSchema ? { "review": reviewItemsSchema } : {})
     };
 
