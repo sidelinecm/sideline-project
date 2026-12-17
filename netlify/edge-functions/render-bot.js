@@ -935,7 +935,7 @@ export default async (req, context) => {
             "bestRating": "5",
             "worstRating": "1"
           }
-        : null;
+        : undefined;
 
     const reviewItemsSchema =
       ssrReviewsList && ssrReviewsList.length > 0
@@ -954,9 +954,12 @@ export default async (req, context) => {
               "ratingValue": String(Number(r.rating) || 5),
               "bestRating": "5",
               "worstRating": "1"
+            },
+            "itemReviewed": {
+              "@id": `${canonicalUrl}#person`
             }
           }))
-        : null;
+        : undefined;
 
     const offerNode = {
       "@type": "Offer",
