@@ -71,7 +71,7 @@ function updateLiveRelativeTimestamps() {
 
 const SUPABASE_REST_URL = "https://zxetzqwjaiumqhrpumln.supabase.co/rest/v1";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4ZXR6cXdqYWl1bXFocnB1bWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MTMzMTIsImV4cCI6MjA4NzE4OTMxMn0.ZNJq1fF51rlKnfvIw-AZ65R1OpCmgA3-CkE2OtxpaX4";
-const PROFILE_SELECT_COLS = "id,slug,name,imagePath,galleryPaths,provinceKey,provinceThai,location,description,quote,rate,age,height,weight,stats,likes,likes_count,rating_avg,review_count,availability,isfeatured,verified,styleTags,active,created_at,updated_at,image_updated_at";
+const PROFILE_SELECT_COLS = "id,slug,name,person_key,imagePath,galleryPaths,provinceKey,provinceThai,location,description,quote,rate,age,height,weight,stats,likes,likes_count,rating_avg,review_count,availability,isfeatured,verified,styleTags,active,created_at,updated_at,image_updated_at";
 
 async function fetchSupabaseRest(endpoint) {
   try {
@@ -89,25 +89,35 @@ async function fetchSupabaseRest(endpoint) {
   }
 }
 
-async function fetchAllSupabaseProfiles(maxRows = 500) {
+async function fetchAllSupabaseProfiles(maxRows = 5000) {
   try {
-    const apiRes = await fetch(`/api/profiles-search?limit=${Math.min(500, maxRows)}`);
+    const apiRes = await fetch(`/api/profiles-search?limit=${maxRows}`);
     if (apiRes.ok) {
       const payload = await apiRes.json();
-      if (Array.isArray(payload?.profiles)) return payload.profiles;
+      if (Array.isArray(payload?.profiles) && payload.profiles.length > 0 && (!window.totalProfilesCount || payload.profiles.length >= window.totalProfilesCount || payload.profiles.length < 500)) {
+        return payload.profiles;
+      }
     }
   } catch (_) {}
-  try {
-    const res = await fetch(
-      `${SUPABASE_REST_URL}/profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc.nullslast,created_at.desc.nullslast,id.desc&limit=${Math.min(500, maxRows)}`,
-      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
-    );
-    if (!res.ok) return [];
-    const chunk = await res.json();
-    return Array.isArray(chunk) ? chunk : [];
-  } catch (_) {
-    return [];
+
+  const allRows = [];
+  const pageSize = 1000;
+  for (let offset = 0; offset < maxRows; offset += pageSize) {
+    try {
+      const res = await fetch(
+        `${SUPABASE_REST_URL}/profiles?select=${PROFILE_SELECT_COLS}&active=eq.true&order=isfeatured.desc.nullslast,created_at.desc.nullslast,id.desc&limit=${pageSize}&offset=${offset}`,
+        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+      );
+      if (!res.ok) break;
+      const chunk = await res.json();
+      if (!Array.isArray(chunk) || chunk.length === 0) break;
+      allRows.push(...chunk);
+      if (chunk.length < pageSize) break;
+    } catch (_) {
+      break;
+    }
   }
+  return allRows;
 }
 
 (function () {
@@ -1282,7 +1292,16 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       const matchedDynZ = findDynamicZone(window.currentZoneSlug);
       window.currentZoneKey = matchedDynZ ? matchedDynZ.slug : "";
     }
-    renderDisplayArea(results, activeProvince !== "all" || Boolean(currentCriteria.text) || Boolean(currentCriteria.zone) || appState.activePillTag !== "all", totalMatchingCount);
+    const isFilteredView =
+      activeProvince !== "all" ||
+      Boolean(currentCriteria.text) ||
+      Boolean(currentCriteria.zone) ||
+      (appState.activePillTag && appState.activePillTag !== "all") ||
+      (currentCriteria.avail && currentCriteria.avail !== "all") ||
+      Boolean(currentCriteria.budget) ||
+      Boolean(currentCriteria.place) ||
+      Boolean(currentCriteria.featured);
+    renderDisplayArea(results, isFilteredView, totalMatchingCount);
     appState.currentFilters = currentCriteria;
     appState.filteredProfiles = results;
     replaceDomPlaceholders(provinceDisplayName, totalMatchingCount, activeProvince);
@@ -1474,8 +1493,9 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
     });
     const featuredIds = appState.featuredIds || new Set();
     
-   const feedProfiles = deduplicateAcrossProvincesClient(
-      sortedProfiles.filter(p => !featuredIds.has(String(p.id)))
+    const hotIds = window.__hotProfileIds || new Set();
+    const feedProfiles = sortedProfiles.filter(
+      p => !featuredIds.has(String(p.id)) && !hotIds.has(String(p.id))
     );
     const sourceForCounts = (appState.allProfiles && appState.allProfiles.length > 0) ? appState.allProfiles : profiles;
     const provCounts = {};
@@ -1539,7 +1559,7 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
       </section>
     `;
 
-    const totalLiveCount = window.totalProfilesCount || sourceForCounts.length || feedProfiles.length;
+    const totalLiveCount = (window.__hydrateDone ? sourceForCounts.length : window.totalProfilesCount) || sourceForCounts.length || profiles.length;
     const visibleHomeFeed = feedProfiles.slice(0, 24);
 
     const wrapper = document.createElement("div");
@@ -1555,7 +1575,7 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
           </h2>
           <span class="province-count-pill">
               <span class="pulse-dot-el"></span>
-              <span>#ฟิวแฟนแท้ (${totalLiveCount} โปรไฟล์)</span>
+              <span>ทั้งหมดทั่วไทย (${totalLiveCount} โปรไฟล์)</span>
           </span>
       </div>
       <div class="profile-grid profiles-grid-row"></div>
@@ -1608,8 +1628,9 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
   function replaceDomPlaceholders(provinceName, count, currentSlug) {
     const isAllOrNational = !currentSlug || currentSlug === "national" || currentSlug === "all";
     
-    const totalCount = isAllOrNational 
-      ? (window.totalProfilesCount || appState.allProfiles?.length || 0) 
+    const hasFullClientData = window.__hydrateDone || (!window.isTruncatedClientData && appState.allProfiles?.length > 0);
+    const totalCount = isAllOrNational
+      ? (hasFullClientData ? appState.allProfiles.length : (window.totalProfilesCount || appState.allProfiles?.length || 0))
       : (typeof count === "number" ? count : (appState.filteredProfiles?.length || 0));
 
     // อัปเดตตัวเลขจำนวนโปรไฟล์สด
@@ -1646,8 +1667,10 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
       if (isSubZone) {
         liveProvinceEl.textContent = "1";
       } else {
-        const totalProvincesCount = appState.provincesMap.size || (window.provincesData ? window.provincesData.length : 6);
-        liveProvinceEl.textContent = isAllOrNational ? `${totalProvincesCount}` : "1";
+        const activeProvsCount = new Set(
+          (appState.allProfiles || []).map(p => p.provinceKey).filter(Boolean)
+        ).size;
+        liveProvinceEl.textContent = isAllOrNational ? `${activeProvsCount || 1}` : "1";
       }
     }
 
@@ -3191,6 +3214,7 @@ function initDockAutoHide() {
       window.currentZoneSlug = zoneSlug;
       if (domCache.provinceSelect) domCache.provinceSelect.value = locSlug;
 
+      if (typeof window.__hydrateRemainingProfiles === "function") await window.__hydrateRemainingProfiles();
       executeFilterAndRender(false);
       return;
     }
@@ -3203,6 +3227,7 @@ function initDockAutoHide() {
       window.closeLightboxModal(false);
       if (domCache.provinceSelect) domCache.provinceSelect.value = "";
 
+      if (typeof window.__hydrateRemainingProfiles === "function") await window.__hydrateRemainingProfiles();
       executeFilterAndRender(false);
       return;
     }
@@ -3215,6 +3240,7 @@ function initDockAutoHide() {
     if (domCache.provinceSelect) domCache.provinceSelect.value = "";
 
     if (!isInitial) {
+      if (typeof window.__hydrateRemainingProfiles === "function") await window.__hydrateRemainingProfiles();
       executeFilterAndRender(false);
     }
   }
@@ -3366,8 +3392,14 @@ function initDockAutoHide() {
       if (isOpen) {
         populateProvinceSelect();
         populateZoneSelect(); // ดึงโซนของจังหวัดที่เลือกมาแสดง
-        if (typeof window.__hydrateRemainingProfiles === "function") window.__hydrateRemainingProfiles();
-        if (!appState.isNormalizedAll) setTimeout(ensureAllProfilesNormalized, 50);
+        if (typeof window.__hydrateRemainingProfiles === "function") {
+          window.__hydrateRemainingProfiles().then(() => {
+            ensureAllProfilesNormalized();
+            populateZoneSelect();
+          });
+        } else if (!appState.isNormalizedAll) {
+          setTimeout(ensureAllProfilesNormalized, 50);
+        }
 
         // ⚡ สั่งซ่อนเมนูลอยล่างสุดทันทีที่เปิดฟอร์มค้นหา ไม่ให้มาบังปุ่ม!
         if (floatingDock) {
@@ -3731,9 +3763,15 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
       });
     }
 
-    if (domCache.availabilitySelect) domCache.availabilitySelect.addEventListener("change", () => executeFilterAndRender(true));
-    if (domCache.featuredSelect) domCache.featuredSelect.addEventListener("change", () => executeFilterAndRender(true));
-    if (domCache.sortSelect) domCache.sortSelect.addEventListener("change", () => executeFilterAndRender(true));
+    const runWithFullHydration = async () => {
+      if (typeof window.__hydrateRemainingProfiles === "function") {
+        await window.__hydrateRemainingProfiles();
+      }
+      executeFilterAndRender(true);
+    };
+    if (domCache.availabilitySelect) domCache.availabilitySelect.addEventListener("change", runWithFullHydration);
+    if (domCache.featuredSelect) domCache.featuredSelect.addEventListener("change", runWithFullHydration);
+    if (domCache.sortSelect) domCache.sortSelect.addEventListener("change", runWithFullHydration);
 
     document.querySelectorAll(".region-tab").forEach(tab => {
       tab.addEventListener("click", () => {
@@ -3770,9 +3808,16 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
 
       function detectClientProvince(raw) {
         let k = (raw.provinceKey || raw.province_key || raw.province_slug || "").toString().toLowerCase().trim();
-        if (k === "chiang_mai" || k === "chiang-mai") return "chiangmai";
-        if (k === "khonkaen" || k === "khon_kaen") return "khon-kaen";
-        if (k && !["no_province", "other", "undefined", "null", "none"].includes(k)) return k;
+        const alias = {
+          "chiang_mai": "chiangmai", "chiang-mai": "chiangmai",
+          "khonkaen": "khon-kaen", "khon_kaen": "khon-kaen",
+          "phra-nakhon-si-ayutthaya": "ayutthaya",
+          "nakhon-ratchasima": "korat", "nakhonratchasima": "korat",
+          "hat-yai": "songkhla", "hatyai": "songkhla",
+          "samui": "suratthani", "surat-thani": "suratthani"
+        };
+        k = alias[k] || k;
+        if (k && !["no_province", "other", "undefined", "null", "none", "all", "national"].includes(k)) return k;
         const full = `${raw.location || ""} ${raw.description || ""} ${raw.name || ""}`.toLowerCase();
         for (const r of CLIENT_PROV_RULES) {
           if (r.kw.some(w => full.includes(w))) return r.key;
@@ -3783,17 +3828,12 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
       function filterValidProfiles(list) {
         if (!list || !Array.isArray(list)) return [];
         const seenIds = new Set();
-        const seenImgProv = new Set();
         const validProfiles = [];
 
         for (const raw of list) {
-          if (!raw) continue;
-
-          const rawName = (raw.n || raw.name || "").trim();
-          const cleanName = rawName.toLowerCase().replace(/^(น้อง|สาว|พี่)\s*/gi, "");
-          if (!cleanName || cleanName === "model" || cleanName === "สาวสวย" || cleanName === "-") {
-            continue;
-          }
+          if (!raw || !raw.id) continue;
+          const uniqueId = String(raw.id);
+          if (seenIds.has(uniqueId)) continue;
 
           let candidateImg = (raw.img || raw.imagePath || raw.image_path || raw.image_url || raw.imageUrl || "").trim();
           if (!candidateImg || candidateImg.includes("firstmodelhub.webp") || candidateImg.length < 10) {
@@ -3811,26 +3851,12 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
               if (foundGal) candidateImg = typeof foundGal === "object" ? (foundGal.url || foundGal.src || foundGal.imagePath || "") : String(foundGal).trim();
             }
           }
-          const rawImg = candidateImg.toLowerCase();
-          if (!rawImg || rawImg.includes("firstmodelhub.webp") || rawImg.length < 10) {
-            continue;
-          }
           if (!raw.imagePath && candidateImg) raw.imagePath = candidateImg;
 
-          if (!raw.id) continue;
-          const uniqueId = String(raw.id);
-          if (seenIds.has(uniqueId)) continue;
-
           const realProv = detectClientProvince(raw);
-          const imgParts = rawImg.split("?")[0].split("/");
-          const imgSig = imgParts[imgParts.length - 1].replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
-          const imgProvKey = imgSig ? `${imgSig}::${realProv}` : "";
-          if (imgProvKey && seenImgProv.has(imgProvKey)) continue;
-
           raw.provinceKey = realProv;
           raw.province_slug = realProv;
           seenIds.add(uniqueId);
-          if (imgProvKey) seenImgProv.add(imgProvKey);
 
           validProfiles.push(raw);
         }
@@ -3856,7 +3882,10 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
 
         if (!rawList || rawList.length === 0) {
           const data = await fetchAllSupabaseProfiles();
-          if (Array.isArray(data)) rawList = data;
+          if (Array.isArray(data)) {
+            rawList = data;
+            window.__hydrateDone = true;
+          }
         }
 
         if (rawList && rawList.length > 0) {
@@ -3883,7 +3912,7 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
           }
           if (provEl && provEl.textContent.trim() === "--") {
             const activeProvs = new Set(cleanProfiles.map(p => p.provinceKey).filter(Boolean)).size;
-            provEl.textContent = String(appState.provincesMap.size || activeProvs || 6);
+            provEl.textContent = String(activeProvs || 1);
           }
 
           const hasSSRGrid = domCache.profilesDisplayArea && domCache.profilesDisplayArea.children.length > 0;
@@ -3907,8 +3936,8 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
           }
 
           window.__hydrateRemainingProfiles = async () => {
-            const isFullProv = window.currentProvinceSlug && window.currentProvinceSlug !== "national" && appState.rawList.length < 60 && appState.rawList.length >= (window.totalProfilesCount || 0);
-            if (window.__hydrateDone || !window.totalProfilesCount || isFullProv) return;
+            const isFullProv = window.currentProvinceSlug && window.currentProvinceSlug !== "national" && !window.isTruncatedClientData && appState.rawList.length >= (window.totalProfilesCount || 0);
+            if (window.__hydrateDone || isFullProv) return;
             if (window.__hydratePromise) return window.__hydratePromise;
             window.__hydratePromise = (async () => {
               try {
@@ -4432,10 +4461,17 @@ const validProfiles = uniqueStoryProfiles
 
         if (window.appState) window.appState.activePillTag = "all";
         window.currentZoneSlug = "";
-        if (typeof window.__resetAllFilters === "function") {
-          window.__resetAllFilters();
-        } else if (typeof window.executeFilterAndRender === "function") {
-          window.executeFilterAndRender(true);
+        const doReset = () => {
+          if (typeof window.__resetAllFilters === "function") {
+            window.__resetAllFilters();
+          } else if (typeof window.executeFilterAndRender === "function") {
+            window.executeFilterAndRender(true);
+          }
+        };
+        if (typeof window.__hydrateRemainingProfiles === "function") {
+          window.__hydrateRemainingProfiles().then(doReset);
+        } else {
+          doReset();
         }
       });
     }

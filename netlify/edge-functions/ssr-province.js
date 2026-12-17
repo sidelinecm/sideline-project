@@ -1486,34 +1486,28 @@ export default async (req, context) => {
     }
 
     const rawProfiles = profilesRes.data || [];
-    const seenImageKeys = new Set();
     const seenProfileIds = new Set();
     const deduplicatedProfiles = [];
+    const INVALID_PROV_KEYS = new Set(["", "no_province", "other", "undefined", "null", "none", "all", "national"]);
 
     for (const p of rawProfiles) {
       if (!p) continue;
-      const cleanName = (p.name || "").trim().toLowerCase().replace(/^(น้อง|สาว|พี่)\s?/gi, "");
-      if (!cleanName || cleanName === "model" || cleanName === "สาวสวย" || cleanName === "-") continue;
+      const uniqueProfileId = String(p.id || "");
+      if (uniqueProfileId && seenProfileIds.has(uniqueProfileId)) continue;
 
-      const mainImgUrl = getProfileMainImage(p);
-      if (!mainImgUrl) continue;
-      const rawImg = mainImgUrl.trim().toLowerCase();
+      const rawDbProv = normalizeProvKey(p.provinceKey || "");
+      const realProvince = (rawDbProv && !INVALID_PROV_KEYS.has(rawDbProv))
+        ? rawDbProv
+        : detectAccurateProvince(p);
 
-      const parts = rawImg.split("?")[0].split("/");
-      const imgSig = parts[parts.length - 1].replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
-
-      const realProvince = detectAccurateProvince(p);
       p.provinceKey = realProvince;
       p.province_slug = realProvince;
 
-      p._imgSig = imgSig;
-      const imgProvKey = imgSig ? `${imgSig}::${realProvince}` : "";
+      const mainImgUrl = getProfileMainImage(p) || "";
+      const rawImg = mainImgUrl.trim().toLowerCase();
+      const parts = rawImg.split("?")[0].split("/");
+      p._imgSig = parts[parts.length - 1].replace(/\.(webp|jpg|jpeg|png|avif)$/i, "");
 
-      const uniqueProfileId = String(p.id || "");
-      if (uniqueProfileId && seenProfileIds.has(uniqueProfileId)) continue;
-      if (imgProvKey && seenImageKeys.has(imgProvKey)) continue;
-
-      if (imgProvKey) seenImageKeys.add(imgProvKey);
       if (uniqueProfileId) seenProfileIds.add(uniqueProfileId);
       deduplicatedProfiles.push(p);
     }
@@ -1676,9 +1670,7 @@ export default async (req, context) => {
         .join("");
     }
 
-    const nationalUniqueProfiles = isNational
-      ? deduplicateAcrossProvinces(deduplicatedProfiles)
-      : [];
+    const nationalUniqueProfiles = isNational ? deduplicatedProfiles : [];
     const hotPersonKeys = new Set(hotProfiles.map((h) => getNationalPersonKey(h)));
 
     const hotIdSet = new Set(hotProfiles.map((h) => String(h.id)));
@@ -1692,13 +1684,8 @@ export default async (req, context) => {
     if (isNational && !isProfilesDirectory) {
       const featuredProfiles = [];
       for (const p of nationalUniqueProfiles) {
-        const pk = getNationalPersonKey(p);
-        if (hotIdSet.has(String(p.id)) || hotPersonKeys.has(pk)) continue;
+        if (hotIdSet.has(String(p.id))) continue;
         if (!(p.isfeatured || p.is_featured)) continue;
-        const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-        if (!cleanN || hotNameSet.has(cleanN) || usedHomeNames.has(cleanN) || featuredPersonKeys.has(pk)) continue;
-        usedHomeNames.add(cleanN);
-        featuredPersonKeys.add(pk);
         featuredProfiles.push(p);
         if (featuredProfiles.length >= 8) break;
       }
@@ -1746,18 +1733,9 @@ const nationalFeedProfiles = isNational
 
     const pageNumForProfiles = isProfilesDirectory ? parsedDirPage : 1;
 
-    const feedWithoutFeatured = [];
-    const seenFeedNames = new Set([...hotNameSet, ...usedHomeNames]);
-    const seenFeedPersonKeys = new Set([...hotPersonKeys, ...featuredPersonKeys]);
-    for (const p of nationalFeedProfiles) {
-      const pk = getNationalPersonKey(p);
-      if (featuredIdSet.has(String(p.id)) || hotIdSet.has(String(p.id)) || seenFeedPersonKeys.has(pk)) continue;
-      const cleanN = (p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-      if (cleanN && seenFeedNames.has(cleanN)) continue;
-      if (cleanN) seenFeedNames.add(cleanN);
-      seenFeedPersonKeys.add(pk);
-      feedWithoutFeatured.push(p);
-    }
+    const feedWithoutFeatured = nationalFeedProfiles.filter(
+      (p) => !featuredIdSet.has(String(p.id)) && !hotIdSet.has(String(p.id))
+    );
 
     const actualVisibleProfiles = isProfilesDirectory
       ? nationalFeedProfiles.slice((pageNumForProfiles - 1) * dirPerPage, pageNumForProfiles * dirPerPage)
@@ -2625,20 +2603,13 @@ const nationalFeedProfiles = isNational
         `<div class="filter-pills-scroll-row" id="quick-filter-pills">${pills}</div>`
       );
     } else if (isNational && !isEnglishHome) {
-      const ALL_PROVINCE_PILLS = [
-        { key: "chiangmai", label: "เชียงใหม่", title: "ไซด์ไลน์เชียงใหม่ รับงานเชียงใหม่ ฟิวแฟน" },
-        { key: "chiangrai", label: "เชียงราย", title: "ไซด์ไลน์เชียงราย รับงานเชียงราย ฟิวแฟน" },
-        { key: "lampang", label: "ลำปาง", title: "ไซด์ไลน์ลำปาง รับงานลำปาง ฟิวแฟน" },
-        { key: "khon-kaen", label: "ขอนแก่น", title: "ไซด์ไลน์ขอนแก่น รับงานขอนแก่น ฟิวแฟน" },
-        { key: "udonthani", label: "อุดรธานี", title: "ไซด์ไลน์อุดรธานี รับงานอุดรธานี ฟิวแฟน" },
-        { key: "phuket", label: "ภูเก็ต", title: "ไซด์ไลน์ภูเก็ต รับงานภูเก็ต ฟิวแฟน" }
-      ];
-
-      const liveProvLinks = ALL_PROVINCE_PILLS.filter((item) => (provinceCounts[item.key] || 0) > 0)
-        .map(
-          (item) =>
-            `<a href="/location/${item.key}" class="filter-pill-tab" style="text-decoration: none;" title="${item.title}">📍 ${item.label} (${provinceCounts[item.key] || 0})</a>`
-        )
+      const liveProvLinks = Object.entries(provinceCounts)
+        .filter(([key, count]) => count > 0 && (PROVINCE_NAME_MAP[key] || PROVINCE_SEO_DATA[key]?.name))
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => {
+          const label = escapeHTML(normalizeThai(PROVINCE_NAME_MAP[key] || PROVINCE_SEO_DATA[key]?.name || key));
+          return `<a href="/location/${key}" class="filter-pill-tab" style="text-decoration: none;" title="ไซด์ไลน์${label} รับงาน${label} ฟิวแฟน">📍 ${label} (${count})</a>`;
+        })
         .join("\n      ");
 
       finalHtml = finalHtml.replace(
@@ -2930,7 +2901,7 @@ const nationalFeedProfiles = isNational
             </h2>
             <span class="province-count-pill">
               <span class="pulse-dot-el"></span>
-              <span>#ฟิวแฟนแท้ (${totalCount} โปรไฟล์)</span>
+              <span>ทั้งหมดทั่วไทย (${totalCount} โปรไฟล์)</span>
             </span>
           </div>
           <div class="profile-grid profiles-grid-row">
@@ -3194,6 +3165,7 @@ const nationalFeedProfiles = isNational
     window.profilesData = ${serializedProfilesJson};
     window.__ssrSanitized = true;
     window.totalProfilesCount = ${totalCount};
+    window.isTruncatedClientData = ${JSON.stringify(initialClientProfiles.length < (isNational ? nationalFeedProfiles.length : profilesList.length))};
     window.provincesData = ${JSON.stringify(serializedProvinces).replace(/</g, "\\u003c")};
     window.dynamicZonesByProvince = ${JSON.stringify(dynamicZonesByProvince).replace(/</g, "\\u003c")};
     window.currentProvinceSlug = ${JSON.stringify(provinceSlug)};
@@ -3284,8 +3256,8 @@ const nationalFeedProfiles = isNational
 
         // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
-      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
+      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=60, stale-while-revalidate=120",
+      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=60, stale-while-revalidate=120",
       "Netlify-Vary": "query=page|refresh",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})

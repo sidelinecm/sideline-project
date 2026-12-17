@@ -16,12 +16,17 @@ import {
   safeOptimizeImg
 } from "./shared-config.js";
 
-const PUBLIC_COLS = "id, slug, name, imagePath, galleryPaths, provinceKey, provinceThai, location, description, quote, rate, age, height, weight, stats, likes, likes_count, rating_avg, review_count, availability, isfeatured, verified, styleTags, active, created_at, updated_at, image_updated_at";
+const PUBLIC_COLS = "id, slug, name, person_key, imagePath, galleryPaths, provinceKey, provinceThai, location, description, quote, rate, age, height, weight, stats, likes, likes_count, rating_avg, review_count, availability, isfeatured, verified, styleTags, active, created_at, updated_at, image_updated_at";
+const INVALID_PROV_KEYS = new Set(["", "no_province", "other", "undefined", "null", "none", "all", "national"]);
 
 export default async (req) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
-    return new Response(JSON.stringify({ error: "Method Not Allowed" }), { status: 405, headers: buildApiHeaders({ "Cache-Control": "no-store" }) });
+    return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+      status: 405,
+      headers: buildApiHeaders({ "Cache-Control": "no-store" })
+    });
   }
+
   try {
     const url = new URL(req.url);
     const q = (url.searchParams.get("q") || "").trim().toLowerCase();
@@ -34,20 +39,28 @@ export default async (req) => {
     const place = (url.searchParams.get("place") || "").trim().toLowerCase();
     const sort = (url.searchParams.get("sort") || "featured").trim();
     const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1);
-    const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get("limit") || "100", 10) || 100));
+    const limit = Math.min(5000, Math.max(1, parseInt(url.searchParams.get("limit") || "100", 10) || 100));
 
     const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
     const { data, error } = await fetchAllActiveProfiles(supabase, PUBLIC_COLS, 5000);
     if (error) {
-      return new Response(JSON.stringify({ error: "Database error" }), { status: 500, headers: buildApiHeaders({ "Cache-Control": "no-store" }) });
+      return new Response(JSON.stringify({ error: "Database error" }), {
+        status: 500,
+        headers: buildApiHeaders({ "Cache-Control": "no-store" })
+      });
     }
 
-    let list = Array.isArray(data) ? data.filter((p) => p && getProfileMainImage(p)) : [];
-    list.forEach((p) => { p.provinceKey = detectAccurateProvince(p); });
+    let list = Array.isArray(data) ? data.filter(Boolean) : [];
+    list.forEach((p) => {
+      const rawDbProv = normalizeProvKey(p.provinceKey || "");
+      p.provinceKey = (rawDbProv && !INVALID_PROV_KEYS.has(rawDbProv))
+        ? rawDbProv
+        : detectAccurateProvince(p);
+    });
 
     if (prov) {
       list = list.filter((p) => p.provinceKey === prov);
-    } else {
+    } else if (url.searchParams.get("dedup") === "1") {
       list = deduplicateAcrossProvinces(list);
     }
 
@@ -127,6 +140,7 @@ export default async (req) => {
       return {
         id: p.id,
         slug: getCanonicalProfileSlug(p),
+        person_key: p.person_key || "",
         name: normalizeThai((p.name || "").replace(/^(น้อง\s?)+/gi, "").trim()),
         imagePath: safeOptimizeImg(rawImg, 600),
         galleryPaths: (Array.isArray(gal) ? gal : []).map((g) => {
@@ -157,10 +171,13 @@ export default async (req) => {
 
     return new Response(JSON.stringify({ profiles: safeProfiles, total, page, totalPages }), {
       status: 200,
-      headers: buildApiHeaders({ "Cache-Control": "public, max-age=60, s-maxage=300" })
+      headers: buildApiHeaders({ "Cache-Control": "public, max-age=30, s-maxage=60" })
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: "Search failed" }), { status: 500, headers: buildApiHeaders({ "Cache-Control": "no-store" }) });
+    return new Response(JSON.stringify({ error: "Search failed" }), {
+      status: 500,
+      headers: buildApiHeaders({ "Cache-Control": "no-store" })
+    });
   }
 };
 
