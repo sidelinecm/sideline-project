@@ -494,48 +494,42 @@ export default async (req, context) => {
       (rp) => String(rp.id) !== String(profile.id) && Boolean(getProfileMainImage(rp))
     );
 
-    const currentName = (profile.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-    const seenRelNames = new Set(currentName ? [currentName] : []);
-    const seenRelImgs = new Set();
-
-    const uniqueCandidates = candidates.filter((rp) => {
-      const cleanN = (rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-      const rawImg = String(getProfileMainImage(rp) || "").split("?")[0].split("/").pop().toLowerCase();
-
-      if (!cleanN || seenRelNames.has(cleanN)) return false;
-      if (rawImg && !rawImg.includes("firstmodelhub") && seenRelImgs.has(rawImg)) return false;
-
-      seenRelNames.add(cleanN);
-      if (rawImg && !rawImg.includes("firstmodelhub")) seenRelImgs.add(rawImg);
-      return true;
-    });
-
     // 1. กรองเอาเฉพาะน้องที่อยู่ "จังหวัดเดียวกัน" เท่านั้น ห้ามข้ามจังหวัด
-    const sameProvCandidates = uniqueCandidates.filter((rp) => {
+    const sameProvCandidates = candidates.filter((rp) => {
       const rpProv = detectAccurateProvince(rp);
       return rpProv === provinceKey || provVariants.includes(rpProv);
     });
 
     // 2. ตัดชื่อซ้ำ หรือตัวตนซ้ำออกอย่างเด็ดขาด (เช่น น้องสตาร์คนละ ID)
-    const currentCleanName = (profile.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-    const currentImgSig = String(getProfileMainImage(profile) || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
-    
+    const currentName = normalizeThai((profile.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim()).toLowerCase();
+    const currentImgSig = String(getProfileMainImage(profile) || "")
+      .split("?")[0]
+      .split("/")
+      .pop()
+      .replace(/\.(webp|jpg|jpeg|png|avif)$/i, "")
+      .toLowerCase();
+
     const seenNames = new Set(currentName ? [currentName] : []);
     const seenImgs = new Set(currentImgSig && !currentImgSig.includes("firstmodelhub") ? [currentImgSig] : []);
 
     const strictSameProv = sameProvCandidates.filter((rp) => {
-      const cleanN = (rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
-      const imgSig = String(getProfileMainImage(rp) || "").split("?")[0].split("/").pop().replace(/\.(webp|jpg|jpeg|png|avif)$/i, "").toLowerCase();
+      const cleanN = normalizeThai((rp.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim()).toLowerCase();
+      const imgSig = String(getProfileMainImage(rp) || "")
+        .split("?")[0]
+        .split("/")
+        .pop()
+        .replace(/\.(webp|jpg|jpeg|png|avif)$/i, "")
+        .toLowerCase();
 
       if (!cleanN || seenNames.has(cleanN)) return false;
-      if (imgSig && imgSig !== "firstmodelhub" && seenImgs.has(imgSig)) return false;
+      if (imgSig && !imgSig.includes("firstmodelhub") && seenImgs.has(imgSig)) return false;
 
       seenNames.add(cleanN);
-      if (imgSig && imgSig !== "firstmodelhub") seenImgs.add(imgSig);
+      if (imgSig && !imgSig.includes("firstmodelhub")) seenImgs.add(imgSig);
       return true;
     });
 
-    // 3. เลือกมาแสดงสูงสุด 6 คนเฉพาะในจังหวัดเดียวกันเท่านั้น (ถ้ามีไม่ถึง 6 ก็เอาเท่าที่มี ไม่ดึงจังหวัดอื่นมามั่ว)
+    // 3. เลือกมาแสดงสูงสุด 6 คนเฉพาะในจังหวัดเดียวกันเท่านั้น
     if (strictSameProv.length > 6) {
       const startIdx = (Number(profile.id) || 0) % strictSameProv.length;
       relatedProfiles = [...strictSameProv.slice(startIdx), ...strictSameProv.slice(0, startIdx)].slice(0, 6);
@@ -1545,6 +1539,26 @@ if (!sourcePath) {
         } catch (_) {}
       };
     </script>
+    window.__fmhCopyLineId = function(btn, pid) {
+        try {
+          var raw = btn.getAttribute("data-line-raw") || "";
+          var id = raw
+            .replace(/^.*\\/ti\\/p\\/~?/i, "")
+            .replace(/^https?:\\/\\/page\\.line\\.me\\//i, "@");
+          var done = function() {
+            window.__fmhTrackLine(pid);
+            if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+            btn.innerHTML = "✓ คัดลอกแล้ว";
+            clearTimeout(btn._copyTimer);
+            btn._copyTimer = setTimeout(function() {
+              btn.innerHTML = btn.dataset.origHtml;
+            }, 2000);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(id).then(done).catch(function() {});
+          }
+        } catch (_) {}
+      };
     <script type="module" src="/main.js?v=${ASSET_VERSION}"></script>
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
@@ -1554,7 +1568,7 @@ if (!sourcePath) {
           <span>ทักแชต${escapeHTML(displayName)}</span>
           <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
         </a>
-        <button type="button" onclick="(function(btn){ var raw='${escapeHTML(rawLineInput || lineId)}'; var id=raw.replace(/^.*\/ti\/p\/~?/i,'').replace(/^https?:\/\/page\.line\.me\//i,'@'); navigator.clipboard.writeText(id); window.__fmhTrackLine('${profile.id}'); var orig=btn.innerHTML; btn.innerHTML='✓ คัดลอกแล้ว'; setTimeout(function(){ btn.innerHTML=orig; }, 2000); })(this)" style="height: 42px; padding: 0 12px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+        <button type="button" data-line-raw="${escapeHTML(rawLineInput || lineId)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 42px; padding: 0 12px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
           📋 คัดลอก ID
         </button>
         <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 42px; height: 42px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
