@@ -198,6 +198,9 @@ export default async (req, context) => {
   if (domainRedirect) return domainRedirect;
 
   const url = new URL(req.url);
+  // 👇 เพิ่มบรรทัดนี้เพื่อกำหนดค่าให้ isNational
+  const isNational = url.pathname === "/" || url.pathname === "/profiles" || url.pathname === "/locations";
+  
   const method = (req.method || "GET").toUpperCase();
   const isLocal = isLocalOrPreviewHost(url.hostname);
   const redirectOrigin = isLocal ? url.origin : SITE_DOMAIN;
