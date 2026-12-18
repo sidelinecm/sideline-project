@@ -1,0 +1,73 @@
+========================================================
+🔬 DEEP AUDIT: https://firstmodelhub.com
+เวลาที่รัน: 18/12/2569 03:15:46
+========================================================
+
+1️⃣  ตรวจ Redirects (/index.html, /location/bangkok)...
+   • /index.html -> Status: 301 | Location: https://firstmodelhub.com/ | TTFB: 1075ms
+   • /location/bangkok -> Status: 302 | Location: https://firstmodelhub.com/locations | TTFB: 243ms
+
+2️⃣  ดึง URL จาก sitemap.xml และตรวจเชิงลึก...
+   📄 พบใน sitemap.xml: 194 URL
+   🎯 กำลังตรวจทั้งหมด 44 หน้า...
+
+3️⃣  เทียบโหมด Mobile vs Googlebot (5 หน้าหลัก)...
+   • /
+     Mobile   : 200 | TTFB 51ms | H1: "รับงานไซด์ไลน์ ทั่วไทย เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ"
+     Googlebot: 200 | TTFB 76ms | H1: "รับงานไซด์ไลน์ ทั่วไทย เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ"
+   • /profiles
+     Mobile   : 200 | TTFB 50ms | H1: "รวมโปรไฟล์ ไซด์ไลน์และเพื่อนเที่ยว ทั้งหมด"
+     Googlebot: 200 | TTFB 73ms | H1: "รวมโปรไฟล์ ไซด์ไลน์และเพื่อนเที่ยว ทั้งหมด"
+   • /profiles?page=3
+     Mobile   : 200 | TTFB 55ms | H1: "รวมโปรไฟล์ ไซด์ไลน์และเพื่อนเที่ยว ทั้งหมด"
+     Googlebot: 200 | TTFB 79ms | H1: "รวมโปรไฟล์ ไซด์ไลน์และเพื่อนเที่ยว ทั้งหมด"
+   • /location/chiangmai
+     Mobile   : 200 | TTFB 59ms | H1: "ไซด์ไลน์ เชียงใหม่ รับงานเชียงใหม่ ฟิวแฟน รูปจริง ไม่มีมัดจำ"
+     Googlebot: 200 | TTFB 76ms | H1: "ไซด์ไลน์ เชียงใหม่ รับงานเชียงใหม่ ฟิวแฟน รูปจริง ไม่มีมัดจำ"
+   • /location/khon-kaen
+     Mobile   : 200 | TTFB 62ms | H1: "ไซด์ไลน์ ขอนแก่น รับงานขอนแก่น ฟิวแฟน รูปจริง ไม่มีมัดจำ"
+     Googlebot: 200 | TTFB 2136ms | H1: "ไซด์ไลน์ ขอนแก่น รับงานขอนแก่น ฟิวแฟน รูปจริง ไม่มีมัดจำ"
+
+========================================================
+📋 สรุปผลการตรวจสอบ & ระบุข้อผิดพลาด (44 หน้า)
+========================================================
+🏆 คะแนนสุขภาพเว็บเชิงลึก : 96 / 100
+⏱️  ความเร็วเฉลี่ย (TTFB)    : 293 ms (เร็วมาก ✅)
+❌ ปัญหาร้ายแรง (FAIL)     : 0 จุด (0 ประเภท)
+⚠️  คำเตือนแนะนำ (WARN)     : 1 จุด (1 ประเภท)
+
+--- 📌 เช็กลิสต์มาตรฐานเว็บ ---
+✅ 1. Redirect /index.html -> / (ไม่ซ้ำหน้าแรก)
+✅ 2. ไม่มีลิงก์เสีย href="/..." ซ่อนอยู่
+✅ 3. ความเร็วเซิร์ฟเวอร์ TTFB (< 1,200 ms)
+✅ 4. หน้าแบ่งหน้า (/profiles?page=2+) ไม่ซ้ำหน้าแรก
+✅ 5. Title & H1 ตรงหลัก SEO
+✅ 6. Breadcrumb แสดงครบทุกขั้น
+✅ 7. JSON-LD Schema ถูกต้องไม่ซ้ำซ้อน
+⚠️ 8. ลิงก์ภายในและ Sitemap สะอาด (ไม่มี /location/bangkok ค้าง)
+✅ 9. Mobile กับ Googlebot แสดงผลตรงกัน
+
+--- ⚠️ ระบุข้อควรปรับปรุงเพื่อให้สุดทาง (WARN) ---
+
+1. [REDIRECT_BANGKOK] /location/bangkok ยัง Redirect 302 ไป /locations (พบ 1 จุด)
+   • /location/bangkok -> Redirect 302 -> https://firstmodelhub.com/locations
+   🛠️  วิธีแก้: อย่าใส่ /location/bangkok ใน Sitemap/ลิงก์ภายใน จนกว่าจะเปิดให้บริการจริง
+
+--- ℹ️ ข้อสังเกตเพิ่มเติม (INFO) ---
+1. [SEO_TITLE] / -> Title ยาว 76 ตัวอักษร: "รับงานไซด์ไลน์ ทั่วไทย เพื่อนเที่ยวฟิวแฟน รูปจริง ไม่มีมัดจำ | FirstModelHub"
+2. [SCHEMA_PII_CHECK] / -> พบ legalName="FirstModelHub Co., Ltd." ใน JSON-LD
+3. [SEO_TITLE] /profiles?page=2 -> Title ยาว 71 ตัวอักษร: "รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ อัปเดตล่าสุด (หน้า 2) | FirstModelHub"
+4. [SEO_TITLE] /profiles?page=3 -> Title ยาว 71 ตัวอักษร: "รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ อัปเดตล่าสุด (หน้า 3) | FirstModelHub"
+5. [SEO_TITLE] /location/chiangmai -> Title ยาว 75 ตัวอักษร: "ไซด์ไลน์เชียงใหม่ รับงานเชียงใหม่ ฟิวแฟน รูปจริง ไม่มีมัดจำ | FirstModelHub"
+6. [SEO_TITLE] /location/udonthani -> Title ยาว 73 ตัวอักษร: "ไซด์ไลน์อุดรธานี รับงานอุดรธานี ฟิวแฟน รูปจริง ไม่มีมัดจำ | FirstModelHub"
+7. [SEO_TITLE] /location/khon-kaen -> Title ยาว 71 ตัวอักษร: "ไซด์ไลน์ขอนแก่น รับงานขอนแก่น ฟิวแฟน รูปจริง ไม่มีมัดจำ | FirstModelHub"
+8. [SEO_TITLE] /location/chiangrai -> Title ยาว 73 ตัวอักษร: "ไซด์ไลน์เชียงราย รับงานเชียงราย ฟิวแฟน รูปจริง ไม่มีมัดจำ | FirstModelHub"
+9. [SEO_TITLE] /location/chiangmai/nimman -> Title ยาว 74 ตัวอักษร: "ไซด์ไลน์นิมมาน เชียงใหม่ สาวรับงานฟิวแฟน ตรงปก จ่ายหน้างาน | FirstModelHub"
+10. [SEO_TITLE] /location/chiangmai/jedyod -> Title ยาว 75 ตัวอักษร: "ไซด์ไลน์เจ็ดยอด เชียงใหม่ สาวรับงานฟิวแฟน ตรงปก จ่ายหน้างาน | FirstModelHub"
+
+--- 🐢 Top 5 หน้าที่โหลดช้าที่สุด ---
+1. 1028 ms | 285 KB | /index-en
+2. 550 ms | 271 KB | /profiles
+3. 533 ms | 261 KB | /location/chiangmai/santitham
+4. 515 ms | 131 KB | /location/chiangmai/cmu
+5. 493 ms | 235 KB | /profiles?page=3

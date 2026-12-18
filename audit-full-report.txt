@@ -1,0 +1,45 @@
+========================================================
+🔍 FULL-SITE AUDIT (ตรวจครบ 100% ทุกหน้า/ทุกลิงก์/ทุกรูป)
+เว็บ: https://firstmodelhub.com
+เวลา: 18/12/2569 12:26:42
+========================================================
+
+1️⃣  ตรวจ Redirects ระบบ & API ข้อมูลจริง...
+   ✅ /index.html -> 301 (https://firstmodelhub.com/)
+   ❌ /profiles?page=1 -> 301 (https://firstmodelhub.com/profiles?page=1)
+   ✅ API /api/profiles-search: 158 โปรไฟล์
+
+2️⃣  รวบรวม URL ทั้งหมดจาก sitemap.xml และโครงสร้างหลัก...
+   📄 รวมหน้าตั้งต้นทั้งหมด: 198 URL (จาก Sitemap 194)
+
+3️⃣  ตรวจทุกหน้า (198 URL) แบบละเอียด (HTML, SEO, Schema, Links)...
+
+4️⃣  ตรวจลิงก์ภายในเพิ่มเติมที่พบบนหน้าเว็บ (6 ลิงก์)...
+
+5️⃣  ตรวจโหมด Googlebot ครบทุกหน้า (198 URL)...
+
+6️⃣  ตรวจไฟล์รูปภาพ / CSS / JS ทั้งหมด (747 ไฟล์)...
+
+========================================================
+🏆 สรุปผลการตรวจครบ 100% ทุกหน้า & ทุกลิงก์ (https://firstmodelhub.com)
+========================================================
+📄 หน้าเว็บที่ตรวจทั้งหมด (Mobile)    : 199 หน้า
+🤖 หน้าเว็บที่ตรวจโหมด Googlebot     : 198 หน้า
+🖼️  ไฟล์รูปภาพ / CSS / JS ที่ตรวจ     : 747 ไฟล์
+⏱️  ความเร็วเฉลี่ย (TTFB)            : 228 ms
+❌ ปัญหาร้ายแรง (FAIL)              : 6 รายการ
+⚠️  คำเตือนแนะนำ (WARN)              : 0 รายการ
+🖼️  ไฟล์/รูปภาพเสีย (404)            : 0 ไฟล์
+========================================================
+
+--- ❌ รายการ FAIL (6) ---
+
+• [SYSTEM_REDIRECT] (1 ครั้ง)
+  - /profiles?page=1 -> ได้ 301 (https://firstmodelhub.com/profiles?page=1) แทน 301 -> https://firstmodelhub.com/profiles
+
+• [NETWORK] (5 ครั้ง)
+  - /profiles -> [Mobile] fetch failed
+  - /profiles?page=2 -> [Mobile] fetch failed
+  - /profiles?page=3 -> [Mobile] fetch failed
+  - /profiles?page=4 -> [Mobile] fetch failed
+  - /profiles?page=5 -> [Mobile] fetch failed

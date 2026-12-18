@@ -1,0 +1,40 @@
+=== FIRSTMODELHUB FULL SITE AUDIT (18/12/2569 03:19:51) ===
+Base URL: https://firstmodelhub.com
+API Total Profiles: 158 | Provinces: 6
+
+
+--- 1. ไฟล์ในเครื่อง (Local Code & HTML) ---
+✅ ไม่พบปัญหา
+
+--- 2. ข้อมูลจริงจาก API / Supabase ---
+✅ ไม่พบปัญหา
+
+--- 3. Redirects & System Endpoints ---
+✅ [https://firstmodelhub.com/robots.txt] HTTP 200
+✅ [https://firstmodelhub.com/llms.txt] HTTP 200
+✅ [https://firstmodelhub.com/ai-catalog.json] HTTP 200
+✅ [https://firstmodelhub.com/manifest.webmanifest] HTTP 200
+✅ [https://firstmodelhub.com/index.html] Redirect /index.html -> / -> ได้ 301 (https://firstmodelhub.com/)
+✅ [https://firstmodelhub.com/profiles?page=1] Redirect /profiles?page=1 -> /profiles -> ได้ 301 (https://firstmodelhub.com/profiles?page=1)
+✅ [https://firstmodelhub.com/nonexistent-404-audit-check] หน้าไม่มีอยู่ต้องได้ 404 -> ได้ 404
+✅ [https://firstmodelhub.com/location/chiangmai/nonexistent-zone-xyz] โซนไม่มีอยู่ต้องได้ 404 -> ได้ 404
+✅ [https://firstmodelhub.com/go/line?id=206] ลิงก์จอง LINE Redirect 302 -> ได้ 302 (https://line.me/ti/p/u8Bz9HsaY8?id=206)
+
+--- 4. ผลการตรวจหน้าเว็บทุก URL (SEO / Schema / UI / UX / ตัวเลข) ---
+
+🌐 https://firstmodelhub.com/profiles?page=2 [Mobile-Link] (200, 596ms, Schema:1)
+   ⚠️ [Mobile-Link] หน้านี้อยู่ในสถานะ noindex (noindex, follow)
+
+🌐 https://firstmodelhub.com/profiles?page=3 [Mobile-Link] (200, 605ms, Schema:1)
+   ⚠️ [Mobile-Link] หน้านี้อยู่ในสถานะ noindex (noindex, follow)
+
+🌐 https://firstmodelhub.com/profiles?page=4 [Mobile-Link] (200, 480ms, Schema:1)
+   ⚠️ [Mobile-Link] หน้านี้อยู่ในสถานะ noindex (noindex, follow)
+
+🌐 https://firstmodelhub.com/profiles?page=5 [Mobile-Link] (200, 507ms, Schema:1)
+   ⚠️ [Mobile-Link] หน้านี้อยู่ในสถานะ noindex (noindex, follow)
+
+✅ หน้าที่ผ่านฉลุย 100% (0 issues): 384 / 388 การตรวจ
+
+--- 5. ลิงก์ไฟล์ CSS/JS และรูปภาพที่เสีย (Broken Assets) ---
+✅ ไฟล์และรูปภาพทั้งหมด 749 รายการ โหลดได้ปกติ 100%
