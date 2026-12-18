@@ -1090,7 +1090,7 @@ export default async (req, context) => {
       ]
     };
     
-    const allowIndexing = hasRealMainImage && !isLocal;
+    const allowIndexing = !isLocal && (isNational ? true : (profilesList && profilesList.length > 0));
     const robotsTag = allowIndexing
       ? '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
       : '<meta name="robots" content="noindex, follow">';
