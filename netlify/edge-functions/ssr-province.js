@@ -31,7 +31,7 @@ const MAX_PAGE_CACHE_ENTRIES = 80;
 const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261288_01";
 let GLOBAL_VERSION = ASSET_VERSION;
 const TEMPLATE_HTML_CACHE = new Map();
-const RAM_CACHE_TTL_MS = 60 * 1000;
+const RAM_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 ชั่วโมง (ล้างผ่านแอดมินเมื่อมีอัปเดต)
 
 function setSafePageCache(key, data) {
   if (PAGE_CACHE.size >= MAX_PAGE_CACHE_ENTRIES) {
@@ -3286,8 +3286,8 @@ const nationalFeedProfiles = isNational
 
         // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=60, stale-while-revalidate=120",
-      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=60, stale-while-revalidate=120",
+      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=page|refresh",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})

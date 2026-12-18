@@ -171,7 +171,7 @@ export default async (req) => {
 
     return new Response(JSON.stringify({ profiles: safeProfiles, total, page, totalPages }), {
       status: 200,
-      headers: buildApiHeaders({ "Cache-Control": "public, max-age=30, s-maxage=60" })
+      headers: buildApiHeaders({ "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Netlify-CDN-Cache-Control": "public, s-maxage=86400" })
     });
   } catch (err) {
     return new Response(JSON.stringify({ error: "Search failed" }), {
