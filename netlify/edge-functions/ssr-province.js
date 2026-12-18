@@ -2500,9 +2500,10 @@ const nationalFeedProfiles = isNational
         
     const minRequired = 1;
     const shouldIndex =
-
       !isLocal &&
-      (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : profilesList.length >= minRequired);
+      (isNational
+        ? (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : nationalFeedProfiles.length > 0)
+        : (profilesList.length >= minRequired));
     const robotsDirectives = shouldIndex
       ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       : "noindex, follow";
