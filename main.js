@@ -1630,7 +1630,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     
     const hasFullClientData = window.__hydrateDone || (!window.isTruncatedClientData && appState.allProfiles?.length > 0);
     const totalCount = isAllOrNational
-      ? (hasFullClientData ? appState.allProfiles.length : (window.totalProfilesCount || appState.allProfiles?.length || 0))
+      ? (hasFullClientData ? deduplicateAcrossProvincesClient(appState.allProfiles).length : (window.totalProfilesCount || appState.allProfiles?.length || 0))
       : (typeof count === "number" ? count : (appState.filteredProfiles?.length || 0));
 
     // อัปเดตตัวเลขจำนวนโปรไฟล์สด
@@ -3176,6 +3176,8 @@ function initDockAutoHide() {
       (domCache.searchInput && domCache.searchInput.value.trim()) ||
       initUrlParams.get("style") ||
       initUrlParams.get("avail") ||
+      initUrlParams.get("budget") ||
+      initUrlParams.get("place") ||
       (initUrlParams.get("sort") && initUrlParams.get("sort") !== "featured")
     );
     const hasExistingSSR = domCache.profilesDisplayArea && domCache.profilesDisplayArea.children.length > 0;
@@ -3322,6 +3324,8 @@ function initDockAutoHide() {
     const initialQueryZone = urlParams.get("zone");
     const initialQueryStyle = urlParams.get("style");
     const initialQueryAvail = urlParams.get("avail");
+    const initialQueryBudget = urlParams.get("budget");
+    const initialQueryPlace = urlParams.get("place");
     const initialQuerySort = urlParams.get("sort");
     if (initialQueryZone && !window.currentZoneSlug) {
       window.currentZoneSlug = initialQueryZone.trim();
@@ -3345,6 +3349,10 @@ function initDockAutoHide() {
     if (initialQuerySort && domCache.sortSelect) {
       domCache.sortSelect.value = initialQuerySort.trim();
     }
+    const budgetElInit = document.getElementById("search-budget");
+    if (initialQueryBudget && budgetElInit) budgetElInit.value = initialQueryBudget.trim();
+    const placeElInit = document.getElementById("search-place");
+    if (initialQueryPlace && placeElInit) placeElInit.value = initialQueryPlace.trim();
 
     const menuToggleBtn = document.getElementById("menu-toggle");
     const sidebarMenuEl = document.getElementById("sidebar-menu");
@@ -3395,7 +3403,8 @@ function initDockAutoHide() {
         if (typeof window.__hydrateRemainingProfiles === "function") {
           window.__hydrateRemainingProfiles().then(() => {
             ensureAllProfilesNormalized();
-            populateZoneSelect();
+            const zEl = document.getElementById("search-zone");
+            if (zEl && zEl.options.length <= 1) populateZoneSelect();
           });
         } else if (!appState.isNormalizedAll) {
           setTimeout(ensureAllProfilesNormalized, 50);
@@ -3468,6 +3477,8 @@ function initDockAutoHide() {
         const searchKeyword = (domCache.searchInput?.value || "").trim();
         const selectedStyle = (document.getElementById("search-style")?.value || "").trim();
         const selectedAvail = (domCache.availabilitySelect?.value || "").trim();
+        const selectedBudget = (document.getElementById("search-budget")?.value || "").trim();
+        const selectedPlace = (document.getElementById("search-place")?.value || "").trim();
         const selectedSort = (domCache.sortSelect?.value || "featured").trim();
 
         const pathSegsNow = window.location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
@@ -3490,6 +3501,8 @@ function initDockAutoHide() {
         if (searchKeyword) params.set("q", searchKeyword);
         if (selectedStyle) params.set("style", selectedStyle);
         if (selectedAvail) params.set("avail", selectedAvail);
+        if (selectedBudget) params.set("budget", selectedBudget);
+        if (selectedPlace) params.set("place", selectedPlace);
         if (selectedSort && selectedSort !== "featured") params.set("sort", selectedSort);
         const queryParam = params.toString() ? `?${params.toString()}` : "";
 
@@ -3772,6 +3785,10 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
     if (domCache.availabilitySelect) domCache.availabilitySelect.addEventListener("change", runWithFullHydration);
     if (domCache.featuredSelect) domCache.featuredSelect.addEventListener("change", runWithFullHydration);
     if (domCache.sortSelect) domCache.sortSelect.addEventListener("change", runWithFullHydration);
+    const budgetSelectEl = document.getElementById("search-budget");
+    const placeSelectEl = document.getElementById("search-place");
+    if (budgetSelectEl) budgetSelectEl.addEventListener("change", runWithFullHydration);
+    if (placeSelectEl) placeSelectEl.addEventListener("change", runWithFullHydration);
 
     document.querySelectorAll(".region-tab").forEach(tab => {
       tab.addEventListener("click", () => {

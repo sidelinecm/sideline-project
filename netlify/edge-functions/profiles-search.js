@@ -144,7 +144,8 @@ export default async (req) => {
         name: normalizeThai((p.name || "").replace(/^(น้อง\s?)+/gi, "").trim()),
         imagePath: safeOptimizeImg(rawImg, 600),
         galleryPaths: (Array.isArray(gal) ? gal : []).map((g) => {
-          const u = typeof g === "object" && g !== null ? (g.url || g.src || g.imagePath || "") : String(g || "");
+          const u = String(typeof g === "object" && g !== null ? (g.url || g.src || g.imagePath || "") : (g || "")).trim();
+          if (!u || u.length < 10 || u.includes("firstmodelhub.webp")) return "";
           return safeOptimizeImg(u, 600);
         }).filter(Boolean),
         provinceKey: p.provinceKey,
@@ -169,9 +170,12 @@ export default async (req) => {
       };
     });
 
-    return new Response(JSON.stringify({ profiles: safeProfiles, total, page, totalPages }), {
+    return new Response(req.method === "HEAD" ? null : JSON.stringify({ profiles: safeProfiles, total, page, totalPages }), {
       status: 200,
-      headers: buildApiHeaders({ "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Netlify-CDN-Cache-Control": "public, s-maxage=86400" })
+      headers: buildApiHeaders({
+        "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
+        "Netlify-CDN-Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400"
+      })
     });
   } catch (err) {
     return new Response(JSON.stringify({ error: "Search failed" }), {

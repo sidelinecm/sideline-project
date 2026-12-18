@@ -647,6 +647,8 @@ export default async (req, context) => {
 
     const rawLineInput = (profile.line_id || profile.line || profile.lineId || profile.line_url || "").trim();
     const lineId = formatLineUrl(rawLineInput, liveAdminLine);
+    const isBlockedRawLine = /ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(rawLineInput);
+    const safeLineCopyTarget = (!rawLineInput || isBlockedRawLine) ? lineId : rawLineInput;
 
     const rawAgeDigits =
       profile.age && !["-", "0", "ไม่ระบุ"].includes(String(profile.age).trim())
@@ -856,6 +858,11 @@ export default async (req, context) => {
       </div>
     `;
 
+    const formatZoneLabelText = (name) => {
+      const clean = String(name || "").trim();
+      return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
+    };
+
     const profileFaqs = [
       {
         q: `ควรทักสอบถามคิวของ${displayName} ล่วงหน้านานแค่ไหน?`,
@@ -863,7 +870,7 @@ export default async (req, context) => {
       },
       {
         q: `เรทเริ่มต้น ${rateNumber.toLocaleString()} บาท รวมค่าเดินทางแล้วหรือยัง?`,
-        a: `เรทดังกล่าวเป็นค่าดูแลตามเวลา หากนัดพบในโซน${primaryZone}มักไม่มีค่าเดินทางเพิ่ม กรณีนอกโซนอาจมีค่าเดินทางตามจริงโดยตกลงกันก่อนเริ่มงานค่ะ`
+        a: `เรทดังกล่าวเป็นค่าดูแลตามเวลา หากนัดพบใน${formatZoneLabelText(primaryZone)}มักไม่มีค่าเดินทางเพิ่ม กรณีนอกโซนอาจมีค่าเดินทางตามจริงโดยตกลงกันก่อนเริ่มงานค่ะ`
       }
     ];
 
@@ -889,11 +896,6 @@ export default async (req, context) => {
         </div>
       </section>
     `;
-
-    const formatZoneLabelText = (name) => {
-      const clean = String(name || "").trim();
-      return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
-    };
 
     const breadcrumbItems = [
       {
@@ -1100,7 +1102,7 @@ export default async (req, context) => {
       ]
     };
     
-    const allowIndexing = !isLocal && (isNational ? true : (profilesList && profilesList.length > 0));
+    const allowIndexing = !isLocal && hasRealMainImage;
     const robotsTag = allowIndexing
       ? '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
       : '<meta name="robots" content="noindex, follow">';
@@ -1558,10 +1560,13 @@ if (!sourcePath) {
       // ✅ ย้ายเข้ามาอยู่ข้างในนี้อย่างถูกต้องแล้ว
       window.__fmhCopyLineId = function(btn, pid) {
         try {
-          var raw = btn.getAttribute("data-line-raw") || "";
-          var id = raw
-            .replace(/^.*\\/ti\\/p\\/~?/i, "")
-            .replace(/^https?:\\/\\/page\\.line\\.me\\//i, "@");
+          var raw = (btn.getAttribute("data-line-raw") || "").trim();
+          var textToCopy = raw;
+          if (/\\/ti\\/p\\/~/i.test(raw)) {
+            textToCopy = raw.replace(/^.*\\/ti\\/p\\/~?/i, "");
+          } else if (/^https?:\\/\\/page\\.line\\.me\\//i.test(raw)) {
+            textToCopy = "@" + raw.replace(/^https?:\\/\\/page\\.line\\.me\\//i, "").replace(/^@+/, "");
+          }
           var done = function() {
             window.__fmhTrackLine(pid);
             if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
@@ -1571,8 +1576,24 @@ if (!sourcePath) {
               btn.innerHTML = btn.dataset.origHtml;
             }, 2000);
           };
+          var fallbackCopy = function(val) {
+            var ta = document.createElement("textarea");
+            ta.value = val;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, 9999);
+            try { if (document.execCommand("copy")) done(); } catch (_) {}
+            document.body.removeChild(ta);
+          };
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(id).then(done).catch(function() {});
+            navigator.clipboard.writeText(textToCopy).then(done).catch(function() {
+              fallbackCopy(textToCopy);
+            });
+          } else {
+            fallbackCopy(textToCopy);
           }
         } catch (_) {}
       };
@@ -1587,7 +1608,7 @@ if (!sourcePath) {
           <span>ทักแชต${escapeHTML(displayName)}</span>
           <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
         </a>
-        <button type="button" data-line-raw="${escapeHTML(rawLineInput || lineId)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 44px; padding: 0 14px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+        <button type="button" data-line-raw="${escapeHTML(safeLineCopyTarget)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 44px; padding: 0 14px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
           📋 คัดลอก ID
         </button>
         <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 44px; height: 44px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">

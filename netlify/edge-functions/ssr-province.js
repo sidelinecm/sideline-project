@@ -1924,7 +1924,7 @@ const nationalFeedProfiles = isNational
       webpageSchema
     ];
 
-    if (!isNational) {
+    if (!isNational || isProfilesDirectory) {
       webpageSchema.breadcrumb = { "@id": `${canonicalUrl}#breadcrumb` };
       schemaGraph.push({
         "@type": "BreadcrumbList",
@@ -3287,7 +3287,7 @@ const nationalFeedProfiles = isNational
 
         // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
       "Netlify-Vary": "query=page|refresh",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
