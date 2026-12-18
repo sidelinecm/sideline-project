@@ -376,9 +376,16 @@ export default async (req, context) => {
         ? numericIdMatch[1]
         : null;
 
+    const cleanSlugWithoutId = rawSlug.replace(/-\d+$/, "").trim();
+    const slugLookups = Array.from(new Set([
+      rawSlug,
+      rawSlugLower,
+      cleanSlugWithoutId,
+      cleanSlugWithoutId.toLowerCase()
+    ])).filter(Boolean);
+
     const needSettings = isForceRefresh || !SETTINGS_CACHE.map || now - SETTINGS_CACHE.cachedAt > RAM_CACHE_TTL_MS;
     const needRelatedPool = isForceRefresh || !RELATED_POOL_CACHE.list || now - RELATED_POOL_CACHE.cachedAt > RAM_CACHE_TTL_MS;
-    const slugLookups = rawSlug === rawSlugLower ? [rawSlug] : [rawSlug, rawSlugLower];
 
     const [bySlugRes, byIdRes, settingsRes, relPoolRes] = await Promise.all([
       supabase.from("profiles").select("*").in("slug", slugLookups).order("active", { ascending: false }).limit(2),
