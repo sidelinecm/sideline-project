@@ -1719,7 +1719,15 @@ const nationalFeedProfiles = isNational
 
     if (hasExplicitPageParam) {
       if (parsedDirPage === 1) {
-        return Response.redirect(`${redirectOrigin}/profiles`, 301);
+        return new Response(null, {
+          status: 301,
+          headers: {
+            "Location": `${redirectOrigin}/profiles`,
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Netlify-CDN-Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex"
+          }
+        });
       }
       if (!Number.isInteger(parsedDirPage) || parsedDirPage < 1 || parsedDirPage > dirTotalPages) {
         return new Response("404 Not Found", {
