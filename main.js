@@ -450,7 +450,7 @@ window.handleLineBooking = function(profileId, lineUrl) {
       if (!gKey) {
         const pk = String(p.person_key || "").trim();
         const rawLine = String(p.lineId || p.line_id || p.line || "").trim().toLowerCase();
-        const isAdminLine = !rawLine || /u8bz9hsay8|zrdtq11|vos730x|318afxwt|6lj8m9g|store\.line\.me/i.test(rawLine);
+        const isAdminLine = !rawLine || /^\/?go\/line/i.test(rawLine) || /u8bz9hsay8|zrdtq11|vos730x|318afxwt|6lj8m9g|store\.line\.me/i.test(rawLine);
         const cleanN = (p.displayName || p.name || "").replace(/^(น้อง|สาว|พี่)\s*/gi, "").trim().toLowerCase();
         const cleanAge = p.safeAge || (p.age ? String(p.age).replace(/\D/g, "") : "");
         if (pk) gKey = `pk:${pk}`;
@@ -2509,7 +2509,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     let lineUrl = "https://line.me/ti/p/u8Bz9HsaY8";
     if (!isInvalidLine) {
-      if (/^(?:https?:\/\/|\/go\/line)/i.test(rawLine)) lineUrl = rawLine;
+      if (/^(?:https?:\/\/|\/?go\/line)/i.test(rawLine)) lineUrl = rawLine.startsWith("go/") ? "/" + rawLine : rawLine;
       else if (rawLine.startsWith("@")) lineUrl = `https://page.line.me/${rawLine.replace(/^@+/, "")}`;
       else {
         const cleanId = rawLine.replace(/[^a-zA-Z0-9_\-\.]/g, "");

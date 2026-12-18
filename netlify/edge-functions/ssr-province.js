@@ -28,7 +28,7 @@ import {
 
 const PAGE_CACHE = new Map();
 const MAX_PAGE_CACHE_ENTRIES = 80;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261288_01";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_20261288_02";
 let GLOBAL_VERSION = ASSET_VERSION;
 const TEMPLATE_HTML_CACHE = new Map();
 const RAM_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 ชั่วโมง (ล้างผ่านแอดมินเมื่อมีอัปเดต)

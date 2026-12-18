@@ -67,8 +67,8 @@
     }
   </style>
 
-  <link rel="modulepreload" href="/main.js?v=v_20261288_01">
-  <link rel="stylesheet" href="/styles.css?v=v_20261288_01">
+  <link rel="modulepreload" href="/main.js?v=v_20261288_02">
+  <link rel="stylesheet" href="/styles.css?v=v_20261288_02">
 
   <script type="speculationrules">
   {
@@ -1041,7 +1041,7 @@
       }
     }
 
-    await import("/main.js?v=v_20261288_01");
+    await import("/main.js?v=v_20261288_02");
 
     patchEnglishSections();
     const displayAreaEl = document.getElementById("profiles-display-area");
@@ -1061,7 +1061,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261288_01';
+        const CURRENT_SW_VER = 'v_20261288_02';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {
