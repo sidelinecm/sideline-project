@@ -1,5 +1,8 @@
 # ========================================================
-# 1. กฎ Query Parameter สำหรับ /profiles และ / (ห้ามใช้ ! ชน Pretty URLs)
+# 1. กฎ Query Parameter สำหรับ /profiles และ /
+/profiles  page=1              /profiles            301!
+/profiles  page=01             /profiles            301!
+ (ห้ามใช้ ! ชน Pretty URLs)
 # ========================================================
 /profiles  province=chiangrai  /location/chiangrai  301!
 /profiles  province=lampang    /location/lampang    301!
