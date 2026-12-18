@@ -3287,3 +3287,12 @@ i.fab, i.far, i.fas {
   color: #059669 !important;
 }
 /* === FMH BRIGHT STATUS & OVERLAP FIX END === */
+
+/* __fmh_inp_perf */
+.profile-card-new-container:nth-child(n+5) {
+  content-visibility: auto;
+  contain-intrinsic-size: 180px 330px;
+}
+button, a, .profile-card-new, .filter-pill-tab, .province-chip {
+  touch-action: manipulation;
+}

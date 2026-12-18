@@ -2,7 +2,8 @@
   "specVersion": "1.0",
   "host": {
     "displayName": "FirstModelHub",
-    "identifier": "did:web:firstmodelhub.com"
+    "identifier": "did:web:firstmodelhub.com",
+    "documentationUrl": "https://firstmodelhub.com/about"
   },
   "entries": [
     {
@@ -21,40 +22,7 @@
         "llms",
         "thailand",
         "safety-protocol"
-      ],
-      "trustManifest": {
-        "identity": "did:web:firstmodelhub.com",
-        "publisher": "FirstModelHub",
-        "canonicalUrl": "https://firstmodelhub.com/llms.txt",
-        "contact": "https://firstmodelhub.com/about",
-        "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-14"
-      }
-    },
-    {
-      "identifier": "urn:air:firstmodelhub.com:discovery:sitemap",
-      "displayName": "FirstModelHub XML Sitemap",
-      "type": "application/xml",
-      "url": "https://firstmodelhub.com/sitemap.xml",
-      "description": "Live dynamically generated XML sitemap indexing all active provinces, zones, editorial guides, and verified profiles.",
-      "representativeQueries": [
-        "FirstModelHub active provinces and zones sitemap",
-        "list of active companion profiles in Thailand",
-        "แผนผังเว็บไซต์ FirstModelHub ล่าสุด"
-      ],
-      "tags": [
-        "sitemap",
-        "discovery",
-        "index"
-      ],
-      "trustManifest": {
-        "identity": "did:web:firstmodelhub.com",
-        "publisher": "FirstModelHub",
-        "canonicalUrl": "https://firstmodelhub.com/sitemap.xml",
-        "contact": "https://firstmodelhub.com/about",
-        "license": "https://firstmodelhub.com/privacy-policy",
-        "lastUpdated": "2026-12-14"
-      }
+      ]
     }
   ]
 }

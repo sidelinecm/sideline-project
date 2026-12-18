@@ -992,9 +992,8 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
   const cardImg = optimizeImg(rawImg, "card");
   const cardImg240 = cardImg.replace(/w_\d+,h_\d+/g, "w_240,h_336");
-  const cardImg480 = cardImg.replace(/w_\d+,h_\d+/g, "w_480,h_672");
   const cardSrcSetAttr = cardImg.includes("res.cloudinary.com")
-    ? `srcset="${cardImg240} 240w, ${cardImg} 320w, ${cardImg480} 480w" sizes="(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 240px"`
+    ? `srcset="${cardImg240} 240w, ${cardImg} 320w" sizes="(max-width: 600px) 45vw, (max-width: 1024px) 30vw, 240px"`
     : "";
 
   let rawTags = p.style_tags || p.styleTags || p.tags || [];
@@ -3237,8 +3236,7 @@ const nationalFeedProfiles = isNational
         let preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" fetchpriority="high">\n</head>`;
         if (!hasHot && lcpExactUrl.includes("res.cloudinary.com")) {
           const lcp240 = lcpExactUrl.replace(/w_\d+,h_\d+/g, "w_240,h_336");
-          const lcp480 = lcpExactUrl.replace(/w_\d+,h_\d+/g, "w_480,h_672");
-          preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" imagesrcset="${lcp240} 240w, ${lcpExactUrl} 320w, ${lcp480} 480w" imagesizes="(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 240px" fetchpriority="high">\n</head>`;
+          preloadTag = `  <link rel="preload" as="image" href="${lcpExactUrl}" imagesrcset="${lcp240} 240w, ${lcpExactUrl} 320w" imagesizes="(max-width: 600px) 45vw, (max-width: 1024px) 30vw, 240px" fetchpriority="high">\n</head>`;
         }
         finalHtml = finalHtml.replace(/<\/head>/i, preloadTag);
       }
