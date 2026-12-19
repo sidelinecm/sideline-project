@@ -795,8 +795,9 @@ export default async (req, context) => {
         : `${primaryZone} ${rawProvinceName}`
       : rawProvinceName;
     const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen} รับงานฟิวแฟน${dupSuffix}`;
-    const pageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
-    const metaDescription = `โปรไฟล์ ${displayName} ไซด์ไลน์รับงาน${rawProvinceName}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- เพื่อนเที่ยวฟิวแฟน รูปจริงตรงปก 100% นัดพบจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${actualDateText}]`;
+    const rawPageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
+    const pageTitle = rawPageTitle.length > 60 ? `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ฟิวแฟน` : rawPageTitle;
+    const metaDescription = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- ฟิวแฟน ตรงปก จ่ายหน้างาน ไม่มัดจำ (${actualDateText})`;
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
 
     const rawDateCandidate =

@@ -8,6 +8,7 @@ User-agent: *
 # 🟢 Block internal endpoints, search results & sensitive code
 Disallow: /search
 Disallow: /api/
+Disallow: /go/
 Disallow: /netlify/
 Disallow: /.git/
 
