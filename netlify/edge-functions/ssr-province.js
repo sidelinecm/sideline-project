@@ -1459,7 +1459,7 @@ export default async (req, context) => {
         .catch(() => ({ data: [] }))
     ]);
 
-    if (profilesRes?.error) {
+    if (profilesRes?.error || (isNational && (!Array.isArray(profilesRes?.data) || profilesRes.data.length === 0))) {
       console.error("Supabase profiles query error:", profilesRes.error);
       if (cachedPage) {
         return new Response(method === "HEAD" ? null : cachedPage.html, { headers: cachedPage.headers });
@@ -2502,7 +2502,7 @@ const nationalFeedProfiles = isNational
     const shouldIndex =
       !isLocal &&
       (isNational
-        ? (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : nationalFeedProfiles.length > 0)
+        ? (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : true)
         : (profilesList.length >= minRequired));
     const robotsDirectives = shouldIndex
       ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
@@ -3286,16 +3286,17 @@ const nationalFeedProfiles = isNational
     finalHtml = finalHtml.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
 
         // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
+    const allowEdgeCache = !isForceRefresh && shouldIndex && (isNational ? nationalFeedProfiles.length > 0 : profilesList.length > 0);
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": isForceRefresh ? "no-store" : "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
-      "Netlify-CDN-Cache-Control": isForceRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=86400",
+      "Cache-Control": allowEdgeCache ? "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400" : "no-store",
+      "Netlify-CDN-Cache-Control": allowEdgeCache ? "public, s-maxage=86400, stale-while-revalidate=86400" : "no-store",
       "Netlify-Vary": "query=page|refresh",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
 
 
-    if (!isForceRefresh) {
+    if (allowEdgeCache) {
       setSafePageCache(cacheKey, { html: finalHtml, headers: responseHeaders, version: GLOBAL_VERSION });
     }
     return new Response(method === "HEAD" ? null : finalHtml, { headers: responseHeaders });
