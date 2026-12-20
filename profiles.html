@@ -55,9 +55,9 @@
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
 
   <!-- CSS & Module Preload -->
-  <link rel="stylesheet" href="/styles.css?v=v_20261022_20">
+  <link rel="stylesheet" href="/styles.css?v=v_20261221_02">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="modulepreload" href="/main.js?v=v_20261022_20">
+  <link rel="modulepreload" href="/main.js?v=v_20261221_02">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json" id="dynamic-schema">
@@ -97,13 +97,41 @@
   }
   </script>
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-PG0QFDWTTG');
+    function gtag(){ window.dataLayer.push(arguments); }
+    window.gtag = gtag;
+
+    (function() {
+      let gtmLoaded = false, interactTimer = null, loadTimer = null;
+      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
+
+      const loadGTM = function() {
+        if (gtmLoaded) return;
+        gtmLoaded = true;
+        clearTimeout(interactTimer);
+        clearTimeout(loadTimer);
+        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
+        if (!document.querySelector('script[src*="G-PG0QFDWTTG"]')) {
+          var s = document.createElement('script');
+          s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
+          s.async = true;
+          document.head.appendChild(s);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-PG0QFDWTTG', { 'send_page_view': true, 'cookie_flags': 'SameSite=None;Secure' });
+      };
+
+      const scheduleGTM = function() {
+        if (gtmLoaded || interactTimer) return;
+        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
+        interactTimer = setTimeout(loadGTM, 350);
+      };
+
+      window.__ensureGtmLoaded = loadGTM;
+      EVENTS.forEach(function(ev) { window.addEventListener(ev, scheduleGTM, { once: true, passive: true }); });
+      window.addEventListener('load', function() { if (!gtmLoaded) loadTimer = setTimeout(loadGTM, 2200); }, { once: true });
+    })();
   </script>
 </head>
 
@@ -226,7 +254,7 @@
         <span class="laser-orbit-glow" aria-hidden="true"></span>
         <div class="kiss-laser-inner">
           <span class="spinning-star" aria-hidden="true">🔥</span>
-          <span class="kiss-txt-main">kissmodel✦</span>
+          <span class="kiss-txt-main">FirstModelHub✦</span>
           <span class="kiss-pipe-sep" aria-hidden="true"></span>
           <span class="kiss-verified-pill"><i class="fas fa-check-circle"></i>🇹🇭</span>
         </div>
@@ -319,6 +347,38 @@
         <div class="search-control">
           <select id="search-province" name="province" class="search-select-field" aria-label="เลือกจังหวัด">
             <option value="">🗺️ เลือกจังหวัด (ทั้งหมด)</option>
+          </select>
+        </div>
+        <div class="search-control">
+          <select id="search-zone" name="zone" class="search-select-field" aria-label="เลือกโซน">
+            <option value="">📍 ทุกโซน / ทุกย่าน</option>
+          </select>
+        </div>
+        <div class="search-control">
+          <select id="search-style" name="style" class="search-select-field" aria-label="เลือกสไตล์">
+            <option value="">💖 ทุกสไตล์ (#ฟิวแฟน, #เด็กเอ็น)</option>
+            <option value="ฟิวแฟน">💖 สไตล์ฟิวแฟน (GFE)</option>
+            <option value="ตรงปก">✦ การันตีตรงปก 100%</option>
+            <option value="เอ็นเตอร์เทน">🥂 เด็กเอ็นปาร์ตี้ (EN VIP)</option>
+            <option value="ตัวเล็ก">🎀 สเปกตัวเล็ก น่ารัก</option>
+            <option value="ผิวขาว">✨ สเปกผิวขาว ออร่า</option>
+            <option value="ค้างคืน">🌙 ดูแลค้างคืน (Overnight)</option>
+          </select>
+        </div>
+        <div class="search-control">
+          <select id="search-budget" name="budget" class="search-select-field" aria-label="ช่วงงบประมาณ">
+            <option value="">💰 ทุกงบประมาณ</option>
+            <option value="low">ไม่เกิน 1,500 บาท</option>
+            <option value="mid">1,600 – 2,500 บาท</option>
+            <option value="vip">2,500+ บาท (VIP)</option>
+          </select>
+        </div>
+        <div class="search-control">
+          <select id="search-place" name="place" class="search-select-field" aria-label="รูปแบบสถานที่และความน่าเชื่อถือ">
+            <option value="">🏠 สถานที่และยืนยันตัวตน (ทั้งหมด)</option>
+            <option value="verified">✓ เฉพาะยืนยันตัวตน / มีรีวิว</option>
+            <option value="incall">🛏️ มีห้องส่วนตัว (Incall)</option>
+            <option value="outcall">🚗 ไปหาถึงที่พัก (Outcall)</option>
           </select>
         </div>
         <div class="search-control">
@@ -470,6 +530,8 @@
             <div id="lightboxDescriptionContent" style="font-size: 12px; color: var(--text-sub); line-height: 1.6; white-space: pre-wrap;"></div>
           </div>
 
+          <section id="lightboxReviewsSection" style="display: none;"></section>
+
           <!-- ส่วนขยายภายใน Lightbox -->
           <div id="lightboxExtendedSections" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 16px;">
             <section id="lightboxRelatedSection" style="padding-top: 0.25rem;">
@@ -498,16 +560,99 @@
   </div>
 </div>
 
+  <!-- 🟢 หน้าต่างเขียนรีวิว Bottom Sheet / Modal -->
+  <div id="fmhReviewModal" class="fmh-review-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" aria-hidden="true" inert style="display: none;" data-nosnippet>
+    <div class="fmh-review-modal-box">
+      <div class="fmh-review-sheet-handle" aria-hidden="true"></div>
+      <div class="fmh-review-modal-header">
+        <div>
+          <h3 id="reviewModalTitle" style="font-size: 16px; font-weight: 900; color: #140F22; margin: 0;">✍️ เขียนรีวิวให้ <span id="reviewTargetName" style="color: #7C3AED;">น้อง</span></h3>
+          <p style="font-size: 11.5px; color: #64748B; margin: 2px 0 0 0;">ความคิดเห็นจะแสดงผลหลังผ่านการตรวจสอบค่ะ</p>
+        </div>
+        <button type="button" onclick="window.closeReviewModal()" class="sheet-close-btn" aria-label="ปิดหน้าต่างเขียนรีวิว"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+
+      <div id="reviewFormBody" class="fmh-review-modal-body">
+        <div id="reviewVerifiedBanner" style="display: none; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #065F46; border-radius: 12px; padding: 8px 12px; font-size: 11.5px; font-weight: 800; text-align: center;">
+          ✓ ลิงก์ยืนยันการนัดพบจริง — รีวิวนี้จะได้รับป้ายยืนยัน
+        </div>
+        <!-- 1. ให้คะแนนดาว -->
+        <div class="fmh-review-rating-card">
+          <div style="font-size: 12.5px; font-weight: 800; color: #1E1B4B;">ความประทับใจโดยรวม</div>
+          <div id="reviewStarPicker" class="fmh-review-stars-row" role="radiogroup" aria-label="ให้คะแนน 1 ถึง 5 ดาว">
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="1 ดาว" data-star="1" onclick="window.selectReviewStar(1)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="2 ดาว" data-star="2" onclick="window.selectReviewStar(2)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="3 ดาว" data-star="3" onclick="window.selectReviewStar(3)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="false" aria-label="4 ดาว" data-star="4" onclick="window.selectReviewStar(4)">★</button>
+            <button type="button" class="fmh-review-star-btn is-lit" role="radio" aria-checked="true" aria-label="5 ดาว" data-star="5" onclick="window.selectReviewStar(5)">★</button>
+          </div>
+          <div id="reviewMoodLabel" class="fmh-review-mood-badge">ประทับใจมาก ตรงปกสุดๆ 😍</div>
+          <input type="hidden" id="reviewStarValue" value="5">
+        </div>
+
+        <!-- 2. เลือกแท็กความประทับใจ -->
+        <div>
+          <div class="fmh-review-field-label">
+            <span>จุดเด่นที่ประทับใจ</span>
+            <span style="font-size: 11px; color: #64748B; font-weight: 600;">เลือกได้หลายข้อ</span>
+          </div>
+          <div class="fmh-review-tags-picker" id="reviewTagsPicker">
+            <button type="button" class="rev-tag-pill active" data-tag="ตรงปกจริง" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">✦ ตรงปกจริง</button>
+            <button type="button" class="rev-tag-pill active" data-tag="ดูแลดีไม่เร่ง" aria-pressed="true" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💖 ดูแลดีไม่เร่ง</button>
+            <button type="button" class="rev-tag-pill" data-tag="ตรงเวลา" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">⏰ ตรงเวลา</button>
+            <button type="button" class="rev-tag-pill" data-tag="สถานที่สะอาด" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🏠 สถานที่สะอาด</button>
+            <button type="button" class="rev-tag-pill" data-tag="สื่อสารสุภาพ" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">💬 สื่อสารสุภาพ</button>
+            <button type="button" class="rev-tag-pill" data-tag="จ่ายหน้างานจริง" aria-pressed="false" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', String(this.classList.contains('active')));">🛡️ จ่ายหน้างานจริง</button>
+          </div>
+        </div>
+
+        <!-- 3. ข้อความรีวิว -->
+        <div>
+          <label for="reviewCommentText" class="fmh-review-field-label">
+            <span>เล่าประสบการณ์ของคุณ</span>
+            <span id="reviewCharCount" style="font-size: 11px; color: #64748B; font-weight: 600;">0 / 400</span>
+          </label>
+          <textarea id="reviewCommentText" maxlength="400" rows="3" placeholder="เช่น ความตรงปก การเทคแคร์ บรรยากาศการนัดพบ (งดใส่เบอร์โทร ลิงก์ หรือ ID LINE นะคะ)..." class="fmh-review-textarea"></textarea>
+        </div>
+
+        <!-- 4. ตัวตนผู้รีวิว (ซ่อนช่องชื่อเมื่อเลือกไม่ระบุชื่อ) -->
+        <div>
+          <label class="fmh-review-anon-row">
+            <span style="font-size: 13px; font-weight: 700; color: #1E1B4B;">🕵️ ส่งรีวิวแบบไม่ระบุชื่อ (แนะนำ)</span>
+            <input type="checkbox" id="reviewIsAnon" checked onchange="window.syncReviewAnonState()" style="width: 18px; height: 18px; accent-color: #7C3AED; cursor: pointer;">
+          </label>
+          <div id="reviewUserNameWrap" class="fmh-review-name-wrap" style="display: none;">
+            <input type="text" id="reviewUserName" maxlength="30" placeholder="ระบุชื่อเล่นของคุณ (เช่น คุณเอ, พี่บอย)" class="fmh-review-name-input" disabled>
+          </div>
+        </div>
+
+        <div id="reviewFormFeedback" class="fmh-review-feedback" role="alert"></div>
+
+        <button type="button" id="submitReviewBtn" onclick="window.sendReviewData()" class="fmh-review-submit-btn">
+          ส่งรีวิวเลย ✨
+        </button>
+      </div>
+
+      <!-- หน้าต่างแสดงผลเมื่อส่งสำเร็จ -->
+      <div id="reviewSuccessView" class="fmh-review-success-box">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #047857; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
+        <h4 style="font-size: 17px; font-weight: 900; color: #140F22; margin: 0 0 6px 0;">ส่งรีวิวเรียบร้อยแล้วค่ะ!</h4>
+        <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px 0;">ขอบคุณที่ร่วมแบ่งปันประสบการณ์นะคะ แอดมินกำลังตรวจสอบความเรียบร้อยก่อนนำขึ้นแสดงผลค่ะ</p>
+        <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #047857 0%, #047857 100%); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
 <script id="ssr-profiles-data">
   window.profilesData = null;
 </script>
 
-<script type="module" src="/main.js?v=v_20261022_20"></script>
+<script type="module" src="/main.js?v=v_20261221_02"></script>
 
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      const CURRENT_SW_VER = 'v_20261022_20';
+      const CURRENT_SW_VER = 'v_20261221_02';
       navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
         .then(function(reg) {
           reg.onupdatefound = function() {

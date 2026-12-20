@@ -464,7 +464,7 @@ export default async (req, context) => {
     const [reviewsListRes, reviewRatingsRes] = await Promise.all([
       supabase
         .from("profile_reviews")
-        .select("id, reviewer_name, rating, title, comment, tags, helpful_count, created_at")
+        .select("id, reviewer_name, rating, title, comment, tags, helpful_count, is_verified_booking, created_at")
         .eq("profile_id", profile.id)
         .eq("status", "approved")
         .order("created_at", { ascending: false })
@@ -939,37 +939,7 @@ export default async (req, context) => {
       ? `${stripHTML(formatZoneLabelText(primaryZone))} ${stripHTML(rawProvinceName)}`
       : `${stripHTML(rawProvinceName)}`;
 
-    const reviewRatingData =
-      ssrReviewCount > 0
-        ? {
-            "@type": "AggregateRating",
-            "ratingValue": String(ssrReviewAvg),
-            "reviewCount": Number(ssrReviewCount),
-            "bestRating": "5",
-            "worstRating": "1"
-          }
-        : undefined;
 
-    const reviewItemsSchema =
-      ssrReviewsList && ssrReviewsList.length > 0
-        ? ssrReviewsList.slice(0, 5).map((r) => ({
-            "@type": "Review",
-            "author": {
-              "@type": "Person",
-              "name": stripHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")
-            },
-            "datePublished": r.created_at
-              ? new Date(r.created_at).toISOString().split("T")[0]
-              : isoUpdatedTime.split("T")[0],
-            "reviewBody": stripHTML(r.comment || "ประทับใจ ตรงปก"),
-            "reviewRating": {
-              "@type": "Rating",
-              "ratingValue": String(Number(r.rating) || 5),
-              "bestRating": "5",
-              "worstRating": "1"
-            }
-          }))
-        : undefined;
 
     const offerNode = {
       "@type": "Offer",
@@ -986,30 +956,15 @@ export default async (req, context) => {
       "url": canonicalUrl
     };
 
-    const serviceProductSchema = {
-      "@type": "Product",
+    const serviceSchema = {
+      "@type": "Service",
       "@id": `${canonicalUrl}#service`,
-      "name": `ไซด์ไลน์ฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
+      "name": `บริการเพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
+      "serviceType": "เพื่อนเที่ยวฟิวแฟน",
       "description": stripHTML(metaDescription),
-      "image": [heroImageLarge],
-      "brand": {
-        "@type": "Brand",
-        "name": CONFIG.BRAND_NAME
-      },
-      "offers": {
-        ...offerNode,
-        "seller": { "@id": `${canonicalUrl}#person` }
-      },
-      ...(reviewRatingData ? {
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": reviewRatingData.ratingValue,
-          "reviewCount": reviewRatingData.reviewCount,
-          "bestRating": "5",
-          "worstRating": "1"
-        }
-      } : {}),
-      ...(reviewItemsSchema && reviewItemsSchema.length > 0 ? { "review": reviewItemsSchema } : {})
+      "provider": { "@id": `${canonicalUrl}#person` },
+      "areaServed": { "@type": "Place", "name": schemaPlaceText },
+      "offers": offerNode
     };
 
     const personSchema = {
@@ -1081,7 +1036,7 @@ export default async (req, context) => {
           "mainEntity": { "@id": `${canonicalUrl}#person` }
         },
         personSchema,
-        serviceProductSchema,
+        serviceSchema,
         {
           "@type": "BreadcrumbList",
           "@id": `${canonicalUrl}#breadcrumb`,
@@ -1194,45 +1149,34 @@ export default async (req, context) => {
     window.gtag = gtag;
 
     (function() {
-      let gtmLoaded = false;
+      let gtmLoaded = false, interactTimer = null, loadTimer = null;
       const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
 
       const loadGTM = function() {
         if (gtmLoaded) return;
         gtmLoaded = true;
-
-        EVENTS.forEach(function(ev) {
-          window.removeEventListener(ev, scheduleGTM);
-        });
-
-        var s = document.createElement('script');
-        s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
-        s.async = true;
-        document.head.appendChild(s);
+        clearTimeout(interactTimer);
+        clearTimeout(loadTimer);
+        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
+        if (!document.querySelector('script[src*="G-PG0QFDWTTG"]')) {
+          var s = document.createElement('script');
+          s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
+          s.async = true;
+          document.head.appendChild(s);
+        }
         gtag('js', new Date());
-        gtag('config', 'G-PG0QFDWTTG', {
-          'send_page_view': true,
-          'cookie_flags': 'SameSite=None;Secure'
-        });
+        gtag('config', 'G-PG0QFDWTTG', { 'send_page_view': true, 'cookie_flags': 'SameSite=None;Secure' });
       };
 
       const scheduleGTM = function() {
-        if (gtmLoaded) return;
-        EVENTS.forEach(function(ev) {
-          window.removeEventListener(ev, scheduleGTM);
-        });
-        setTimeout(loadGTM, 350);
+        if (gtmLoaded || interactTimer) return;
+        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
+        interactTimer = setTimeout(loadGTM, 350);
       };
 
       window.__ensureGtmLoaded = loadGTM;
-
-      EVENTS.forEach(function(ev) {
-        window.addEventListener(ev, scheduleGTM, { once: true, passive: true });
-      });
-
-      window.addEventListener('load', function() {
-        setTimeout(loadGTM, 2200);
-      }, { once: true });
+      EVENTS.forEach(function(ev) { window.addEventListener(ev, scheduleGTM, { once: true, passive: true }); });
+      window.addEventListener('load', function() { if (!gtmLoaded) loadTimer = setTimeout(loadGTM, 2200); }, { once: true });
     })();
   </script>
 </head>
@@ -1478,7 +1422,7 @@ if (!sourcePath) {
                               return `
                       <div style="background: #FAF8FD; border: 1.5px solid rgba(124, 58, 237, 0.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                          <strong style="color: #140F22; font-size: 12.5px;">${escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}</strong>
+                          <strong style="color: #140F22; font-size: 12.5px;">${escapeHTML(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}${r.is_verified_booking ? '<span style="color:#047857;font-size:10.5px;font-weight:800;margin-left:6px;background:#ECFDF5;padding:1px 7px;border-radius:100px;">✓ ยืนยันการนัดพบจริง</span>' : ""}</strong>
                           <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(rStars)}${"☆".repeat(5 - rStars)}</span>
                         </div>
                         ${
@@ -1639,6 +1583,9 @@ ${
       <button type="button" onclick="window.closeReviewModal()" class="sheet-close-btn" aria-label="ปิดหน้าต่างเขียนรีวิว"><i class="fas fa-times" aria-hidden="true"></i></button>
     </div>
     <div id="reviewFormBody" class="fmh-review-modal-body">
+      <div id="reviewVerifiedBanner" style="display: none; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #065F46; border-radius: 12px; padding: 8px 12px; font-size: 11.5px; font-weight: 800; text-align: center;">
+        ✓ ลิงก์ยืนยันการนัดพบจริง — รีวิวนี้จะได้รับป้ายยืนยัน
+      </div>
       <div class="fmh-review-rating-card">
         <div style="font-size: 12.5px; font-weight: 800; color: #1E1B4B;">ความประทับใจโดยรวม</div>
         <div id="reviewStarPicker" class="fmh-review-stars-row" role="radiogroup" aria-label="ให้คะแนน 1 ถึง 5 ดาว">

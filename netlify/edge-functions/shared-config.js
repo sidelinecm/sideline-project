@@ -33,7 +33,7 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20261221_01",
+  ASSET_VERSION: "v_20261221_02",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam"
@@ -533,6 +533,51 @@ export function validateReviewContactLeak(rawText) {
     );
 
   return hasUrl || hasPhone || hasLine;
+}
+
+export function detectReviewAbuse(rawText, rating = 5) {
+  const cleaned = thaiDigitsToAscii(normalizeThai(rawText || ""))
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .toLowerCase();
+  const compact = cleaned.replace(/[\s.\-_*\/\\|,!?:;"'()]+/g, "");
+
+  const hardBanned = [
+    "ไม่ตรงปก", "ตรงข้ามปก", "ไม่ตรงรูป", "ไม่เหมือนในรูป",
+    "ไม่เหมือนรูป", "ไม่เหมือนตัวจริง", "รูปปลอม", "ตัวปลอม",
+    "คนละคน", "แอบอ้าง", "มิจฉาชีพ", "มิจฯ",
+    "หลอกโอน", "โอนก่อน", "เก็บมัดจำ", "เรียกมัดจำ",
+    "ขอมัดจำ", "บิดเงิน", "ต้มตุ๋น", "โดนหลอก"
+  ];
+  for (const phrase of hardBanned) {
+    if (cleaned.includes(phrase) || compact.includes(phrase)) {
+      return `banned_phrase:${phrase}`;
+    }
+  }
+  if (/ตรงปก\s*0\s*%|0\s*%\s*ตรงปก/.test(cleaned) || compact.includes("ตรงปก0%")) {
+    return "banned_phrase:ตรงปก0%";
+  }
+  if (!/(ไม่|ไร้)\s*(?:หลอก|โกง)/.test(cleaned)) {
+    if (cleaned.includes("หลอกลวง") || compact.includes("หลอกลวง") || /(?:^|\s)หลอก(?:\s|$)/.test(cleaned)) {
+      return "banned_phrase:หลอก";
+    }
+    if (cleaned.includes("โกง") || compact.includes("โกง")) {
+      return "banned_phrase:โกง";
+    }
+  }
+  if (/(?:^|\s)มิจ(?:\s|$)/.test(cleaned)) return "banned_phrase:มิจ";
+
+  if ((Number(rating) || 5) >= 4) {
+    const negatives = [
+      "ไม่คุ้ม", "เสียดายเงิน", "เสียความรู้สึก", "ผิดหวัง",
+      "ห่วย", "แย่มาก", "ไม่แนะนำ", "หนีไป", "อย่าหลงเชื่อ", "เสียเวลา"
+    ];
+    for (const neg of negatives) {
+      if (cleaned.includes(neg) || compact.includes(neg)) {
+        return `contradiction_high_rating:${neg}`;
+      }
+    }
+  }
+  return null;
 }
 
 export function sanitizeThaiText(text) {

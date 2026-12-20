@@ -137,6 +137,15 @@ export default async (req) => {
       if (typeof gal === "string") {
         try { gal = JSON.parse(gal); } catch { gal = gal.split(",").map((s) => s.trim()); }
       }
+      let rawTags = p.styleTags || p.style_tags || [];
+      if (typeof rawTags === "string") {
+        try { rawTags = JSON.parse(rawTags); } catch { rawTags = rawTags.split(",").map((s) => s.trim()); }
+      }
+      const normalizedTags = (Array.isArray(rawTags) ? rawTags : [])
+        .map((t) => sanitizeThaiText(String(t || "").replace(/^#+/, "").trim()))
+        .map((t) => (["ฟิลแฟน", "ฟีลแฟน", "ฟิวเเฟน", "gfe"].includes(t.toLowerCase()) ? "ฟิวแฟน" : t))
+        .filter(Boolean)
+        .slice(0, 6);
       return {
         id: p.id,
         slug: getCanonicalProfileSlug(p),
@@ -165,7 +174,7 @@ export default async (req) => {
         availability: p.availability || "รับงาน",
         isfeatured: Boolean(p.isfeatured),
         verified: Boolean(p.verified),
-        styleTags: Array.isArray(p.styleTags) ? p.styleTags.slice(0, 6) : [],
+        styleTags: normalizedTags,
         updated_at: p.updated_at || p.created_at || ""
       };
     });

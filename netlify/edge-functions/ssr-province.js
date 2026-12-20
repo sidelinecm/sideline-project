@@ -23,7 +23,8 @@ import {
   getCanonicalProfileSlug,
   deduplicateAcrossProvinces,
   getNationalPersonKey,
-  safeOptimizeImg
+  safeOptimizeImg,
+  detectReviewAbuse
 } from "./shared-config.js";
 
 const PAGE_CACHE = new Map();
@@ -1471,7 +1472,7 @@ export default async (req, context) => {
       getTemplateHtml(url, isForceRefresh),
       supabase
         .from("profile_reviews")
-        .select("id, rating, comment, reviewer_name, created_at, profiles!inner(id, name, slug, provinceKey, active)")
+        .select("id, rating, comment, reviewer_name, is_verified_booking, created_at, profiles!inner(id, name, slug, provinceKey, active)")
         .eq("status", "approved")
         .eq("profiles.active", true)
         .order("created_at", { ascending: false })
@@ -1800,7 +1801,7 @@ const nationalFeedProfiles = isNational
     }, 0);
     const latestActualIso = latestUpdateMillis > 0 ? new Date(latestUpdateMillis).toISOString() : new Date().toISOString();
     const realProvinceTimeText = latestUpdateMillis > 0 ? getRealTimeAgo(latestUpdateMillis) : "วันนี้";
-    const realFreshnessDate = formatActualDateText(latestActualIso);
+    const dailyFreshnessDate = formatActualDateText(new Date().toISOString());
 
     let metaTitle = "";
     let ssrH1Html = "";
@@ -1841,12 +1842,12 @@ const nationalFeedProfiles = isNational
     const metaDescription = isEnglishHome
       ? `Premium verified escorts and sidelines across Thailand (${totalCount} profiles). 100% real photos, pay directly on arrival, zero advance deposit.`
       : zoneSlug
-        ? `ค้นหาโปรไฟล์ น้องๆ สาวๆ รับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง 100% ตรงปก นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`
+        ? `ค้นหาโปรไฟล์ น้องๆ สาวๆ รับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง 100% ตรงปก นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`
         : isProfilesDirectory
-          ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) คัดกรองตามจังหวัด โซนพื้นที่ และเรทราคา นัดเจอจ่ายหน้างาน 100% [อัปเดต ${realFreshnessDate}]`
+          ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) คัดกรองตามจังหวัด โซนพื้นที่ และเรทราคา นัดเจอจ่ายหน้างาน 100% [อัปเดต ${dailyFreshnessDate}]`
           : isNational
-            ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย (${totalCount} โปรไฟล์อัปเดตสด) รูปจริงตรงปก 100% มีรีวิวผู้ใช้จริง นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำ [อัปเดต ${realFreshnessDate}]`
-          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} ${totalCount > 0 ? `(${totalCount} โปรไฟล์ล่าสุด)` : "คัดกรองตรงปก อัปเดตสดทุกวัน"} รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`;
+            ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย (${totalCount} โปรไฟล์อัปเดตสด) รูปจริงตรงปก 100% มีรีวิวผู้ใช้จริง นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำ [อัปเดต ${dailyFreshnessDate}]`
+          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} ${totalCount > 0 ? `(${totalCount} โปรไฟล์ล่าสุด)` : "คัดกรองตรงปก อัปเดตสดทุกวัน"} รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`;
 
     const cleanMetaDesc = stripHTML(metaDescription);
 
@@ -3008,7 +3009,8 @@ const nationalFeedProfiles = isNational
     // 🟢 5. แสดงรีวิวล่าสุด (UGC) แบบประหยัดพื้นที่ & กรองตรงจังหวัด (ดึงมาจาก Promise.all รอบเดียว)
     let recentReviewsHtml = "";
     try {
-      const allApprovedRevs = Array.isArray(reviewsRes?.data) ? reviewsRes.data : [];
+      const rawApprovedRevs = Array.isArray(reviewsRes?.data) ? reviewsRes.data : [];
+      const allApprovedRevs = rawApprovedRevs.filter((r) => !detectReviewAbuse(r.comment || "", r.rating));
       if (allApprovedRevs.length > 0) {
         let revData = [];
         if (!isNational && provinceSlug && provinceSlug !== "national") {
@@ -3040,7 +3042,7 @@ const nationalFeedProfiles = isNational
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #475569; font-weight: 700; margin-top: 2px;">
                   <span>โดย ${reviewerName}</span>
-                  <span style="color: #047857; font-weight: 900; background: #ECFDF5; padding: 1px 6px; border-radius: 4px;">✓ จ่ายหน้างาน</span>
+                  <span style="color: #047857; font-weight: 900; background: #ECFDF5; padding: 1px 6px; border-radius: 4px;">${r.is_verified_booking ? "✓ ยืนยันการนัดพบจริง" : "✓ จ่ายหน้างาน"}</span>
                 </div>
               </div>
             `;
@@ -3189,8 +3191,17 @@ const nationalFeedProfiles = isNational
         ...extraClientProfiles.slice(0, Math.max(0, 50 - priorityClientProfiles.length))
       ];
     } else {
-      // หน้าต่างจังหวัดจำกัดสูงสุด 60 คนแรก เพื่อให้ HTML ไม่เกิน 200KB ส่วนที่เหลือ Client โหลดผ่าน API
-      initialClientProfiles = clientProfilesData.slice(0, 28);
+      const MAX_PROVINCE_JSON_BYTES = 95 * 1024;
+      const picked = [];
+      let approxBytes = 2;
+      for (let idx = 0; idx < clientProfilesData.length && idx < 100; idx++) {
+        const item = clientProfilesData[idx];
+        const itemLen = JSON.stringify(item).length + 1;
+        if (picked.length >= 28 && approxBytes + itemLen > MAX_PROVINCE_JSON_BYTES) break;
+        picked.push(item);
+        approxBytes += itemLen;
+      }
+      initialClientProfiles = picked;
     }
 
     const seenProvOpts = new Set();
@@ -3329,7 +3340,7 @@ const nationalFeedProfiles = isNational
       "Netlify-CDN-Cache-Control": allowEdgeCache ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-Vary": "query=page|refresh",
       "X-Edge-Rev": "20261221-4",
-      "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
+      "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}-${dailyFreshnessDate}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
 

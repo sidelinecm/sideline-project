@@ -1154,7 +1154,7 @@ if (activeProvince !== "all" && activeProvince !== "national") {
       }
       results = results.filter(p => {
         const loc = (p.location || "").toLowerCase();
-        const desc = (p.description || "").toLowerCase();
+        const desc = (p.description || "").replace(/(?:ไม่รับ|งด|ไม่ไป|ไม่สะดวก|ย้ายมาจาก)[^\n,.]*/gi, "").toLowerCase();
         const rawTags = Array.isArray(p.styleTags) ? p.styleTags : (Array.isArray(p.style_tags) ? p.style_tags : []);
         const tags = rawTags.join(" ").toLowerCase();
         const combined = `${loc} ${desc} ${tags}`;
@@ -3562,6 +3562,12 @@ function initDockAutoHide() {
           if (popover) popover.style.display = "none";
           if (applyFilterBtn) {
             applyFilterBtn.click();
+          } else if (typeof window.__hydrateRemainingProfiles === "function") {
+            window.__hydrateRemainingProfiles().then(() => {
+              toggleSearchDrawer(false);
+              executeFilterAndRender(true);
+              scrollToProfilesArea();
+            });
           } else {
             toggleSearchDrawer(false);
             executeFilterAndRender(true);
@@ -3588,7 +3594,9 @@ function initDockAutoHide() {
 
       domCache.searchInput.addEventListener("focus", () => {
         if (typeof window.__hydrateRemainingProfiles === "function") {
-          window.__hydrateRemainingProfiles();
+          window.__hydrateRemainingProfiles().then(() => {
+            if (document.activeElement === domCache.searchInput) showSearchSuggestions(domCache.searchInput.value);
+          });
         }
         showSearchSuggestions(domCache.searchInput.value);
       });
@@ -3596,7 +3604,7 @@ function initDockAutoHide() {
 
     const clearSearchBtn = document.getElementById("clear-search-btn");
     if (clearSearchBtn) {
-      clearSearchBtn.addEventListener("click", () => {
+      clearSearchBtn.addEventListener("click", async () => {
         if (domCache.searchInput) {
           domCache.searchInput.value = "";
           domCache.searchInput.focus();
@@ -3604,6 +3612,7 @@ function initDockAutoHide() {
         clearSearchBtn.style.display = "none";
         const popover = document.getElementById("search-suggestions");
         if (popover) popover.style.display = "none";
+        if (typeof window.__hydrateRemainingProfiles === "function") await window.__hydrateRemainingProfiles();
         executeFilterAndRender(true);
       });
     }
@@ -3977,13 +3986,21 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
                   }
                   ensureAllProfilesNormalized();
                   window.__hydrateDone = true;
+                } else {
+                  window.__hydratePromise = null;
                 }
               } catch (_) {
-                window.__hydratePromise = null; // ปลดล็อกให้ลองดึงใหม่ได้เมื่อผู้ใช้พิมพ์ค้นหาอีกครั้ง
+                window.__hydratePromise = null;
               }
             })();
             return window.__hydratePromise;
           };
+
+          if (window.isTruncatedClientData) {
+            const prewarm = () => setTimeout(() => { window.__hydrateRemainingProfiles?.(); }, 1800);
+            if ("requestIdleCallback" in window) requestIdleCallback(prewarm, { timeout: 3500 });
+            else setTimeout(prewarm, 2000);
+          }
 
           return true;
         }
@@ -4521,6 +4538,47 @@ document.addEventListener("error", function (e) {
 // ==========================================================================
 window.__currentReviewProfileId = null;
 window.__lastReviewTriggerEl = null;
+window.__fmhBookingToken = "";
+
+(function captureBookingReviewToken() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const tok = (params.get("review_token") || params.get("token") || "").trim();
+    const storeKey = `fmh_review_token:${window.location.pathname}`;
+    if (tok) {
+      window.__fmhBookingToken = tok;
+      try { sessionStorage.setItem(storeKey, tok); } catch (_) {}
+      params.delete("review_token");
+      params.delete("token");
+      const cleanQ = params.toString();
+      history.replaceState(null, "", `${window.location.pathname}${cleanQ ? `?${cleanQ}` : ""}${window.location.hash || ""}`);
+      window.addEventListener("DOMContentLoaded", () => {
+        const openBtn = document.querySelector('[data-action="open-review-modal"]');
+        if (openBtn && typeof window.openWriteReviewModal === "function") {
+          setTimeout(() => window.openWriteReviewModal(openBtn.dataset.profileId, openBtn.dataset.profileName), 450);
+        }
+      }, { once: true });
+    } else {
+      const saved = sessionStorage.getItem(storeKey) || "";
+      if (saved) window.__fmhBookingToken = saved;
+    }
+  } catch (_) {}
+})();
+
+function getFmhDeviceFingerprint() {
+  try {
+    let uid = localStorage.getItem("fmh_client_uid");
+    if (!uid) {
+      uid = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem("fmh_client_uid", uid);
+    }
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const scr = `${screen?.width || 0}x${screen?.height || 0}x${screen?.colorDepth || 0}`;
+    return `${uid}|${scr}|${tz}|${navigator.language || ""}|${navigator.platform || ""}`.slice(0, 128);
+  } catch (_) { return ""; }
+}
 
 const REVIEW_MOOD_LABELS = {
   1: "ไม่ประทับใจ 😕",
@@ -4602,6 +4660,8 @@ window.openWriteReviewModal = function(profileId, profileName) {
   if (nameInput) nameInput.value = "";
   window.syncReviewAnonState();
   showReviewFeedback("");
+  const verifiedBanner = document.getElementById("reviewVerifiedBanner");
+  if (verifiedBanner) verifiedBanner.style.display = window.__fmhBookingToken ? "block" : "none";
 
   document.querySelectorAll("#reviewTagsPicker .rev-tag-pill").forEach((btn, i) => {
     const defActive = i < 2;
@@ -4708,7 +4768,11 @@ window.sendReviewData = async function() {
       const apiRes = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileId, rating, title: "รีวิวความประทับใจ", comment, isAnon, name, tags })
+        body: JSON.stringify({
+          profileId, rating, title: "รีวิวความประทับใจ", comment, isAnon, name, tags,
+          deviceFingerprint: getFmhDeviceFingerprint(),
+          bookingToken: window.__fmhBookingToken || ""
+        })
       });
 
       if (apiRes.ok) {
@@ -4725,6 +4789,8 @@ window.sendReviewData = async function() {
       throw new Error(errMsg);
     }
 
+    window.__fmhBookingToken = "";
+    try { sessionStorage.removeItem(`fmh_review_token:${window.location.pathname}`); } catch (_) {}
     const formBody = document.getElementById("reviewFormBody");
     const successView = document.getElementById("reviewSuccessView");
     if (formBody) formBody.style.display = "none";
@@ -4777,7 +4843,7 @@ function renderReviewCardsHtml(reviews) {
     return `
       <div style="background: #FAF8FD; border: 1px solid rgba(124, 58, 237, 0.1); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-          <strong style="color: #140F22; font-size: 12.5px;">${esc(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}</strong>
+          <strong style="color: #140F22; font-size: 12.5px;">${esc(r.reviewer_name || "ผู้ใช้ไม่ประสงค์ออกนาม")}${r.is_verified_booking ? '<span style="color:#047857;font-size:10.5px;font-weight:800;margin-left:6px;background:#ECFDF5;padding:1px 7px;border-radius:100px;">✓ ยืนยันการนัดพบจริง</span>' : ""}</strong>
           <span style="color: #F59E0B; font-size: 11px; letter-spacing: 1px;">${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}</span>
         </div>
         ${tagList.length ? `
@@ -4837,7 +4903,7 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
       totalCount = Number(apiData?.count ?? reviews.length) || 0;
       avgScore = apiData?.avg || "5.0";
     } else {
-      const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews?profile_id=eq.${encodeURIComponent(profileId)}&status=eq.approved&select=id,reviewer_name,rating,title,comment,tags,helpful_count,created_at&order=created_at.desc&limit=10`, {
+      const res = await fetch(`${SUPABASE_REST_URL}/profile_reviews?profile_id=eq.${encodeURIComponent(profileId)}&status=eq.approved&select=id,reviewer_name,rating,title,comment,tags,helpful_count,is_verified_booking,created_at&order=created_at.desc&limit=10`, {
         headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
       });
       reviews = res.ok ? await res.json() : [];
