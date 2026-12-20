@@ -1126,7 +1126,7 @@ export default async (req, context) => {
           "Location": destUrl,
           "Cache-Control": "no-store",
           "Netlify-CDN-Cache-Control": "no-store",
-          "X-Edge-Rev": "20261221-2"
+          "X-Edge-Rev": "20261221-3"
         }
       });
     
@@ -1846,7 +1846,7 @@ const nationalFeedProfiles = isNational
           ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) คัดกรองตามจังหวัด โซนพื้นที่ และเรทราคา นัดเจอจ่ายหน้างาน 100% [อัปเดต ${realFreshnessDate}]`
           : isNational
             ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย (${totalCount} โปรไฟล์อัปเดตสด) รูปจริงตรงปก 100% มีรีวิวผู้ใช้จริง นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำ [อัปเดต ${realFreshnessDate}]`
-          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} (${totalCount} โปรไฟล์ล่าสุด) รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`;
+          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} ${totalCount > 0 ? `(${totalCount} โปรไฟล์ล่าสุด)` : "คัดกรองตรงปก อัปเดตสดทุกวัน"} รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${realFreshnessDate}]`;
 
     const cleanMetaDesc = stripHTML(metaDescription);
 
@@ -3332,7 +3332,7 @@ const nationalFeedProfiles = isNational
       "Cache-Control": allowEdgeCache ? `public, max-age=0, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-CDN-Cache-Control": allowEdgeCache ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-Vary": "query=page|refresh",
-      "X-Edge-Rev": "20261221-2",
+      "X-Edge-Rev": "20261221-3",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
