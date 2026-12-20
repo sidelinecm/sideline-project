@@ -3340,7 +3340,7 @@ const nationalFeedProfiles = isNational
       "Netlify-CDN-Cache-Control": allowEdgeCache ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-Vary": "query=page|refresh",
       "X-Edge-Rev": "20261221-4",
-      "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}-${dailyFreshnessDate}"`,
+      "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}-${new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
 
