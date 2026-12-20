@@ -3,16 +3,6 @@
 /profiles  page=1              /profiles            301!
 /profiles  page=01             /profiles            301!
 # ========================================================
-/profiles  province=chiangrai  /location/chiangrai  301!
-/profiles  province=lampang    /location/lampang    301!
-/profiles  province=khon-kaen  /location/khon-kaen  301!
-/profiles  province=khonkaen   /location/khon-kaen  301!
-/profiles  province=khon_kaen  /location/khon-kaen  301!
-/profiles  province=chiangmai  /location/chiangmai  301!
-/profiles  province=chiang_mai /location/chiangmai  301!
-/profiles  province=chiang-mai /location/chiangmai  301!
-/profiles  province=udonthani  /location/udonthani  301!
-/profiles  province=phuket     /location/phuket     301!
 
 # ดัก .html เข้ามา (ใช้ 301 ธรรมดา ห้ามมี ! เพื่อไม่ให้วนลูป)
 /profiles.html  province=chiangrai  /location/chiangrai  301
@@ -27,16 +17,6 @@
 /profiles.html  province=phuket     /location/phuket     301
 /profiles.html                      /profiles            301
 
-/  province=chiangrai  /location/chiangrai  301!
-/  province=lampang    /location/lampang    301!
-/  province=khon-kaen  /location/khon-kaen  301!
-/  province=khonkaen   /location/khon-kaen  301!
-/  province=khon_kaen  /location/khon-kaen  301!
-/  province=chiangmai  /location/chiangmai  301!
-/  province=chiang_mai /location/chiangmai  301!
-/  province=chiang-mai /location/chiangmai  301!
-/  province=udonthani  /location/udonthani  301!
-/  province=phuket     /location/phuket     301!
 
 # ========================================================
 # 2. หน้าพิกัดและพื้นที่บริการเก่า (ASCII + URL-Encoded Thai)
@@ -279,30 +259,6 @@
 /contact.html                    /about                              301
 
 # === กฎเพิ่มอัตโนมัติ: จังหวัดที่กู้คืน & คำไทยสะกดถูกจาก GSC ===
-/profiles  province=lamphun  /location/lamphun  301!
-/profiles  province=bangkok  /location/bangkok  301!
-/profiles  province=ayutthaya  /location/ayutthaya  301!
-/profiles  province=phra-nakhon-si-ayutthaya  /location/ayutthaya  301!
-/profiles  province=suratthani  /location/suratthani  301!
-/profiles  province=surat-thani  /location/suratthani  301!
-/profiles  province=samui  /location/suratthani  301!
-/profiles  province=chonburi  /location/chonburi  301!
-/profiles  province=pattaya  /location/chonburi  301!
-/profiles  province=korat  /location/korat  301!
-/profiles  province=songkhla  /location/songkhla  301!
-/profiles  province=phitsanulok  /location/phitsanulok  301!
-/  province=lamphun  /location/lamphun  301!
-/  province=bangkok  /location/bangkok  301!
-/  province=ayutthaya  /location/ayutthaya  301!
-/  province=phra-nakhon-si-ayutthaya  /location/ayutthaya  301!
-/  province=suratthani  /location/suratthani  301!
-/  province=surat-thani  /location/suratthani  301!
-/  province=samui  /location/suratthani  301!
-/  province=chonburi  /location/chonburi  301!
-/  province=pattaya  /location/chonburi  301!
-/  province=korat  /location/korat  301!
-/  province=songkhla  /location/songkhla  301!
-/  province=phitsanulok  /location/phitsanulok  301!
 /location/lampang/%E0%B8%AA%E0%B8%9A%E0%B8%95%E0%B8%B8%E0%B9%8B%E0%B8%A2  /location/lampang/mueang-lampang  301!
 /location/lampang/%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B9%80%E0%B8%A7%E0%B8%B5%E0%B8%A2%E0%B8%87  /location/lampang/mueang-lampang  301!
 /location/chiangrai/%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B8%81%E0%B8%81  /location/chiangrai/mueang-chiangrai  301!

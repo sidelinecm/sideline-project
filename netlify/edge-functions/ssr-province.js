@@ -1126,7 +1126,7 @@ export default async (req, context) => {
           "Location": destUrl,
           "Cache-Control": "no-store",
           "Netlify-CDN-Cache-Control": "no-store",
-          "X-Edge-Rev": "20261221-1"
+          "X-Edge-Rev": "20261221-2"
         }
       });
     
@@ -1145,7 +1145,7 @@ export default async (req, context) => {
         korat: "korat", songkhla: "songkhla", phitsanulok: "phitsanulok"
       };
       if (provQueryMap[provQuery]) {
-        return cleanRedirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 301);
+        return cleanRedirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 308);
       }
       const pageParam = url.searchParams.get("page"); 
       if (pageParam !== null && /^0*1$/.test(pageParam.trim())) { 
@@ -1153,7 +1153,7 @@ export default async (req, context) => {
         cleanParams.delete("page"); 
         const remainingQuery = cleanParams.toString(); 
         const destination = remainingQuery ? `/profiles?${remainingQuery}` : `/profiles`; 
-        return cleanRedirect(`${redirectOrigin}${destination}`, 301); 
+        return cleanRedirect(`${redirectOrigin}${destination}`, 308); 
       } 
     }
 
@@ -1307,12 +1307,15 @@ export default async (req, context) => {
     if (qProvince) {
       const normProv = normalizeProvKey(qProvince);
       if (!normProv || normProv === "all" || normProv === "national") {
-        return cleanRedirect(`${redirectOrigin}/`, 301);
+        if (cleanPath !== "/") return cleanRedirect(`${redirectOrigin}/`, 308);
+      } else {
+        const targetPath = rawZoneQuery
+          ? getZoneRedirectTarget(normProv, rawZoneQuery)
+          : `/location/${encodeURIComponent(normProv)}`;
+        if (targetPath !== cleanPath) {
+          return cleanRedirect(`${redirectOrigin}${targetPath}`, 308);
+        }
       }
-      const targetPath = rawZoneQuery
-        ? getZoneRedirectTarget(normProv, rawZoneQuery)
-        : `/location/${encodeURIComponent(normProv)}`;
-      return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
     
@@ -1321,14 +1324,18 @@ export default async (req, context) => {
       const targetPath = segments[2]
         ? getZoneRedirectTarget(normProv, segments[2])
         : `/location/${encodeURIComponent(normProv)}`;
-      return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
+      if (targetPath !== cleanPath) {
+        return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
+      }
     }
 
     // 2.2 มี ?zone= บน /location/จังหวัด -> 301 ไป /location/จังหวัด/โซน
     if (rawZoneQuery && segments[0] === "location" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
       const targetPath = getZoneRedirectTarget(normProv, rawZoneQuery);
-      return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
+      if (targetPath !== cleanPath) {
+        return cleanRedirect(`${redirectOrigin}${targetPath}`, 308);
+      }
     }
 
     // ========================================================
@@ -3319,13 +3326,13 @@ const nationalFeedProfiles = isNational
 
         // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
     const hasActiveList = isNational ? nationalFeedProfiles.length > 0 : profilesList.length > 0;
-    const allowEdgeCache = !isForceRefresh && shouldIndex;
+    const allowEdgeCache = !isForceRefresh && shouldIndex && !url.searchParams.has("province") && !url.searchParams.has("zone");
     const cdnTtl = hasActiveList ? 86400 : 1800;
     const responseHeaders = buildHtmlHeaders({
       "Cache-Control": allowEdgeCache ? `public, max-age=0, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-CDN-Cache-Control": allowEdgeCache ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-Vary": "query=page|refresh",
-      "X-Edge-Rev": "20261221-1",
+      "X-Edge-Rev": "20261221-2",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
