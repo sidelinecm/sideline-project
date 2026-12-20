@@ -157,28 +157,6 @@
 # ========================================================
 # 2.7 จังหวัดที่ยัง 0 โปรไฟล์ (ใช้ 302 ชั่วคราว)
 # ========================================================
-/location/lamphun                     /locations  302!
-/location/lamphun/*                   /locations  302!
-/location/suratthani                  /locations  302!
-/location/suratthani/*                /locations  302!
-/location/surat-thani                 /locations  302!
-/location/surat-thani/*               /locations  302!
-/location/bangkok                     /locations  302!
-/location/bangkok/*                   /locations  302!
-/location/chonburi                    /locations  302!
-/location/chonburi/*                  /locations  302!
-/location/pattaya                     /locations  302!
-/location/pattaya/*                   /locations  302!
-/location/phitsanulok                 /locations  302!
-/location/phitsanulok/*               /locations  302!
-/location/ayutthaya                   /locations  302!
-/location/ayutthaya/*                 /locations  302!
-/location/phra-nakhon-si-ayutthaya    /locations  302!
-/location/phra-nakhon-si-ayutthaya/*  /locations  302!
-/location/korat                       /locations  302!
-/location/korat/*                     /locations  302!
-/location/songkhla                    /locations  302!
-/location/songkhla/*                  /locations  302!
 
 # ========================================================
 # 3. รายชื่อโปรไฟล์น้องๆ (Slug เก่า + ภาษาไทย + ถอดเสียงรุ่นแรก)
@@ -254,9 +232,7 @@
 /sideline/%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%81%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1    /location/chiangmai/santitham    301!
 /sideline/%E0%B8%81%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1    /location/chiangmai/santitham    301!
 /sideline/%E0%B8%A1%E0%B8%B0%E0%B8%99%E0%B8%B2%E0%B8%A7-%E0%B9%80%E0%B8%9C%E0%B8%A5%E0%B8%B7%E0%B8%AD    /sideline/model-75    301!
-/sideline/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B8%99%E0%B8%B4%E0%B8%A1%E0%B8%A1%E0%B8%B2%E0%B8%99    /sideline/model-26    301!
 /sideline/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B9%83%E0%B8%99%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-26    301!
-/sideline/%E0%B8%9A%E0%B8%B5%E0%B8%9A%E0%B8%B5-%E0%B9%83%E0%B8%99%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-54    301!
 /sideline/%E0%B8%9A%E0%B8%B5%E0%B8%9A%E0%B8%B5-%E0%B9%83%E0%B8%99%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-54    301!
 /sideline/%E0%B8%AB%E0%B8%A7%E0%B8%B2%E0%B8%99-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B8%A1%E0%B8%B7%E0%B8%AD    /sideline/model-80    301!
 /sideline/%E0%B8%AB%E0%B8%A7%E0%B8%B2%E0%B8%99-%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95  /sideline/model-80  301!
@@ -301,3 +277,52 @@
 /contact                         /about                              301!
 /contact/                        /about                              301!
 /contact.html                    /about                              301
+
+# === กฎเพิ่มอัตโนมัติ: จังหวัดที่กู้คืน & คำไทยสะกดถูกจาก GSC ===
+/profiles  province=lamphun  /location/lamphun  301!
+/profiles  province=bangkok  /location/bangkok  301!
+/profiles  province=ayutthaya  /location/ayutthaya  301!
+/profiles  province=phra-nakhon-si-ayutthaya  /location/ayutthaya  301!
+/profiles  province=suratthani  /location/suratthani  301!
+/profiles  province=surat-thani  /location/suratthani  301!
+/profiles  province=samui  /location/suratthani  301!
+/profiles  province=chonburi  /location/chonburi  301!
+/profiles  province=pattaya  /location/chonburi  301!
+/profiles  province=korat  /location/korat  301!
+/profiles  province=songkhla  /location/songkhla  301!
+/profiles  province=phitsanulok  /location/phitsanulok  301!
+/  province=lamphun  /location/lamphun  301!
+/  province=bangkok  /location/bangkok  301!
+/  province=ayutthaya  /location/ayutthaya  301!
+/  province=phra-nakhon-si-ayutthaya  /location/ayutthaya  301!
+/  province=suratthani  /location/suratthani  301!
+/  province=surat-thani  /location/suratthani  301!
+/  province=samui  /location/suratthani  301!
+/  province=chonburi  /location/chonburi  301!
+/  province=pattaya  /location/chonburi  301!
+/  province=korat  /location/korat  301!
+/  province=songkhla  /location/songkhla  301!
+/  province=phitsanulok  /location/phitsanulok  301!
+/location/lampang/%E0%B8%AA%E0%B8%9A%E0%B8%95%E0%B8%B8%E0%B9%8B%E0%B8%A2  /location/lampang/mueang-lampang  301!
+/location/lampang/%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B9%80%E0%B8%A7%E0%B8%B5%E0%B8%A2%E0%B8%87  /location/lampang/mueang-lampang  301!
+/location/chiangrai/%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B8%81%E0%B8%81  /location/chiangrai/mueang-chiangrai  301!
+/location/chiangrai/%E0%B9%80%E0%B8%94%E0%B9%88%E0%B8%99%E0%B8%AB%E0%B9%89%E0%B8%B2  /location/chiangrai/mueang-chiangrai  301!
+/location/udonthani/%E0%B8%95%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B8%A3%E0%B8%B1%E0%B8%87%E0%B8%A9%E0%B8%B4%E0%B8%93%E0%B8%B2  /location/udonthani/mueang-udon  301!
+/location/udonthani/%E0%B9%82%E0%B8%9E%E0%B8%A8%E0%B8%A3%E0%B8%B5  /location/udonthani/mueang-udon  301!
+/location/udonthani/%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%88%E0%B8%B2%E0%B8%99  /location/udonthani/mueang-udon  301!
+/sideline/%E0%B9%80%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B8%A3%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-50  301!
+/sideline/%E0%B8%82%E0%B8%99%E0%B8%A1%E0%B8%88%E0%B8%B5%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-34  301!
+/sideline/%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%AD%E0%B8%B4%E0%B8%87-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87  /sideline/model-45  301!
+/sideline/%E0%B8%81%E0%B8%B4%E0%B9%8A%E0%B8%9F-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-30  301!
+/sideline/%E0%B8%9F%E0%B8%B4%E0%B8%A5%E0%B9%8C%E0%B8%A1-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /location/udonthani/mueang-udon  301!
+/sideline/%E0%B9%80%E0%B8%9F%E0%B8%A2%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-47  301!
+/sideline/%E0%B9%82%E0%B8%A1%E0%B8%AD%E0%B8%B2%E0%B8%A3%E0%B9%8C-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-23  301!
+/sideline/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%82%E0%B8%A7%E0%B8%B1%E0%B8%8D-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-26  301!
+/sideline/%E0%B8%9A%E0%B8%B5%E0%B8%9A%E0%B8%B5-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-54  301!
+/sideline/%E0%B9%81%E0%B8%95%E0%B8%87%E0%B8%81%E0%B8%A7%E0%B8%B2-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-66  301!
+/sideline/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B9%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /sideline/model-13  301!
+/sideline/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B9%E0%B8%99-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-13  301!
+/sideline/%E0%B9%80%E0%B8%9A%E0%B8%9A%E0%B8%B5%E0%B9%8B-%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-12  301!
+/sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-19  301!
+/sideline/%E0%B8%A3%E0%B8%B4%E0%B8%95%E0%B9%89%E0%B8%B2  /sideline/rita-128  301!
+/sideline/%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B8%AA%E0%B9%8C%E0%B8%81%E0%B8%B5%E0%B9%89-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /locations  301!

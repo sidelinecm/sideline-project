@@ -1119,19 +1119,33 @@ export default async (req, context) => {
     const primaryDomain = CONFIG.PRIMARY_DOMAIN;
     const isLocal = isLocalOrPreviewHost(url.hostname);
     const redirectOrigin = isLocal ? url.origin : primaryDomain;
+    const cleanRedirect = (destUrl, status = 301) =>
+      new Response(null, {
+        status,
+        headers: {
+          "Location": destUrl,
+          "Cache-Control": "no-store",
+          "Netlify-CDN-Cache-Control": "no-store",
+          "X-Edge-Rev": "20261221-1"
+        }
+      });
     
    
     const reqPath = url.pathname.replace(/\/+$/, "").toLowerCase(); 
     if (reqPath === "/profiles") { 
       const provQuery = (url.searchParams.get("province") || "").trim().toLowerCase();
       const provQueryMap = {
-        chiangrai: "chiangrai", lampang: "lampang",
+        chiangrai: "chiangrai", lampang: "lampang", lamphun: "lamphun",
         "khon-kaen": "khon-kaen", khonkaen: "khon-kaen", khon_kaen: "khon-kaen",
         chiangmai: "chiangmai", chiang_mai: "chiangmai", "chiang-mai": "chiangmai",
-        udonthani: "udonthani", phuket: "phuket"
+        udonthani: "udonthani", phuket: "phuket", bangkok: "bangkok",
+        ayutthaya: "ayutthaya", "phra-nakhon-si-ayutthaya": "ayutthaya",
+        suratthani: "suratthani", "surat-thani": "suratthani", samui: "suratthani",
+        chonburi: "chonburi", pattaya: "chonburi",
+        korat: "korat", songkhla: "songkhla", phitsanulok: "phitsanulok"
       };
       if (provQueryMap[provQuery]) {
-        return Response.redirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 301);
+        return cleanRedirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 301);
       }
       const pageParam = url.searchParams.get("page"); 
       if (pageParam !== null && /^0*1$/.test(pageParam.trim())) { 
@@ -1139,7 +1153,7 @@ export default async (req, context) => {
         cleanParams.delete("page"); 
         const remainingQuery = cleanParams.toString(); 
         const destination = remainingQuery ? `/profiles?${remainingQuery}` : `/profiles`; 
-        return Response.redirect(`${redirectOrigin}${destination}`, 301); 
+        return cleanRedirect(`${redirectOrigin}${destination}`, 301); 
       } 
     }
 
@@ -1240,10 +1254,10 @@ export default async (req, context) => {
     } catch (_) {}
 
     if (cleanPath === "/index.html") {
-      return Response.redirect(`${redirectOrigin}/`, 301);
+      return cleanRedirect(`${redirectOrigin}/`, 301);
     }
     if (cleanPath === "/editorial") {
-      return Response.redirect(`${redirectOrigin}/blog`, 301);
+      return cleanRedirect(`${redirectOrigin}/blog`, 301);
     }
 
     const LEGACY_EXACT_REDIRECTS = {
@@ -1264,11 +1278,11 @@ export default async (req, context) => {
     // 1. ดักหน้า Legacy URL แบบตรงตัว (Exact Redirects)
     // ========================================================
     if (LEGACY_EXACT_REDIRECTS[decodedPath]) {
-      return Response.redirect(`${redirectOrigin}${LEGACY_EXACT_REDIRECTS[decodedPath]}`, 301);
+      return cleanRedirect(`${redirectOrigin}${LEGACY_EXACT_REDIRECTS[decodedPath]}`, 301);
     }
 
     if (decodedPath.startsWith("/location/ubon-ratchathani/")) {
-      return Response.redirect(`${redirectOrigin}/locations`, 301);
+      return cleanRedirect(`${redirectOrigin}/locations`, 301);
     }
 
     // ตัวช่วยคำนวณปลายทางโซนให้จบในต่อเดียว (เช็กทั้ง deprecated และ redirectTo)
@@ -1293,12 +1307,12 @@ export default async (req, context) => {
     if (qProvince) {
       const normProv = normalizeProvKey(qProvince);
       if (!normProv || normProv === "all" || normProv === "national") {
-        return Response.redirect(`${redirectOrigin}/`, 301);
+        return cleanRedirect(`${redirectOrigin}/`, 301);
       }
       const targetPath = rawZoneQuery
         ? getZoneRedirectTarget(normProv, rawZoneQuery)
         : `/location/${encodeURIComponent(normProv)}`;
-      return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
+      return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
     
@@ -1307,14 +1321,14 @@ export default async (req, context) => {
       const targetPath = segments[2]
         ? getZoneRedirectTarget(normProv, segments[2])
         : `/location/${encodeURIComponent(normProv)}`;
-      return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
+      return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
     // 2.2 มี ?zone= บน /location/จังหวัด -> 301 ไป /location/จังหวัด/โซน
     if (rawZoneQuery && segments[0] === "location" && segments[1]) {
       const normProv = normalizeProvKey(segments[1]);
       const targetPath = getZoneRedirectTarget(normProv, rawZoneQuery);
-      return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
+      return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
     }
 
     // ========================================================
@@ -1328,10 +1342,10 @@ export default async (req, context) => {
         const { zone, isLegacy } = resolveZone(normProv, cleanZoneRaw);
         if (zone && zone.deprecated) {
           const targetPath = zone.redirectTo ? `/location/${normProv}/${zone.redirectTo}` : `/location/${normProv}`;
-          return Response.redirect(`${redirectOrigin}${targetPath}`, 301);
+          return cleanRedirect(`${redirectOrigin}${targetPath}`, 301);
         }
         if (zone && (isLegacy || normProv !== rawProv)) {
-          return Response.redirect(`${redirectOrigin}/location/${normProv}/${zone.slug}`, 301);
+          return cleanRedirect(`${redirectOrigin}/location/${normProv}/${zone.slug}`, 301);
         }
         if (!zone) {
           return new Response("404 Not Found", {
@@ -1344,7 +1358,7 @@ export default async (req, context) => {
           });
         }
       } else if (normProv !== rawProv) {
-        return Response.redirect(`${redirectOrigin}/location/${encodeURIComponent(normProv)}`, 301);
+        return cleanRedirect(`${redirectOrigin}/location/${encodeURIComponent(normProv)}`, 301);
       }
     }
 
@@ -1359,7 +1373,7 @@ export default async (req, context) => {
         safeParams.delete("page");
       }
       const q = safeParams.toString();
-      return Response.redirect(`${redirectOrigin}${reqPath}${q ? `?${q}` : ""}`, 301);
+      return cleanRedirect(`${redirectOrigin}${reqPath}${q ? `?${q}` : ""}`, 301);
     }
     
     // ========================================================
@@ -1514,17 +1528,20 @@ export default async (req, context) => {
       deduplicatedProfiles.push(p);
     }
 
-    const currentProvName = isNational ? "ทั่วไทย" : provinceData?.nameThai || "เชียงใหม่";
+    const currentProvName = isNational ? "ทั่วไทย" : (provinceData?.nameThai || PROVINCE_NAME_MAP[provinceSlug] || "เชียงใหม่");
     let provinceProfiles = deduplicatedProfiles;
 
     if (!isNational && provinceSlug !== "national") {
+      if (!PROVINCE_NAME_MAP[provinceSlug] && !provinceData) {
+        return new Response("404 Not Found", {
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" }
+        });
+      }
       provinceProfiles = deduplicatedProfiles.filter((p) => {
         const pKey = (p.provinceKey || "").toLowerCase();
         return provinceKeyVariants.includes(pKey);
       });
-      if (provinceProfiles.length === 0) {
-        return Response.redirect(`${redirectOrigin}/locations`, 302);
-      }
     }
 
     function getZoneRelevanceScore(p, targetZoneOrObj) {
@@ -1581,9 +1598,7 @@ export default async (req, context) => {
       });
       profilesList = matchedZoneProfiles;
 
-      if (profilesList.length === 0) {
-        return Response.redirect(`${redirectOrigin}/location/${provinceSlug}`, 302);
-      }
+      // Keep 200 OK for valid active zones even when profilesList.length === 0
     }
 
     let hotSwiperCardsHtml = "";
@@ -2498,12 +2513,29 @@ const nationalFeedProfiles = isNational
     if (!finalHtml) return await context.next();
 
         
-    const minRequired = 1;
+    const INDEX_KEEP_ZONES = new Set([
+      "phuket:patong", "phuket:rawai", "phuket:kamala", "phuket:bangtao", "phuket:chalong", "phuket:karon", "phuket:kata", "phuket:kathu", "phuket:mueang-phuket",
+      "chiangmai:nimman", "chiangmai:jedyod", "chiangmai:santitham", "chiangmai:changphueak", "chiangmai:cmu", "chiangmai:kumueang", "chiangmai:maejo", "chiangmai:payap", "chiangmai:maerim", "chiangmai:hangdong",
+      "khon-kaen:kangsadan", "khon-kaen:kku", "khon-kaen:central-khonkaen", "khon-kaen:buengkaennakhon", "khon-kaen:mueang-khonkaen", "khon-kaen:m-phak",
+      "chiangrai:baandu", "chiangrai:mfu", "chiangrai:mueang-chiangrai",
+      "udonthani:mueang-udon", "udonthani:udtown", "udonthani:nongprajak", "udonthani:central-udon",
+      "lampang:mueang-lampang",
+      "bangkok:sukhumvit", "bangkok:ratchada", "bangkok:huaikhwang", "bangkok:ladprao", "bangkok:thonglor", "bangkok:ekkamai", "bangkok:sathorn", "bangkok:silom", "bangkok:bangna", "bangkok:ramintra", "bangkok:rama9", "bangkok:ari",
+      "suratthani:mueang-surat", "suratthani:samui", "suratthani:chaweng", "suratthani:bophut",
+      "ayutthaya:mueang-ayutthaya", "ayutthaya:rojana",
+      "chonburi:pattaya", "chonburi:bangsaen", "songkhla:hatyai", "lamphun:mueang-lamphun"
+    ]);
+    const isKnownProv = Boolean(PROVINCE_NAME_MAP[provinceSlug]);
+    const isIndexableZone = Boolean(
+      activeZoneObj &&
+      !activeZoneObj.deprecated &&
+      (profilesList.length >= 1 || INDEX_KEEP_ZONES.has(`${provinceSlug}:${activeZoneObj.slug}`))
+    );
     const shouldIndex =
       !isLocal &&
       (isNational
         ? (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : true)
-        : (profilesList.length >= minRequired));
+        : (activeZoneObj ? isIndexableZone : isKnownProv));
     const robotsDirectives = shouldIndex
       ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       : "noindex, follow";
@@ -3286,11 +3318,14 @@ const nationalFeedProfiles = isNational
     finalHtml = finalHtml.replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
 
         // 🟢 7. ตั้งเวลา CDN Cache เป็น 1 วัน (86400 วินาที) พร้อมรองรับ Purge ทันทีเมื่อแอดมินอัปเดต
-    const allowEdgeCache = !isForceRefresh && shouldIndex && (isNational ? nationalFeedProfiles.length > 0 : profilesList.length > 0);
+    const hasActiveList = isNational ? nationalFeedProfiles.length > 0 : profilesList.length > 0;
+    const allowEdgeCache = !isForceRefresh && shouldIndex;
+    const cdnTtl = hasActiveList ? 86400 : 1800;
     const responseHeaders = buildHtmlHeaders({
-      "Cache-Control": allowEdgeCache ? "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400" : "no-store",
-      "Netlify-CDN-Cache-Control": allowEdgeCache ? "public, s-maxage=86400, stale-while-revalidate=86400" : "no-store",
+      "Cache-Control": allowEdgeCache ? `public, max-age=0, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
+      "Netlify-CDN-Cache-Control": allowEdgeCache ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-Vary": "query=page|refresh",
+      "X-Edge-Rev": "20261221-1",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });

@@ -33,11 +33,10 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20261288_02",
+  ASSET_VERSION: "v_20261221_01",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
-    "https://x.com/Timedamdam",
-    "https://bsky.app/profile/sidelinechiangmai.bsky.social"
+    "https://x.com/Timedamdam"
   ]
 };
 

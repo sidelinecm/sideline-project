@@ -449,7 +449,7 @@ export default async (req, context) => {
       const hasActiveInProv = (RELATED_POOL_CACHE.list || []).some(
         (rp) => detectAccurateProvince(rp) === fallbackProvKey && Boolean(getProfileMainImage(rp))
       );
-      const fallbackDest = hasActiveInProv ? `/location/${fallbackProvKey}` : "/locations";
+      const fallbackDest = (hasActiveInProv || PROVINCE_NAME_MAP[fallbackProvKey]) ? `/location/${fallbackProvKey}` : "/locations";
       return Response.redirect(`${redirectOrigin}${fallbackDest}`, 302);
     }
 

@@ -145,25 +145,35 @@ export default async (req) => {
     }
     Object.keys(PROVINCE_NAME_MAP).forEach((k) => allProvKeys.add(normalizeProvKey(k)));
 
-    allProvKeys.forEach((cleanKey) => {
-      if (!cleanKey) return;
-      const provProfiles = validProfiles.filter((m) => m._provKey === cleanKey);
-      if (provProfiles.length === 0) return;
+    const SITEMAP_KEY_ZONES = new Set([
+      "phuket:patong", "phuket:rawai", "phuket:kamala", "phuket:bangtao", "phuket:chalong", "phuket:karon", "phuket:kata", "phuket:kathu", "phuket:mueang-phuket",
+      "chiangmai:nimman", "chiangmai:jedyod", "chiangmai:santitham", "chiangmai:changphueak", "chiangmai:cmu", "chiangmai:kumueang", "chiangmai:maejo", "chiangmai:payap", "chiangmai:maerim", "chiangmai:hangdong",
+      "khon-kaen:kangsadan", "khon-kaen:kku", "khon-kaen:central-khonkaen", "khon-kaen:buengkaennakhon", "khon-kaen:mueang-khonkaen", "khon-kaen:m-phak",
+      "chiangrai:baandu", "chiangrai:mfu", "chiangrai:mueang-chiangrai",
+      "udonthani:mueang-udon", "udonthani:udtown", "udonthani:nongprajak", "udonthani:central-udon",
+      "lampang:mueang-lampang",
+      "bangkok:sukhumvit", "bangkok:ratchada", "bangkok:huaikhwang", "bangkok:ladprao", "bangkok:thonglor", "bangkok:ekkamai", "bangkok:sathorn", "bangkok:silom", "bangkok:bangna", "bangkok:ramintra", "bangkok:rama9", "bangkok:ari",
+      "suratthani:mueang-surat", "suratthani:samui", "suratthani:chaweng", "suratthani:bophut",
+      "ayutthaya:mueang-ayutthaya", "ayutthaya:rojana",
+      "chonburi:pattaya", "chonburi:bangsaen", "songkhla:hatyai", "lamphun:mueang-lamphun"
+    ]);
 
-      const provDate = getLatestIsoDate(provProfiles, fallbackDate);
+    allProvKeys.forEach((cleanKey) => {
+      if (!cleanKey || !PROVINCE_NAME_MAP[cleanKey]) return;
+      const provProfiles = validProfiles.filter((m) => m._provKey === cleanKey);
+      const provDate = provProfiles.length > 0 ? getLatestIsoDate(provProfiles, fallbackDate) : latestSiteDate;
       appendUrl(buildSafeUrl(domain, `/location/${cleanKey}`), provDate, "daily", "0.9");
     });
 
-        Object.entries(MASTER_ZONES).forEach(([provSlug, zones]) => {
+    Object.entries(MASTER_ZONES).forEach(([provSlug, zones]) => {
       zones.forEach((z) => {
         if (z.deprecated) return;
         const zoneProfiles = validProfiles.filter(
           (p) => p._provKey === provSlug && matchProfileToZone(p, z)
         );
-        if (zoneProfiles.length < 3) return;
+        if (zoneProfiles.length < 1 && !SITEMAP_KEY_ZONES.has(`${provSlug}:${z.slug}`)) return;
 
-
-        const zoneDate = getLatestIsoDate(zoneProfiles, fallbackDate);
+        const zoneDate = zoneProfiles.length > 0 ? getLatestIsoDate(zoneProfiles, fallbackDate) : latestSiteDate;
         appendUrl(buildSafeUrl(domain, `/location/${provSlug}/${z.slug}`), zoneDate, "daily", "0.9");
       });
     });
