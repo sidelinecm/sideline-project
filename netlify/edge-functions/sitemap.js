@@ -161,7 +161,8 @@ export default async (req) => {
     allProvKeys.forEach((cleanKey) => {
       if (!cleanKey || !PROVINCE_NAME_MAP[cleanKey]) return;
       const provProfiles = validProfiles.filter((m) => m._provKey === cleanKey);
-      const provDate = provProfiles.length > 0 ? getLatestIsoDate(provProfiles, fallbackDate) : latestSiteDate;
+      if (provProfiles.length === 0) return;
+      const provDate = getLatestIsoDate(provProfiles, fallbackDate);
       appendUrl(buildSafeUrl(domain, `/location/${cleanKey}`), provDate, "daily", "0.9");
     });
 
@@ -171,9 +172,9 @@ export default async (req) => {
         const zoneProfiles = validProfiles.filter(
           (p) => p._provKey === provSlug && matchProfileToZone(p, z)
         );
-        if (zoneProfiles.length < 1 && !SITEMAP_KEY_ZONES.has(`${provSlug}:${z.slug}`)) return;
+        if (zoneProfiles.length < 1) return;
 
-        const zoneDate = zoneProfiles.length > 0 ? getLatestIsoDate(zoneProfiles, fallbackDate) : latestSiteDate;
+        const zoneDate = getLatestIsoDate(zoneProfiles, fallbackDate);
         appendUrl(buildSafeUrl(domain, `/location/${provSlug}/${z.slug}`), zoneDate, "daily", "0.9");
       });
     });

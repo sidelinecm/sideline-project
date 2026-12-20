@@ -1126,7 +1126,7 @@ export default async (req, context) => {
           "Location": destUrl,
           "Cache-Control": "no-store",
           "Netlify-CDN-Cache-Control": "no-store",
-          "X-Edge-Rev": "20261221-3"
+          "X-Edge-Rev": "20261221-4"
         }
       });
     
@@ -2533,16 +2533,12 @@ const nationalFeedProfiles = isNational
       "chonburi:pattaya", "chonburi:bangsaen", "songkhla:hatyai", "lamphun:mueang-lamphun"
     ]);
     const isKnownProv = Boolean(PROVINCE_NAME_MAP[provinceSlug]);
-    const isIndexableZone = Boolean(
-      activeZoneObj &&
-      !activeZoneObj.deprecated &&
-      (profilesList.length >= 1 || INDEX_KEEP_ZONES.has(`${provinceSlug}:${activeZoneObj.slug}`))
-    );
+    const isIndexableZone = Boolean(activeZoneObj && !activeZoneObj.deprecated);
     const shouldIndex =
       !isLocal &&
       (isNational
         ? (isProfilesDirectory ? (pageNumForProfiles === 1 && actualVisibleProfiles.length > 0) : true)
-        : (activeZoneObj ? isIndexableZone : isKnownProv));
+        : (profilesList.length >= 1 && (activeZoneObj ? isIndexableZone : isKnownProv)));
     const robotsDirectives = shouldIndex
       ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       : "noindex, follow";
@@ -3332,7 +3328,7 @@ const nationalFeedProfiles = isNational
       "Cache-Control": allowEdgeCache ? `public, max-age=0, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-CDN-Cache-Control": allowEdgeCache ? `public, s-maxage=${cdnTtl}, stale-while-revalidate=${cdnTtl}` : "no-store",
       "Netlify-Vary": "query=page|refresh",
-      "X-Edge-Rev": "20261221-3",
+      "X-Edge-Rev": "20261221-4",
       "ETag": `"${GLOBAL_VERSION}-${totalCount}-${latestUpdateMillis}"`,
       ...(!shouldIndex ? { "X-Robots-Tag": isLocal ? "noindex, nofollow" : "noindex, follow" } : {})
     });
