@@ -2740,9 +2740,10 @@ const nationalFeedProfiles = isNational
       );
     } else {
       finalHtml = finalHtml.replace(
-        /<span><strong[^>]*id=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>\s*จังหวัด<\/span>/i,
+        /<span>(?:\s*ครอบคลุม\s*)?<strong[^>]*id=["']live-province-count["'][^>]*>[\s\S]*?<\/strong>\s*จังหวัด<\/span>/i,
         `<span><strong id="live-province-count" class="stat-number" style="display:none;">1</strong>${escapeHTML(realProvinceTimeText)}</span>`
       );
+      finalHtml = finalHtml.replace(/<strong\b[^>]*\bid=["']live-province-count["'][^>]*>--<\/strong>/gi, `<strong id="live-province-count" class="stat-number" style="display:none;">1</strong>`);
     }
 
     const sortedStoryPool = [...profilesList].sort((a, b) => {
