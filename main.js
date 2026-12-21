@@ -2461,80 +2461,85 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       safeHeight ? `<div class="bento-stat-tile" style="background: #F0ECF8; border-radius: 14px; padding: 10px 4px; text-align: center;"><div style="font-size: 10.5px; color: #827894; font-weight: 700;">${isEn ? "Height" : "ส่วนสูง"}</div><div style="font-weight: 900; font-size: 14px; color: #140F22; margin-top: 2px;">${safeHeight}</div></div>` : ""
     ].filter(Boolean);
 
-    const detailsCompactEl = document.getElementById("lightboxDetailsCompact");
-    if (detailsCompactEl) {
-      detailsCompactEl.innerHTML = `
-        ${statTiles.length > 0 ? `<div style="display: grid; grid-template-columns: repeat(${statTiles.length}, 1fr); gap: 8px; margin-bottom: 10px;">${statTiles.join("")}</div>` : ""}
-        <div style="background: #F0ECF8; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-tag" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Rate" : "ค่าขนม"}</span>
-                <span style="color: #0F766E; font-weight: 900; font-size: 15px;">${displayPrice}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(0,0,0,0.08); padding-top: 6px;">
-                <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-map-marker-alt" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Location" : "พิกัดงาน"}</span>
-                <span style="color: #140F22; font-weight: 800; font-size: 12.5px;">${pLocation}</span>
-            </div>
-        </div>
-      `;
-    }
-
-    const parseFn = window.parseRateToNumber || ((r) => 1500);
-    const rateNum = parseFn(profile._price || profile.rate || profile.price);
-    const ratesGrid = document.getElementById("lightboxRatesGrid");
-    if (ratesGrid) {
-      const rate2Hrs = Math.round((rateNum * 1.8) / 100) * 100;
-      const rateOvernight = Math.round((rateNum * 4.5) / 500) * 500;
-      ratesGrid.innerHTML = `
-        <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "1 Hr." : "1 ชม."}</div>
-          <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateNum.toLocaleString()}.-</strong>
-        </div>
-       <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "2 Hrs." : "2 ชม."} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(Est.)" : "(ประมาณการ)"}</span></div>
-          <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rate2Hrs.toLocaleString()}.-</strong>
-        </div>
-        <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-          <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "Overnight" : "ค้างคืน"} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(From)" : "(เริ่มต้น)"}</span></div>
-          <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateOvernight.toLocaleString()}.-</strong>
-        </div>
-      `;
+    const __stage1Sid = window.__lightboxSessionId;
+    requestAnimationFrame(() => {
+      if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== __stage1Sid) return;
+      const detailsCompactEl = document.getElementById("lightboxDetailsCompact");
+      if (detailsCompactEl) {
+        detailsCompactEl.innerHTML = `
+          ${statTiles.length > 0 ? `<div style="display: grid; grid-template-columns: repeat(${statTiles.length}, 1fr); gap: 8px; margin-bottom: 10px;">${statTiles.join("")}</div>` : ""}
+          <div style="background: #F0ECF8; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-tag" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Rate" : "ค่าขนม"}</span>
+                  <span style="color: #0F766E; font-weight: 900; font-size: 15px;">${displayPrice}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(0,0,0,0.08); padding-top: 6px;">
+                  <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-map-marker-alt" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Location" : "พิกัดงาน"}</span>
+                  <span style="color: #140F22; font-weight: 800; font-size: 12.5px;">${pLocation}</span>
+              </div>
+          </div>
+        `;
       }
 
-    
-    const rawLine = String(profile.line_id || profile.lineId || profile.line || "").trim();
-    const isInvalidLine =
-      !rawLine ||
-      ["-", "null", "undefined", "ไม่ระบุ"].includes(rawLine.toLowerCase()) ||
-      /ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(rawLine);
+      const parseFn = window.parseRateToNumber || ((r) => 1500);
+      const rateNum = parseFn(profile._price || profile.rate || profile.price);
+      const ratesGrid = document.getElementById("lightboxRatesGrid");
+      if (ratesGrid) {
+        const rate2Hrs = Math.round((rateNum * 1.8) / 100) * 100;
+        const rateOvernight = Math.round((rateNum * 4.5) / 500) * 500;
+        ratesGrid.innerHTML = `
+          <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
+            <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "1 Hr." : "1 ชม."}</div>
+            <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateNum.toLocaleString()}.-</strong>
+          </div>
+         <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
+            <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "2 Hrs." : "2 ชม."} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(Est.)" : "(ประมาณการ)"}</span></div>
+            <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rate2Hrs.toLocaleString()}.-</strong>
+          </div>
+          <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
+            <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "Overnight" : "ค้างคืน"} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(From)" : "(เริ่มต้น)"}</span></div>
+            <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateOvernight.toLocaleString()}.-</strong>
+          </div>
+        `;
+        }
 
-    let lineUrl = "https://line.me/ti/p/u8Bz9HsaY8";
-    if (!isInvalidLine) {
-      if (/^(?:https?:\/\/|\/?go\/line)/i.test(rawLine)) lineUrl = rawLine.startsWith("go/") ? "/" + rawLine : rawLine;
-      else if (rawLine.startsWith("@")) lineUrl = `https://page.line.me/${rawLine.replace(/^@+/, "")}`;
-      else {
-        const cleanId = rawLine.replace(/[^a-zA-Z0-9_\-\.]/g, "");
-        if (cleanId) lineUrl = `https://line.me/ti/p/~${cleanId}`;
+
+      const rawLine = String(profile.line_id || profile.lineId || profile.line || "").trim();
+      const isInvalidLine =
+        !rawLine ||
+        ["-", "null", "undefined", "ไม่ระบุ"].includes(rawLine.toLowerCase()) ||
+        /ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(rawLine);
+
+      let lineUrl = "https://line.me/ti/p/u8Bz9HsaY8";
+      if (!isInvalidLine) {
+        if (/^(?:https?:\/\/|\/?go\/line)/i.test(rawLine)) lineUrl = rawLine.startsWith("go/") ? "/" + rawLine : rawLine;
+        else if (rawLine.startsWith("@")) lineUrl = `https://page.line.me/${rawLine.replace(/^@+/, "")}`;
+        else {
+          const cleanId = rawLine.replace(/[^a-zA-Z0-9_\-\.]/g, "");
+          if (cleanId) lineUrl = `https://line.me/ti/p/~${cleanId}`;
+        }
       }
-    }
 
-    const lineWrapper = document.getElementById("line-btn-sticky-wrapper");
-    if (lineWrapper) {
-      const lineBtnText = isEn ? `Book ${displayName}` : `ทัก LINE จองคิวน้อง${cleanName}`;
-      const safeLineHref = escapeHTML(lineUrl);
-      lineWrapper.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
-          <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" onclick="window.trackLineClick('${profile.id}')" class="lightbox-line-cta" style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; padding: 12px 14px;">
-              <i class="fab fa-line" style="font-size: 18px; flex-shrink: 0;"></i>
-              <span style="font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${lineBtnText}</span>
-              <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
-          </a>
-          <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 44px; height: 44px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
-              <i class="fas fa-share-alt" style="font-size: 15px;"></i>
-          </button>
-          <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
-        </div>
-      `;
-    }
+      const lineWrapper = document.getElementById("line-btn-sticky-wrapper");
+      if (lineWrapper) {
+        const lineBtnText = isEn ? `Book ${displayName}` : `ทัก LINE จองคิวน้อง${cleanName}`;
+        const safeLineHref = escapeHTML(lineUrl);
+        lineWrapper.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
+            <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" onclick="window.trackLineClick('${profile.id}')" class="lightbox-line-cta" style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; padding: 12px 14px;">
+                <i class="fab fa-line" style="font-size: 18px; flex-shrink: 0;"></i>
+                <span style="font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${lineBtnText}</span>
+                <span style="font-size: 10.5px; background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
+            </a>
+            <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 44px; height: 44px; border-radius: 14px; background: #F8F6FC; border: 1.5px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+                <i class="fas fa-share-alt" style="font-size: 15px;"></i>
+            </button>
+            <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
+          </div>
+        `;
+      }
+
+    });
 
     // 🚀 STAGE 2: แบ่งการเรนเดอร์ส่วนล่างออกเป็น 2 เฟรมย่อย ไม่บล็อกเธรดหลัก
     const runDeferredStep2 = () => {

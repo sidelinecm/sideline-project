@@ -1586,7 +1586,7 @@ export default async (req, context) => {
               ...z,
               count: baseProvProfiles.filter((p) => matchProfileToZone(p, z)).length
             }))
-            .filter((z) => z.count >= 2)
+            .filter((z) => z.count >= 1)
         : [];
 
     let profilesList = provinceProfiles;
