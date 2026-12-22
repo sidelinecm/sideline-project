@@ -681,7 +681,7 @@ export function formatLineUrl(rawInput, fallbackAdminLine = CONFIG.DEFAULT_LINE_
   if (!trimmed || ["-", "null", "undefined", "ไม่ระบุ"].includes(trimmed.toLowerCase())) {
     return safeFallback;
   }
-  if (/ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(trimmed)) {
+  if (/ZRDtq11|vos730x|318afxwt|6Lj8m9G|rfVWHHN|c5BT0CA|sq2dBVx|tAvKT9Q|w2bWVLZ|p3e59fAb|w4AyxFu|132eodda|698yacfm|221ktbsk|store\.line\.me/i.test(trimmed)) {
     return safeFallback;
   }
 
