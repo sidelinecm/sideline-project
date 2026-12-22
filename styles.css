@@ -3296,3 +3296,8 @@ i.fab, i.far, i.fas {
 button, a, .profile-card-new, .filter-pill-tab, .province-chip {
   touch-action: manipulation;
 }
+
+#lightboxFaqSection, #lightboxRelatedGrid {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}

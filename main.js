@@ -2461,9 +2461,8 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     ].filter(Boolean);
 
     const __stage1Sid = window.__lightboxSessionId;
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== __stage1Sid) return;
+    setTimeout(() => {
+      if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== __stage1Sid) return;
       const detailsCompactEl = document.getElementById("lightboxDetailsCompact");
       if (detailsCompactEl) {
         detailsCompactEl.innerHTML = `
@@ -2538,8 +2537,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           </div>
         `;
       }
-      }, 0);
-    });
+    }, 45);
 
     // 🚀 STAGE 2: แบ่งการเรนเดอร์ส่วนล่างออกเป็น 2 เฟรมย่อย ไม่บล็อกเธรดหลัก
     const runDeferredStep2 = () => {
@@ -2822,9 +2820,8 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     };
 
     const currentSessionId = window.__lightboxSessionId;
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
+    setTimeout(() => {
+      if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
           document.documentElement.classList.add("lightbox-open");
           if (dockEl) dockEl.classList.add("is-lightbox-hidden");
 
@@ -2844,8 +2841,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
               window.loadReviewsForLightbox(profile.id, displayName);
             }
           }, 24);
-      }, 16);
-    });
+    }, 85);
   };
     
 
