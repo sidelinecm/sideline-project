@@ -1257,6 +1257,16 @@ export default async (req, context) => {
     if (cleanPath === "/index.html") {
       return cleanRedirect(`${redirectOrigin}/`, 301);
     }
+    if (cleanPath === "/profiles.html") {
+      const qProv = url.searchParams.get("province");
+      const normP = qProv ? normalizeProvKey(qProv) : "";
+      const dest = normP ? `/location/${encodeURIComponent(normP)}` : `/profiles`;
+      return cleanRedirect(`${redirectOrigin}${dest}`, 301);
+    }
+    if (decodedPath.startsWith("/location/bangkok") || decodedPath.startsWith("/location/ayutthaya/mueang-ayutthaya") || decodedPath.startsWith("/location/lamphun/mueang-lamphun")) {
+      return cleanRedirect(`${redirectOrigin}/locations`, 301);
+    }
+
     if (cleanPath === "/editorial") {
       return cleanRedirect(`${redirectOrigin}/blog`, 301);
     }
@@ -1710,7 +1720,10 @@ export default async (req, context) => {
       const featuredProfiles = [];
       for (const p of nationalUniqueProfiles) {
         if (hotIdSet.has(String(p.id))) continue;
+        const pKey = getNationalPersonKey(p);
+        if (hotPersonKeys.has(pKey) || featuredPersonKeys.has(pKey)) continue;
         if (!(p.isfeatured || p.is_featured)) continue;
+        featuredPersonKeys.add(pKey);
         featuredProfiles.push(p);
         if (featuredProfiles.length >= 8) break;
       }
@@ -1815,19 +1828,19 @@ const nationalFeedProfiles = isNational
       metaTitle = `รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ อัปเดตล่าสุด${pageSuffix} | ${CONFIG.BRAND_NAME}`;
       ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์<span class="t-chunk">ไซด์ไลน์และเพื่อนเที่ยว</span> ทั้งหมด</span>`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `รับงานไซด์ไลน์ ทั่วไทย เพื่อนเที่ยวฟิวแฟน รูปจริง ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
+      metaTitle = `รับงานไซด์ไลน์ เด็กเอ็น ฟิวแฟน ทั่วไทย ตรงปก ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
       ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
                    <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (zoneSlug) {
       const hasProvInZone = zoneSlug.includes(zoneLocationParen);
       const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
-      metaTitle = `ไซด์ไลน์${zoneSlug}${areaSuffix} สาวรับงานฟิวแฟน ตรงปก จ่ายหน้างาน | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span>${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
-                   <span class="h1-line-2">สาวรับงานฟิวแฟน ตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `ไซด์ไลน์${zoneSlug} เด็กเอ็น รับงาน${zoneSlug}${areaSuffix} ฟิวแฟน | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span> รับงาน${escapeHTML(zoneSlug)}${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
+                   <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน ตรงปก 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else {
-      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
-                   <span class="h1-line-2">ฟิวแฟน รูปจริง ไม่มีมัดจำ</span>`;
+      metaTitle = `ไซด์ไลน์${provinceNameThai} เด็กเอ็น รับงานฟิวแฟน (${totalCount} โปรไฟล์) | ${CONFIG.BRAND_NAME}`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> เด็กเอ็น${escapeHTML(provinceNameThai)} รับงานฟิวแฟน</span>
+                   <span class="h1-line-2">รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
     }
 
     const dynamicMetaZones = (seoData.zones || [])
@@ -1847,7 +1860,7 @@ const nationalFeedProfiles = isNational
           ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) คัดกรองตามจังหวัด โซนพื้นที่ และเรทราคา นัดเจอจ่ายหน้างาน 100% [อัปเดต ${dailyFreshnessDate}]`
           : isNational
             ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย (${totalCount} โปรไฟล์อัปเดตสด) รูปจริงตรงปก 100% มีรีวิวผู้ใช้จริง นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำ [อัปเดต ${dailyFreshnessDate}]`
-          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} ${totalCount > 0 ? `(${totalCount} โปรไฟล์ล่าสุด)` : "คัดกรองตรงปก อัปเดตสดทุกวัน"} รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`;
+          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์ เด็กเอ็น${provinceNameThai} ${totalCount > 0 ? `(${totalCount} โปรไฟล์ล่าสุด)` : "คัดกรองตรงปก อัปเดตสดทุกวัน"} รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`;
 
     const cleanMetaDesc = stripHTML(metaDescription);
 
@@ -1893,12 +1906,23 @@ const nationalFeedProfiles = isNational
             "@type": "Place",
             "name": zoneSlug ? `โซน${zoneSlug} จังหวัด${provinceNameThai}` : `จังหวัด${provinceNameThai}`,
             ...(provinceSlug === "chiangmai"
-              ? {
-                  "sameAs": [
-                    "https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่",
-                    "https://www.wikidata.org/wiki/Q211756"
-                  ]
-                }
+              ? (zoneSlug
+                  ? {
+                      "containedInPlace": {
+                        "@type": "AdministrativeArea",
+                        "name": "จังหวัดเชียงใหม่",
+                        "sameAs": [
+                          "https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่",
+                          "https://www.wikidata.org/wiki/Q211756"
+                        ]
+                      }
+                    }
+                  : {
+                      "sameAs": [
+                        "https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่",
+                        "https://www.wikidata.org/wiki/Q211756"
+                      ]
+                    })
               : {}),
             "address": {
               "@type": "PostalAddress",
@@ -2359,7 +2383,7 @@ const nationalFeedProfiles = isNational
     const validIntroZones = isNational ? seoData.zones : activeZonesForPills.map((z) => z.thai);
     let linkedIntro = getDynamicIntro(provinceNameThai, validIntroZones, provinceSlug, zoneSlug, activeProvinceKeySet);
     if (!isNational && activeZonesForPills.length >= 2) {
-      const zoneCompareRows = activeZonesForPills.slice(0, 6).map((z) => {
+      const zoneCompareRows = activeZonesForPills.map((z) => {
         const zProfs = baseProvProfiles.filter((p) => matchProfileToZone(p, z));
         const rates = zProfs.map((p) => extractCleanNumber(p.rate)).filter((r) => r >= 500);
         const minR = rates.length > 0 ? Math.min(...rates) : 1500;
@@ -2408,7 +2432,7 @@ const nationalFeedProfiles = isNational
         name: "ภาคอีสาน",
         icon: "📍",
         provinces: [
-          { key: "khon-kaen", name: "ไซด์ไลน์ขอนแก่น", zones: ["โซนกังสดาล", "โซนหลัง มข.", "โซนเซ็นทรัลขอนแก่น", "โซนบึงแก่นนคร", "ในตัวเมืองขอนแก่น"] },
+          { key: "khon-kaen", name: "ไซด์ไลน์ขอนแก่น", zones: ["โซนกังสดาล", "โซนหลัง มข.", "โซนเซ็นทรัลขอนแก่น", "โซนบึงแก่นนคร", "ในตัวเมืองขอนแก่น", "โซน ม.ภาค"] },
           { key: "udonthani", name: "ไซด์ไลน์อุดรธานี", zones: ["ตัวเมืองอุดร", "โซน UD Town", "โซนหนองประจักษ์", "โซนเซ็นทรัลอุดร"] },
           { key: "korat", name: "ไซด์ไลน์โคราช", zones: ["ในเมืองโคราช", "โซนเซ็นทรัลโคราช", "โซน มทส."] }
         ]
@@ -2426,7 +2450,7 @@ const nationalFeedProfiles = isNational
         name: "ภาคใต้",
         icon: "📍",
         provinces: [
-          { key: "phuket", name: "ไซด์ไลน์ภูเก็ต", zones: ["ตัวเมืองภูเก็ต", "โซนป่าตอง", "โซนกะทู้", "โซนบางเทา", "โซนฉลอง"] },
+          { key: "phuket", name: "ไซด์ไลน์ภูเก็ต", zones: ["ตัวเมืองภูเก็ต", "โซนป่าตอง", "โซนฉลอง", "โซนราไวย์", "โซนกะรน", "โซนกะตะ"] },
           { key: "songkhla", name: "ไซด์ไลน์หาดใหญ่", zones: ["ตัวเมืองหาดใหญ่", "โซน ม.อ.หาดใหญ่"] },
           { key: "suratthani", name: "ไซด์ไลน์สุราษฎร์-สมุย", zones: ["ตัวเมืองสุราษฎร์", "เกาะสมุย", "โซนเฉวง"] }
         ]
@@ -2474,7 +2498,7 @@ const nationalFeedProfiles = isNational
               const zMatchCount = deduplicatedProfiles.filter(
                 (pr) => (pr.provinceKey || "").toLowerCase() === p.key && matchProfileToZone(pr, zResolved)
               ).length;
-              if (zMatchCount < 2) return "";
+              if (zMatchCount < 1) return "";
 
               const zoneHref = `/location/${p.key}/${slugPart}`;
               const shortLabel = z.replace(/^โซน/g, "").trim();

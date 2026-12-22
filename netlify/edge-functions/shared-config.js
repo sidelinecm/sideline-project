@@ -207,8 +207,8 @@ export const MASTER_ZONES = {
     { slug: "payap", thai: "พายัพ", match: ["พายัพ"] },
 
     // โซนรอบนอกที่มีคนค้นใน Google (เปิดไว้รองรับเมื่อมีน้องลงครบ 2+ คน)
-    { slug: "centralfest", thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"], legacySlugs: ["centralfestival"] },
-    { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"] },
+    { slug: "centralfest", thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"], legacySlugs: ["centralfestival"], deprecated: true },
+    { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"], deprecated: true },
     { slug: "maerim", thai: "แม่ริม", match: ["แม่ริม"], legacySlugs: ["mae-rim"] },
     { slug: "hangdong", thai: "หางดง", match: ["หางดง", "กาดฝรั่ง"], legacySlugs: ["hang-dong"] },
     { slug: "sankamphaeng", thai: "สันกำแพง", match: ["สันกำแพง"] },
@@ -245,14 +245,14 @@ export const MASTER_ZONES = {
     { slug: "patong", thai: "ป่าตอง", match: ["ป่าตอง", "บางลา"] },
     { slug: "rawai", thai: "ราไวย์", match: ["ราไวย์"] },
     { slug: "kamala", thai: "กมลา", match: ["กมลา"] },
-    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"] },
+    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"], deprecated: true, redirectTo: "mueang-phuket" },
     { slug: "chalong", thai: "ฉลอง", match: ["ฉลอง"] },
     { slug: "karon", thai: "กะรน", match: ["กะรน"] },
     { slug: "kata", thai: "กะตะ", match: ["กะตะ"] },
-    { slug: "kathu", thai: "กะทู้", match: ["กะทู้"] },
+    { slug: "kathu", thai: "กะทู้", match: ["กะทู้"], deprecated: true, redirectTo: "mueang-phuket" },
 
     // โซนรอง -> รวมเข้าโซนใกล้เคียง
-    { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"], legacySlugs: ["choeng-thale"], deprecated: true, redirectTo: "bangtao" },
+    { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"], legacySlugs: ["choeng-thale"], deprecated: true, redirectTo: "mueang-phuket" },
     { slug: "phuket-airport", thai: "สนามบินภูเก็ต", match: ["สนามบินภูเก็ต", "สนามบิน"], deprecated: true, redirectTo: "mueang-phuket" }
   ],
 

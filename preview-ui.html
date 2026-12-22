@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="th" class="light-theme">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Preview UI โฉมใหม่ พรีเมียม - FirstModelHub</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 🟢 ธีมสีใหม่: หรูหรา พรีเมียม ลักชูรี (Deep Midnight & Champagne Gold) */
+    :root {
+      --bg-main: #0B0914;
+      --bg-card: #151124;
+      --border-luxe: rgba(245, 158, 11, 0.25);
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --accent-gold: #F59E0B;
+      --accent-purple: #8B5CF6;
+    }
+
+    body { 
+      background: var(--bg-main); 
+      font-family: 'Prompt', sans-serif; 
+      margin: 0; 
+      padding: 0; 
+      color: var(--text-main); 
+    }
+    
+    .preview-container { 
+      max-width: 480px; 
+      margin: 0 auto; 
+      background: #0F0B1A; 
+      min-height: 100vh; 
+      padding: 14px 14px 110px 14px; 
+      box-sizing: border-box; 
+    }
+    
+    /* โครงสร้างการ์ดหลัก */
+    .luxe-profile-card { 
+      background: var(--bg-card); 
+      border-radius: 28px; 
+      border: 1px solid var(--border-luxe); 
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5); 
+      overflow: hidden; 
+      margin-bottom: 20px; 
+    }
+
+    /* 🟢 รูปภาพคงขนาดและสัดส่วนเดิมเป๊ะๆ */
+    .luxe-hero-img-wrap { 
+      position: relative; 
+      aspect-ratio: 3/4; 
+      width: 100%; 
+      background: #000000; 
+      overflow: hidden; 
+    }
+    .luxe-hero-img-wrap img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+    }
+    .luxe-badge-float { 
+      position: absolute; 
+      top: 14px; 
+      left: 14px; 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px; 
+      background: rgba(15, 10, 28, 0.85); 
+      backdrop-filter: blur(10px); 
+      padding: 6px 14px; 
+      border-radius: 100px; 
+      color: #F1F5F9; 
+      font-size: 11.5px; 
+      font-weight: 700; 
+      border: 1px solid rgba(245, 158, 11, 0.3); 
+    }
+
+    /* ส่วนชื่อและพิกัด */
+    .profile-info-block {
+      padding: 22px 18px 14px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(21, 17, 36, 0) 0%, rgba(21, 17, 36, 1) 100%);
+    }
+
+    /* Specs Grid แบบใหม่สะอาดตา */
+    .luxe-specs-grid { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 10px; 
+      padding: 0 16px 16px 16px; 
+      background: var(--bg-card); 
+    }
+    .luxe-spec-box { 
+      background: #1E1733; 
+      border: 1px solid rgba(139, 92, 246, 0.15); 
+      border-radius: 18px; 
+      padding: 12px 6px; 
+      text-align: center; 
+    }
+    .luxe-spec-label { 
+      font-size: 10px; 
+      color: var(--text-sub); 
+      font-weight: 700; 
+      display: block; 
+      margin-bottom: 3px; 
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .luxe-spec-val { 
+      font-size: 13.5px; 
+      color: #F8FAFC; 
+      font-weight: 900; 
+    }
+
+    /* กล่องเรทราคาพรีเมียม */
+    .luxe-rates-container { 
+      margin: 0 16px 18px 16px; 
+      background: #1A132D; 
+      border: 1px solid rgba(245, 158, 11, 0.3); 
+      border-radius: 22px; 
+      padding: 16px; 
+      text-align: center; 
+    }
+    .luxe-rates-grid { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 8px; 
+      margin-top: 10px; 
+    }
+    .luxe-rate-item { 
+      background: #241B3B; 
+      border-radius: 16px; 
+      padding: 12px 4px; 
+      border: 1px solid rgba(255, 255, 255, 0.06); 
+    }
+    .luxe-rate-item.featured { 
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); 
+      color: #0F0B1A; 
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3); 
+    }
+    .luxe-rate-item.featured .t-label, .luxe-rate-item.featured .t-val { 
+      color: #0F0B1A !important; 
+    }
+
+    /* แถบด้านล่างลอยตัว (Floating Action Bar) */
+    .luxe-bottom-bar { 
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      right: 0; 
+      background: rgba(15, 11, 26, 0.92); 
+      backdrop-filter: blur(16px); 
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom)) 16px; 
+      border-top: 1px solid rgba(245, 158, 11, 0.2); 
+      display: flex; 
+      align-items: center; 
+      gap: 10px; 
+      z-index: 999; 
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.6); 
+      max-width: 480px; 
+      margin: 0 auto; 
+      box-sizing: border-box; 
+    }
+    .luxe-line-btn { 
+      flex: 1; 
+      height: 50px; 
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%); 
+      color: #FFFFFF; 
+      font-size: 14px; 
+      font-weight: 900; 
+      border-radius: 100px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 8px; 
+      text-decoration: none; 
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35); 
+    }
+    .luxe-icon-btn { 
+      width: 50px; 
+      height: 50px; 
+      border-radius: 50%; 
+      background: #1E1733; 
+      border: 1px solid rgba(139, 92, 246, 0.25); 
+      color: #C4B5FD; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-size: 16px; 
+      cursor: pointer; 
+      flex-shrink: 0; 
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-container">
+    
+    <!-- Header จำลอง -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 0 4px;">
+      <span style="font-weight: 800; font-size: 13.5px; color: #C4B5FD;"><i class="fas fa-arrow-left"></i> ย้อนกลับ เชียงใหม่</span>
+      <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">FirstModelHub</span>
+    </div>
+
+    <!-- การ์ดโปรไฟล์หลักดีไซน์ใหม่ โทนเข้มลักชูรี -->
+    <div class="luxe-profile-card">
+      
+      <!-- รูปภาพคงขนาดและสัดส่วนเดิมเป๊ะๆ -->
+      <div class="luxe-hero-img-wrap">
+        <img src="https://res.cloudinary.com/l7hfxozn/image/upload/f_auto,q_auto:good,fl_lossy,w_600,h_800,c_fill,g_auto/images/bcjluxhexf9lckg6zwt0.png" alt="น้องปิ่นโต">
+        <div class="luxe-badge-float">
+          <span style="width: 8px; height: 8px; background: #10B981; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #10B981;"></span>
+          พร้อมรับงาน • ยืนยันตัวตน
+        </div>
+      </div>
+
+      <!-- ชื่อและพิกัดหลัก -->
+      <div class="profile-info-block">
+        <h1 style="font-size: 24px; font-weight: 900; color: #FFFFFF; margin: 0 0 4px 0; letter-spacing: 0.3px;">น้องปิ่นโต <span style="font-size: 16px; color: var(--text-sub); font-weight: 700;">(21 ปี)</span></h1>
+        <p style="font-size: 13.5px; color: var(--accent-gold); font-weight: 800; margin: 0;"><i class="fas fa-map-marker-alt"></i> พิกัด: ในตัวเมืองเชียงใหม่ (นิมมาน)</p>
+      </div>
+
+      <!-- Specs 3 ช่อง จัดระเบียบใหม่ -->
+      <div class="luxe-specs-grid">
+        <div class="luxe-spec-box">
+          <span class="luxe-spec-label">สัดส่วน</span>
+          <span class="luxe-spec-val">34-24-35</span>
+        </div>
+        <div class="luxe-spec-box">
+          <span class="luxe-spec-label">ส่วนสูง / น้ำหนัก</span>
+          <span class="luxe-spec-val">161 ซม. / 49 กก.</span>
+        </div>
+        <div class="luxe-spec-box">
+          <span class="luxe-spec-label">เวลาทำงาน</span>
+          <span class="luxe-spec-val">11:00 - 02:00</span>
+        </div>
+      </div>
+
+      <!-- กล่องเรทราคาพรีเมียม โทนทองทองเข้มขอบเรืองแสง -->
+      <div class="luxe-rates-container">
+        <div style="font-size: 13px; font-weight: 900; color: var(--accent-gold); margin-bottom: 6px; letter-spacing: 0.5px;">💰 อัตราค่าบริการ (จ่ายหน้างาน)</div>
+        <div class="luxe-rates-grid">
+          <div class="luxe-rate-item featured">
+            <span class="t-label" style="font-size: 11px; display: block; font-weight: 700; opacity: 0.9;">1 ชั่วโมง</span>
+            <span class="t-val" style="font-size: 16px; font-weight: 900; display: block;">1,500.-</span>
+          </div>
+          <div class="luxe-rate-item">
+            <span class="t-label" style="font-size: 11px; display: block; color: var(--text-sub); font-weight: 700;">2 ชั่วโมง</span>
+            <span class="t-val" style="font-size: 15px; font-weight: 900; display: block; color: #FFFFFF;">2,700.-</span>
+          </div>
+          <div class="luxe-rate-item">
+            <span class="t-label" style="font-size: 11px; display: block; color: var(--text-sub); font-weight: 700;">ค้างคืน</span>
+            <span class="t-val" style="font-size: 15px; font-weight: 900; display: block; color: #FFFFFF;">7,000.-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- รายละเอียดตัวตนและสไตล์ -->
+      <div style="padding: 0 20px 22px 20px; background: var(--bg-card);">
+        <div style="background: #1E1733; border-radius: 16px; padding: 14px 16px; font-size: 13px; color: #E2E8F0; line-height: 1.65; margin-bottom: 14px; font-style: italic; border: 1px solid rgba(139, 92, 246, 0.15);">
+          "ฟิวแฟน ตรงปก 100% ค่ะ ดูแลดีไม่เร่งรีบ พูดเพราะ เป็นกันเองสุดๆ"
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11.5px; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">#ฟิวแฟน</span>
+          <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11.5px; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">#น่ารัก</span>
+          <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11.5px; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">#จ่ายหน้างานจริง</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- แถบด้านล่างลอยตัว (Floating Action Bar) -->
+  <div class="luxe-bottom-bar">
+    <a href="#" class="luxe-line-btn">
+      <i class="fab fa-line" style="font-size: 22px;"></i>
+      <span>ทักแชทจองคิวน้องปิ่นโต</span>
+    </a>
+    <div class="luxe-icon-btn" title="คัดลอก LINE ID"><i class="far fa-copy"></i></div>
+    <div class="luxe-icon-btn" title="แชร์โปรไฟล์"><i class="fas fa-share-alt"></i></div>
+  </div>
+
+</body>
+</html>

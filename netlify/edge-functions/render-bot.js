@@ -450,7 +450,7 @@ export default async (req, context) => {
         (rp) => detectAccurateProvince(rp) === fallbackProvKey && Boolean(getProfileMainImage(rp))
       );
       const fallbackDest = (hasActiveInProv || PROVINCE_NAME_MAP[fallbackProvKey]) ? `/location/${fallbackProvKey}` : "/locations";
-      return Response.redirect(`${redirectOrigin}${fallbackDest}`, 302);
+      return Response.redirect(`${redirectOrigin}${fallbackDest}`, 301);
     }
 
     const profile = foundRecord;

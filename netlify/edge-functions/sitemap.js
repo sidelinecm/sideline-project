@@ -193,7 +193,9 @@ export default async (req) => {
             .replace(/^(น้อง\s?)+/gi, "")
             .trim() || "สาวสวย";
           const provName = normalizeThai((p.provinceThai || PROVINCE_NAME_MAP[p._provKey] || "").trim());
-          const imgTitle = provName ? `น้อง${cleanName} ${provName}` : `น้อง${cleanName}`;
+          const namePrefix = /^[a-zA-Z]/.test(cleanName) ? "น้อง " : "น้อง";
+          let imgTitle = provName ? `${namePrefix}${cleanName} ${provName}` : `${namePrefix}${cleanName}`;
+          imgTitle = imgTitle.replace("โอปออ", "โอปอ").replace("แอมแปร", "แอมแปร์");
           imageXml = `\n    <image:image>\n      <image:loc>${escapeXml(imgUrl)}</image:loc>\n      <image:title>${escapeXml(imgTitle)}</image:title>\n    </image:image>`;
         }
       }

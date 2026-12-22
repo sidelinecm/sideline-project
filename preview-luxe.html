@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="th" class="light-theme">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Preview Luxe Pro - FirstModelHub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-deep: #0D0914;
+      --bg-card: #161122;
+      --bg-sub-card: #201936;
+      --accent-emerald: #059669;
+      --accent-emerald-glow: rgba(5, 150, 105, 0.35);
+      --accent-gold: #F59E0B;
+      --accent-purple: #8B5CF6;
+      --text-main: #FFFFFF;
+      --text-sub: #94A3B8;
+      --border-luxe: rgba(139, 92, 246, 0.22);
+    }
+
+    body {
+      background: var(--bg-deep);
+      font-family: 'Prompt', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: var(--text-main);
+    }
+
+    .preview-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 12px 12px 120px 12px;
+      box-sizing: border-box;
+    }
+
+    /* Top Navigation bar */
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .preview-back-link {
+      color: #C4B5FD;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-brand-pill {
+      background: rgba(139, 92, 246, 0.15);
+      color: #C4B5FD;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 100px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    /* Main Bento Card */
+    .luxe-bento-card {
+      background: var(--bg-card);
+      border-radius: 28px;
+      border: 1.5px solid var(--border-luxe);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    /* Hero Image */
+    .luxe-hero-wrap {
+      position: relative;
+      aspect-ratio: 3/4.1;
+      width: 100%;
+      background: #000;
+    }
+    .luxe-hero-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .luxe-online-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(13, 9, 20, 0.82);
+      backdrop-filter: blur(12px);
+      padding: 6px 14px;
+      border-radius: 100px;
+      color: #F1F5F9;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Profile Header Info */
+    .profile-title-area {
+      padding: 20px 18px 12px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(22, 17, 34, 0) 0%, rgba(22, 17, 34, 1) 100%);
+    }
+
+    /* Specs 4-Grid (Bento Box) */
+    .luxe-specs-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 0 16px 16px 16px;
+    }
+    .luxe-spec-item {
+      background: var(--bg-sub-card);
+      border: 1px solid rgba(139, 92, 246, 0.18);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .luxe-spec-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.15);
+      color: #A78BFA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .luxe-spec-text .lbl {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .luxe-spec-text .val {
+      font-size: 13px;
+      color: #FFFFFF;
+      font-weight: 900;
+    }
+
+    /* Rates Section */
+    .luxe-rates-box {
+      margin: 0 16px 16px 16px;
+      background: #1B142B;
+      border: 1.5px solid rgba(245, 158, 11, 0.3);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+    .luxe-rates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .luxe-rate-card {
+      background: #251E3C;
+      border-radius: 16px;
+      padding: 10px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .luxe-rate-card.highlight {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #0D0914;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+      border: none;
+    }
+    .luxe-rate-card.highlight span, .luxe-rate-card.highlight strong {
+      color: #0D0914 !important;
+    }
+
+    /* Bio & Quote */
+    .luxe-bio-section {
+      padding: 0 18px 20px 18px;
+    }
+    .luxe-quote-bubble {
+      background: #201936;
+      border-left: 4px solid var(--accent-purple);
+      border-radius: 0 16px 16px 0;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #E2E8F0;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    /* Bottom Action Bar */
+    .luxe-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 9, 20, 0.94);
+      backdrop-filter: blur(16px);
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom)) 16px;
+      border-top: 1px solid rgba(139, 92, 246, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 999;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.7);
+      max-width: 480px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+    .luxe-main-line-btn {
+      flex: 1;
+      height: 52px;
+      background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      border-radius: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .luxe-sub-icon-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--bg-sub-card);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #C4B5FD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-wrapper">
+    
+    <!-- Top Nav -->
+    <div class="preview-header">
+      <a href="#" class="preview-back-link"><i class="fas fa-arrow-left"></i> ย้อนกลับ ในตัวเมืองเชียงใหม่</a>
+      <span class="preview-brand-pill">FirstModelHub</span>
+    </div>
+
+    <!-- Main Bento Profile Card -->
+    <div class="luxe-bento-card">
+      
+      <!-- Hero Image -->
+      <div class="luxe-hero-wrap">
+        <img src="https://res.cloudinary.com/l7hfxozn/image/upload/f_auto,q_auto:good,fl_lossy,w_600,h_800,c_fill,g_auto/images/bcjluxhexf9lckg6zwt0.png" alt="น้องปิ่นโต">
+        <div class="luxe-online-badge">
+          <span style="width: 7px; height: 7px; background: #10B981; border-radius: 50%; box-shadow: 0 0 6px #10B981;"></span>
+          พร้อมรับงาน • ยืนยันตัวตน 100%
+        </div>
+      </div>
+
+      <!-- Title & Location -->
+      <div class="profile-title-area">
+        <h1 style="font-size: 25px; font-weight: 900; color: #FFFFFF; margin: 0 0 4px 0; letter-spacing: 0.3px;">
+          น้องปิ่นโต <span style="font-size: 16px; color: #A78BFA; font-weight: 700;">(21 ปี)</span>
+        </h1>
+        <p style="font-size: 13.5px; color: var(--accent-gold); font-weight: 800; margin: 0;">
+          <i class="fas fa-map-marker-alt"></i> พิกัด: ในตัวเมืองเชียงใหม่ (นิมมาน)
+        </p>
+      </div>
+
+      <!-- Specs Bento 4 Grid -->
+      <div class="luxe-specs-container">
+        <div class="luxe-spec-item">
+          <div class="luxe-spec-icon"><i class="fas fa-ruler-combined"></i></div>
+          <div class="luxe-spec-text">
+            <span class="lbl">สัดส่วน</span>
+            <span class="val">34-24-35</span>
+          </div>
+        </div>
+        <div class="luxe-spec-item">
+          <div class="luxe-spec-icon"><i class="fas fa-child"></i></div>
+          <div class="luxe-spec-text">
+            <span class="lbl">ส่วนสูง / น้ำหนัก</span>
+            <span class="val">161 ซม. / 49 กก.</span>
+          </div>
+        </div>
+        <div class="luxe-spec-item">
+          <div class="luxe-spec-icon"><i class="fas fa-clock"></i></div>
+          <div class="luxe-spec-text">
+            <span class="lbl">เวลารับงาน</span>
+            <span class="val">11:00 - 02:00</span>
+          </div>
+        </div>
+        <div class="luxe-spec-item">
+          <div class="luxe-spec-icon"><i class="fas fa-shield-alt"></i></div>
+          <div class="luxe-spec-text">
+            <span class="lbl">การชำระเงิน</span>
+            <span class="val" style="color: #34D399;">จ่ายหน้างานจริง</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rates Box -->
+      <div class="luxe-rates-box">
+        <div style="font-size: 13px; font-weight: 900; color: var(--accent-gold); margin-bottom: 2px; letter-spacing: 0.5px;">
+          💰 อัตราค่าบริการเพื่อนเที่ยวฟิวแฟน
+        </div>
+        <div style="font-size: 10.5px; color: var(--text-sub); margin-bottom: 8px;">ตรวจสอบความตรงปกหน้างานก่อนชำระเงิน</div>
+        
+        <div class="luxe-rates-grid">
+          <div class="luxe-rate-card highlight">
+            <span style="font-size: 10.5px; display: block; font-weight: 700; opacity: 0.9;">1 ชั่วโมง</span>
+            <strong style="font-size: 16px; font-weight: 900; display: block;">1,500.-</strong>
+          </div>
+          <div class="luxe-rate-card">
+            <span style="font-size: 10.5px; display: block; color: var(--text-sub); font-weight: 700;">2 ชั่วโมง</span>
+            <strong style="font-size: 15px; font-weight: 900; display: block; color: #FFFFFF;">2,700.-</strong>
+          </div>
+          <div class="luxe-rate-card">
+            <span style="font-size: 10.5px; display: block; color: var(--text-sub); font-weight: 700;">ค้างคืน</span>
+            <strong style="font-size: 15px; font-weight: 900; display: block; color: #FFFFFF;">7,000.-</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bio & Tags -->
+      <div class="luxe-bio-section">
+        <div class="luxe-quote-bubble">
+          "ฟิวแฟน ตรงปก 100% ค่ะ ดูแลดีไม่เร่งรีบ พูดเพราะ เป็นกันเองสุดๆ นัดเจอตรวจเช็กหน้างานก่อนจ่ายเงินค่ะ"
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">#ฟิวแฟน</span>
+          <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">#น่ารัก</span>
+          <span style="background: rgba(139, 92, 246, 0.15); color: #C4B5FD; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(139, 92, 246, 0.3);">#จ่ายหน้างานจริง</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Bottom Floating Action Bar -->
+  <div class="luxe-action-bar">
+    <a href="#" class="luxe-main-line-btn">
+      <i class="fab fa-line" style="font-size: 24px;"></i>
+      <span>ทักแชทจองคิวน้องปิ่นโต</span>
+    </a>
+    <div class="luxe-sub-icon-btn" title="คัดลอก LINE ID"><i class="far fa-copy"></i></div>
+    <div class="luxe-sub-icon-btn" title="แชร์โปรไฟล์"><i class="fas fa-share-alt"></i></div>
+  </div>
+
+</body>
+</html>

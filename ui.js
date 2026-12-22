@@ -814,7 +814,7 @@ export async function initFooterLinks() {
         const viewAll = document.createElement('li');
         viewAll.className = 'view-all-link';
         viewAll.innerHTML = `
-            <a href="/profiles.html" 
+            <a href="/profiles" 
                style="color: var(--primary-purple); font-weight: 700; text-decoration: underline; margin-top: 8px; display: inline-block;">
                ดูจังหวัดอื่นๆ ทั้งหมด (${provincesList.length})
             </a>`;

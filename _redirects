@@ -15,7 +15,7 @@
 /profiles.html  province=chiang-mai /location/chiangmai  301
 /profiles.html  province=udonthani  /location/udonthani  301
 /profiles.html  province=phuket     /location/phuket     301
-/profiles.html                      /profiles            301
+/profiles.html                      /profiles            301!
 
 
 # ========================================================
@@ -126,7 +126,7 @@
 /location/udonthani/%E0%B8%97%E0%B8%B8%E0%B9%88%E0%B8%87%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /location/udonthani/mueang-udon  301!
 /location/udonthani/%E0%B8%AA%E0%B8%B5%E0%B9%88%E0%B9%81%E0%B8%A2%E0%B8%81%E0%B9%84%E0%B8%AE%E0%B9%80%E0%B8%97%E0%B8%84          /location/udonthani/mueang-udon  301!
 /location/phuket/%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95  /location/phuket/mueang-phuket  301!
-/location/phuket/cherngtalay                                                                              /location/phuket/bangtao              301!
+/location/phuket/cherngtalay                                                              /location/phuket                      301!
 
 # --- จังหวัดผสมคำผิดใน GSC ---
 /location/ubon-ratchathani                                                                                /locations                            301!
@@ -282,3 +282,16 @@
 /sideline/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%9B%E0%B8%B8%E0%B9%89%E0%B8%99-%E0%B9%83%E0%B8%99%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B9%80%E0%B8%84%E0%B8%B5%E0%B8%A2%E0%B8%87  /sideline/model-19  301!
 /sideline/%E0%B8%A3%E0%B8%B4%E0%B8%95%E0%B9%89%E0%B8%B2  /sideline/rita-128  301!
 /sideline/%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B8%AA%E0%B9%8C%E0%B8%81%E0%B8%B5%E0%B9%89-%E0%B9%83%E0%B8%99%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87  /locations  301!
+
+# ========================================================
+# AUTO-FIX: ปิดโซนที่เลิกทำถาวร & กทม. & โปรไฟล์เก่า (301!)
+# ========================================================
+/location/phuket/bangtao                                                                                  /location/phuket                      301!
+/location/phuket/kathu                                                                                    /location/phuket                      301!
+/location/chiangmai/centralfest                                                                           /location/chiangmai                   301!
+/location/chiangmai/airport-cnx                                                                           /location/chiangmai                   301!
+/location/ayutthaya/mueang-ayutthaya                                                                      /locations                            301!
+/location/lamphun/mueang-lamphun                                                                          /locations                            301!
+/location/bangkok                                                                                         /locations                            301!
+/location/bangkok/*                                                                                       /locations                            301!
+/sideline/khawpun-126                                                                                     /location/chiangmai                   301!
