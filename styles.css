@@ -2627,7 +2627,7 @@ i.fab, i.far, i.fas {
   background: #FFFFFF !important;
   border-top-left-radius: 28px !important;
   border-top-right-radius: 28px !important;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08) !important;
 }
 
 #lightbox .lightbox-top-brand .brand-luxe-logo {

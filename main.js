@@ -2431,7 +2431,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     // ⚡ เปิดแสดงผลหลังจากเตรียมหัวข้อและรูปเสร็จแล้ว (ลด Layout/Paint ซ้ำซ้อน)
     lightboxEl.style.display = "flex";
-    lightboxEl.style.transition = "opacity 0.18s ease";
+    lightboxEl.style.transition = "none";
     lightboxEl.style.visibility = "visible";
     lightboxEl.style.pointerEvents = "auto";
     window.__setLayerA11y(lightboxEl, true);
@@ -2462,7 +2462,8 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const __stage1Sid = window.__lightboxSessionId;
     requestAnimationFrame(() => {
-      if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== __stage1Sid) return;
+      setTimeout(() => {
+        if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== __stage1Sid) return;
       const detailsCompactEl = document.getElementById("lightboxDetailsCompact");
       if (detailsCompactEl) {
         detailsCompactEl.innerHTML = `
@@ -2537,7 +2538,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           </div>
         `;
       }
-
+      }, 0);
     });
 
     // 🚀 STAGE 2: แบ่งการเรนเดอร์ส่วนล่างออกเป็น 2 เฟรมย่อย ไม่บล็อกเธรดหลัก
@@ -2781,7 +2782,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         ] : [
           { q: `นัดพบ${displayName} มีขั้นตอนการชำระเงินอย่างไร?`, a: `สามารถชำระเงินสดหรือโอนตรงให้น้องตอนเจอตัวจริงหน้างานได้เลยค่ะ ทางระบบไม่มีนโยบายโอนมัดจำล่วงหน้า เพื่อความสบายใจ 100% ค่ะ` },
           { q: `หากน้องเดินทางมาถึงแล้วไม่ตรงปก ทำอย่างไรได้บ้าง?`, a: `หากตรวจสอบแล้วตัวจริงไม่ตรงตามรูปโปรไฟล์ สามารถปฏิเสธและยกเลิกงานหน้างานได้ทันทีโดยไม่มีค่าใช้จ่ายใดๆ ทั้งสิ้นค่ะ` },
-          { q: `พิกัด${faqZonePhrase} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} สแตนด์บายอยู่ใน${faqZoneWithProv} มีทั้งห้องส่วนตัวและพร้อมเดินทางไปหาที่โรงแรมหรือคอนโดอย่างรวดเร็วค่ะ` }
+          { q: `พิกัด${faqZonePhrase} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} ให้บริการในพื้นที่${faqZoneWithProv} (สอบถามพิกัดและรูปแบบการนัดเจอที่สะดวกกับน้องทางไลน์โดยตรงค่ะ)` }
         ];
         faqList.innerHTML = modelFaqs.map(f => `
           <details style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 12px; overflow: hidden; margin-bottom: 6px;">
@@ -2822,9 +2823,8 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const currentSessionId = window.__lightboxSessionId;
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
+      setTimeout(() => {
+        if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
           document.documentElement.classList.add("lightbox-open");
           if (dockEl) dockEl.classList.add("is-lightbox-hidden");
 
@@ -2844,8 +2844,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
               window.loadReviewsForLightbox(profile.id, displayName);
             }
           }, 24);
-        }, 20);
-      });
+      }, 16);
     });
   };
     
