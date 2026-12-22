@@ -252,15 +252,13 @@ const ZONE_SLUG_MAP = {
   const domCache = {};
   
   function triggerHaptic(type = "light") {
-  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-    requestAnimationFrame(() => {
-      try {
-        if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
-        if (type === "light") navigator.vibrate(10);
-        else if (type === "medium") navigator.vibrate(15);
-        else if (type === "success") navigator.vibrate([10, 40, 15]);
-      } catch (_) {}
-    });
+  if (typeof navigator !== "undefined" && "vibrate" in navigator && (navigator.maxTouchPoints > 0 || "ontouchstart" in window)) {
+    try {
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      if (type === "light") navigator.vibrate(10);
+      else if (type === "medium") navigator.vibrate(15);
+      else if (type === "success") navigator.vibrate([10, 40, 15]);
+    } catch (_) {}
   }
 }
 
@@ -1033,7 +1031,7 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
            decoding="async" 
            onerror="this.onerror=null; this.src='${DEFAULT_FALLBACK_IMG}';">
       <div class="vip-card-overlay"></div>
-      <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์ ${escapeHTML(p.displayName)}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">ดูโปรไฟล์ ${escapeHTML(p.displayName)}</span></a>
+      <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์ ${escapeHTML(p.displayName)}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">ดูโปรไฟล์ ${escapeHTML(p.displayName)}</span></a>
 
       <div class="vip-card-info">
         <strong class="vip-name" style="margin:0; font-size:14px; font-weight:900; display:block;">${escapeHTML(p.displayName)}</strong>
@@ -1939,7 +1937,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
           </div>
       </div>
       
-     <a href="/sideline/${profileSlug}" class="card-link" aria-label="${escapeHTML(viewProfileAria)}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">${escapeHTML(viewProfileAria)}</span></a>
+     <a href="/sideline/${profileSlug}" class="card-link" aria-label="${escapeHTML(viewProfileAria)}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">${escapeHTML(viewProfileAria)}</span></a>
 
 
       <div class="profile-card-info-content">
@@ -2241,7 +2239,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569;">
           <div style="display: flex; align-items: flex-start; gap: 8px;">
             <i class="fas fa-heart" style="color: #E11D48; width: 14px; text-align: center; margin-top: 3px;"></i>
-            <span><strong>Style:</strong> Girlfriend Experience (GFE) — attentive, friendly, polite, and unrushed companionship for dinner dates or private time.</span>
+            <span><strong>Style:</strong> Girlfriend Experience (GFE) — friendly, relaxed, and natural company for dining, outings, or private dates.</span>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 8px;">
             <i class="fas fa-map-marker-alt" style="color: #7C3AED; width: 14px; text-align: center; margin-top: 3px;"></i>
@@ -2270,7 +2268,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
   const introText = "รายละเอียดสัดส่วน พิกัดพื้นที่ และเรทดูแลเบื้องต้น สามารถทักแชตสอบถามตารางเวลาว่างก่อนนัดพบได้โดยตรง";
   const styleText = "ดูแลเป็นกันเอง สุภาพ และไม่เร่งรีบตามเวลาที่ตกลง";
-  const locationText = `สแตนด์บายในโซน${zoneName} พร้อมเดินทางไปโรงแรมหรือคอนโดใกล้เคียงตามนัดหมาย`;
+  const locationText = `ให้บริการโซน${zoneName} (ทักไลน์เช็กพิกัดและสถานที่นัดเจอกับน้องโดยตรง)`;
   const safetyText = "ชำระเงินโดยตรงเมื่อพบหน้ากันเท่านั้น ไม่มีการโอนมัดจำล่วงหน้า";
 
   return `
@@ -2339,24 +2337,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const wasAlreadyOpen = isLightboxCurrentlyOpen;
     isLightboxCurrentlyOpen = true;
-
-    lightboxEl.style.display = "flex";
-    lightboxEl.style.transition = "opacity 0.18s ease";
-    lightboxEl.style.visibility = "visible";
-    lightboxEl.style.pointerEvents = "auto";
-    window.__setLayerA11y(lightboxEl, true);
-    lightboxEl.classList.add("active");
-    lightboxEl.style.opacity = "1";
-
-    if (contentWrapperEl) {
-      contentWrapperEl.style.transition = "none";
-      contentWrapperEl.style.transform = "translate3d(0, 0, 0) scale(1)";
-      contentWrapperEl.style.opacity = "1";
-    }
-
-    if (wasAlreadyOpen && scrollBodyEl) {
-      requestAnimationFrame(() => { scrollBodyEl.scrollTop = 0; });
-    }
 
     // สั่นแบบเบาไม่ขวาง Thread
     if (typeof triggerHaptic === "function") triggerHaptic("light");
@@ -2447,6 +2427,25 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           hiLoader.src = hiResSrc;
         }, 80);
       }
+    }
+
+    // ⚡ เปิดแสดงผลหลังจากเตรียมหัวข้อและรูปเสร็จแล้ว (ลด Layout/Paint ซ้ำซ้อน)
+    lightboxEl.style.display = "flex";
+    lightboxEl.style.transition = "opacity 0.18s ease";
+    lightboxEl.style.visibility = "visible";
+    lightboxEl.style.pointerEvents = "auto";
+    window.__setLayerA11y(lightboxEl, true);
+    lightboxEl.classList.add("active");
+    lightboxEl.style.opacity = "1";
+
+    if (contentWrapperEl) {
+      contentWrapperEl.style.transition = "none";
+      contentWrapperEl.style.transform = "translate3d(0, 0, 0) scale(1)";
+      contentWrapperEl.style.opacity = "1";
+    }
+
+    if (wasAlreadyOpen && scrollBodyEl) {
+      requestAnimationFrame(() => { scrollBodyEl.scrollTop = 0; });
     }
 
     // ⚡ 6. แสดงข้อมูลสเปกเฉพาะที่มีจริง + อัตราค่าบริการ
@@ -3403,17 +3402,21 @@ function initDockAutoHide() {
       const floatingDock = document.querySelector(".floating-app-dock");
 
       if (isOpen) {
-        populateProvinceSelect();
-        populateZoneSelect(); // ดึงโซนของจังหวัดที่เลือกมาแสดง
-        if (typeof window.__hydrateRemainingProfiles === "function") {
-          window.__hydrateRemainingProfiles().then(() => {
+        setTimeout(() => {
+          if (searchBottomSheetEl && !searchBottomSheetEl.classList.contains("active")) return;
+          const pSel = document.getElementById("search-province");
+          if (!pSel || pSel.options.length <= 1) populateProvinceSelect();
+          populateZoneSelect();
+          if (typeof window.__hydrateRemainingProfiles === "function") {
+            window.__hydrateRemainingProfiles().then(() => {
+              ensureAllProfilesNormalized();
+              const zEl = document.getElementById("search-zone");
+              if (zEl && zEl.options.length <= 1) populateZoneSelect();
+            });
+          } else if (!appState.isNormalizedAll) {
             ensureAllProfilesNormalized();
-            const zEl = document.getElementById("search-zone");
-            if (zEl && zEl.options.length <= 1) populateZoneSelect();
-          });
-        } else if (!appState.isNormalizedAll) {
-          setTimeout(ensureAllProfilesNormalized, 50);
-        }
+          }
+        }, 0);
 
         // ⚡ สั่งซ่อนเมนูลอยล่างสุดทันทีที่เปิดฟอร์มค้นหา ไม่ให้มาบังปุ่ม!
         if (floatingDock) {

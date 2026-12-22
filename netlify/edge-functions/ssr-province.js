@@ -1068,7 +1068,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
           </div>
           <div class="badges-right">${rightBadgeHtml}</div>
         </div>
-        <a href="${profileUrl}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">ดูโปรไฟล์น้อง${cleanName}</span></a>
+        <a href="${profileUrl}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">ดูโปรไฟล์น้อง${cleanName}</span></a>
 
         <div class="profile-card-info-content">
           <div class="profile-card-tags-row">${vibeTagsHtml}</div>

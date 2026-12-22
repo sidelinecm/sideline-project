@@ -89,8 +89,8 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
-  <link rel="modulepreload" href="/main.js?v=v_20261221_02">
-  <link rel="stylesheet" href="/styles.css?v=v_20261221_02">
+  <link rel="modulepreload" href="/main.js?v=v_20261223_01">
+  <link rel="stylesheet" href="/styles.css?v=v_20261223_01">
 
   <script type="speculationrules">
   {
@@ -844,19 +844,19 @@
       <!-- หน้าต่างแสดงผลเมื่อส่งสำเร็จ -->
       <div id="reviewSuccessView" class="fmh-review-success-box">
         <div style="width: 58px; height: 58px; border-radius: 50%; background: #ECFDF5; color: #047857; font-size: 28px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">✓</div>
-        <h4 style="font-size: 17px; font-weight: 900; color: #140F22; margin: 0 0 6px 0;">ส่งรีวิวเรียบร้อยแล้วค่ะ!</h4>
-        <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px 0;">ขอบคุณที่ร่วมแบ่งปันประสบการณ์นะคะ แอดมินกำลังตรวจสอบความเรียบร้อยก่อนนำขึ้นแสดงผลค่ะ</p>
+        <div style="font-size: 17px; font-weight: 900; color: #140F22; margin: 0 0 6px 0;">ส่งรีวิวเรียบร้อยแล้วค่ะ!</div>
+        <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px 0;">ส่งรีวิวเรียบร้อยแล้ว ขอบคุณค่ะ (ข้อความจะแสดงผลหลังแอดมินตรวจผ่าน)</p>
         <button type="button" onclick="window.closeReviewModal()" class="fmh-review-submit-btn" style="background: linear-gradient(135deg, #047857 0%, #047857 100%); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
-  <script type="module" src="/main.js?v=v_20261221_02"></script>
+  <script type="module" src="/main.js?v=v_20261223_01"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261221_02';
+        const CURRENT_SW_VER = 'v_20261223_01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {
