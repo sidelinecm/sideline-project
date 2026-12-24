@@ -136,11 +136,18 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
   const noOvernight = /ไม่ค้างคืน|ไม่รับค้างคืน|งดค้างคืน/.test(combined);
   const hasOvernight = !noOvernight && /ค้างคืน|รับค้าง/.test(combined);
 
+  let hasExplicitHours = false;
   let workHoursText = dbHours || (timeMatch ? timeMatch[1] : "");
-  if (!workHoursText) {
-    if (/24\s*ชั่วโมง|ตลอดเวลา/.test(combined)) workHoursText = "นัดหมายได้ 24 ชม. (เช็กคิวก่อน)";
-    else if (hasOvernight || /รับดึก|หลังเที่ยงคืน/.test(combined)) workHoursText = "ช่วงบ่าย – ดึก (สอบถามรอบดึกได้)";
-    else workHoursText = "สอบถามตารางคิวว่างโดยตรง";
+  if (workHoursText) {
+    hasExplicitHours = true;
+  } else if (/24\s*ชั่วโมง|ตลอดเวลา/.test(combined)) {
+    workHoursText = "นัดหมายได้ 24 ชม. (เช็กคิวก่อน)";
+    hasExplicitHours = true;
+  } else if (hasOvernight || /รับดึก|หลังเที่ยงคืน/.test(combined)) {
+    workHoursText = "ช่วงบ่าย – ดึก (สอบถามรอบดึกได้)";
+    hasExplicitHours = true;
+  } else {
+    workHoursText = "สอบถามตารางคิวว่างโดยตรง";
   }
 
   const bustMatch = String(stats || "").match(/^(\d{2,3})([A-Za-z]?)/);
@@ -151,15 +158,17 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
   const hasEntertain = !noDrink && (/สายเอ็น|เอ็นเตอร์เทน|ปาร์ตี้|ชงเหล้า|รับดื่ม|ดื่มได้/.test(combined) || tagText.includes("เอ็น"));
   const noMassage = /ไม่นวด|ไม่รับนวด|ไม่ได้นวด/.test(combined);
   const hasMassage = !noMassage && /นวดผ่อนคลาย|นวดน้ำมัน|นวดอโรม่า|รับนวด/.test(combined);
+  const hasFairSkin = /ผิวขาว|ขาวเนียน|ขาวใส|ออร่า/.test(combined);
+  const hasNoRush = /ไม่เร่ง|เต็มเวลา/.test(combined);
 
   const pId = Number(p.id) || 1;
   let primaryVibe = "ฟิวแฟน";
   let headlineStyle = ["รับงานฟิวแฟน", "เพื่อนเที่ยวฟิวแฟน", "ฟิวแฟน ดูแลใกล้ชิด"][pId % 3];
-  let titleTag = "รับงานฟิวแฟน";
+  let titleTag = ["รับงานฟิวแฟน", "เพื่อนเที่ยวฟิวแฟน", "ฟิวแฟนตรงปก"][pId % 3];
 
   if (hasEntertain && !/ฟิวแฟน/.test(tagText)) {
     primaryVibe = "เอ็นเตอร์เทน";
-    headlineStyle = "เพื่อนเที่ยวสายเอ็นเตอร์เทน";
+    headlineStyle = ["เพื่อนเที่ยวสายเอ็นเตอร์เทน", "สายเอ็น คุยสนุก"][pId % 2];
     titleTag = "สายเอ็นเตอร์เทน";
   } else if (hasMassage) {
     primaryVibe = "ฟิวแฟน & ผ่อนคลาย";
@@ -167,25 +176,33 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
     titleTag = "ฟิวแฟนผ่อนคลาย";
   } else if ((cleanHeightNum > 0 && cleanHeightNum <= 158) || /ตัวเล็ก|ไซส์มินิ/.test(combined)) {
     primaryVibe = "ตัวเล็กน่ารัก ฟิวแฟน";
-    headlineStyle = "สาวตัวเล็ก รับงานฟิวแฟน";
+    headlineStyle = ["สาวตัวเล็ก รับงานฟิวแฟน", "ไซส์มินิ ฟิวแฟนขี้อ้อน"][pId % 2];
     titleTag = "ตัวเล็กฟิวแฟน";
   } else if (hasOvernight || rateNumber >= 3000) {
     primaryVibe = "ฟิวแฟนระดับพรีเมียม";
-    headlineStyle = "เพื่อนเที่ยวฟิวแฟน VIP";
+    headlineStyle = ["เพื่อนเที่ยวฟิวแฟน VIP", "ดูแลส่วนตัวระดับ VIP"][pId % 2];
     titleTag = "ฟิวแฟน VIP";
+  } else if (hasFairSkin && (bustNum >= 35 || /หุ่นดี|เอาใจ/.test(combined))) {
+    primaryVibe = "ผิวขาวหุ่นดี ฟิวแฟน";
+    headlineStyle = ["สาวผิวขาว ฟิวแฟนเอาใจเก่ง", "ฟิวแฟน ผิวขาวหุ่นดี"][pId % 2];
+    titleTag = ["ฟิวแฟนผิวขาว", "ผิวขาวหุ่นดี"][pId % 2];
+  } else if (hasNoRush && !hasFairSkin) {
+    primaryVibe = "ฟิวแฟนไม่เร่งงาน";
+    headlineStyle = ["ฟิวแฟน เต็มเวลาไม่เร่งงาน", "ฟิวแฟนเป็นกันเอง ไม่เร่งรีบ"][pId % 2];
+    titleTag = ["ฟิวแฟนไม่เร่งงาน", "ฟิวแฟนเต็มเวลา"][pId % 2];
   } else if (bustNum >= 36 || ["D", "E", "F"].includes(cupChar) || /อกใหญ่|อวบ|เซ็กซี่/.test(combined)) {
     primaryVibe = "หุ่นสวยเซ็กซี่ ฟิวแฟน";
-    headlineStyle = "ฟิวแฟน หุ่นดีเอาใจเก่ง";
-    titleTag = "ฟิวแฟนหุ่นสวย";
+    headlineStyle = ["ฟิวแฟน หุ่นดีเอาใจเก่ง", "หุ่นสวยเซ็กซี่ รับงานฟิวแฟน", "ฟิวแฟนสัดส่วนเป๊ะ ตรงปก"][pId % 3];
+    titleTag = ["ฟิวแฟนหุ่นสวย", "หุ่นสวยฟิวแฟน", "สัดส่วนเป๊ะฟิวแฟน"][pId % 3];
   }
 
   const highlights = [];
-  if (/ผิวขาว|ขาวเนียน|ขาวใส/.test(combined)) highlights.push("ผิวขาวเนียน");
+  if (hasFairSkin) highlights.push("ผิวขาวเนียน");
   if ((cleanHeightNum > 0 && cleanHeightNum <= 158) || /ตัวเล็ก|ไซส์มินิ/.test(combined)) highlights.push("ไซส์มินิตัวเล็ก");
   else if (cleanHeightNum >= 167) highlights.push("หุ่นสูงโปร่ง");
   if (bustNum >= 36 || ["D", "E", "F"].includes(cupChar)) highlights.push("หุ่นมีส่วนเว้าส่วนโค้ง");
   if (!/ไม่ตรงปก/.test(combined) && /ตรงปก/.test(combined)) highlights.push("ตรงปก 100%");
-  if (/ไม่เร่ง|เต็มเวลา/.test(combined)) highlights.push("ให้เวลาเต็มที่ ไม่เร่งงาน");
+  if (hasNoRush) highlights.push("ให้เวลาเต็มที่ ไม่เร่งงาน");
   if (hasOvernight) highlights.push("รับค้างคืน");
 
   const reviewTagCounts = new Map();
@@ -212,6 +229,7 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
     roomMode,
     roomLabel,
     workHoursText,
+    hasExplicitHours,
     hasEntertain,
     hasMassage,
     hasOvernight,
@@ -290,7 +308,8 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
 
   const mergedDisplayTags = [...cleanTags];
   for (const h of traits.highlights || []) {
-    if (!mergedDisplayTags.some((ct) => ct.includes(h) || h.includes(ct))) {
+    const isDupNoRush = h.includes("ไม่เร่ง") && mergedDisplayTags.some((ct) => ct.includes("ไม่เร่ง"));
+    if (!isDupNoRush && !mergedDisplayTags.some((ct) => ct.includes(h) || h.includes(ct))) {
       mergedDisplayTags.push(h);
     }
   }
@@ -1062,7 +1081,13 @@ export default async (req, context) => {
     if (Array.isArray(parsedCustomFaqs) && parsedCustomFaqs.length > 0) {
       profileFaqs = parsedCustomFaqs.filter((f) => f && f.q && f.a);
     } else {
-      const zoneListText = traits.allZones.map((z) => formatZoneLabelText(z)).join(" และ");
+      const formatThaiZoneList = (zones) => {
+        const list = (zones || []).map((z, idx) => (idx === 0 ? formatZoneLabelText(z) : z));
+        if (list.length <= 1) return list[0] || formatZoneLabelText(primaryZone);
+        if (list.length === 2) return `${list[0]} และ${list[1]}`;
+        return `${list.slice(0, -1).join(", ")} และ${list[list.length - 1]}`;
+      };
+      const zoneListText = formatThaiZoneList(traits.allZones);
       const rate2h = (Math.round((rateNumber * 1.8) / 100) * 100).toLocaleString();
       const rateNight = (Math.round((rateNumber * 4.5) / 500) * 500).toLocaleString();
 
@@ -1082,10 +1107,21 @@ export default async (req, context) => {
           a: `สะดวกทั้ง 2 แบบค่ะ น้องมีห้องส่วนตัวใน${zoneListText} และสามารถเดินทางไปหาตามโรงแรมใกล้เคียงใน จ.${rawProvinceName} ได้ค่ะ`
         });
       } else {
-        profileFaqs.push({
-          q: `พื้นที่นัดพบของ${displayName} ใน${rawProvinceName} สะดวกโซนไหนบ้าง?`,
-          a: `${displayName} สแตนด์บายหลักใน${zoneListText} สามารถทักสอบถามพิกัดห้องหรือแจ้งโรงแรมที่พักเพื่อเช็กความสะดวกก่อนนัดเจอได้เลยค่ะ`
-        });
+        const q1Pool = [
+          {
+            q: `พื้นที่นัดพบของ${displayName} ใน${rawProvinceName} สะดวกโซนไหนบ้าง?`,
+            a: `${displayName} สแตนด์บายหลักใน${zoneListText} สามารถทักสอบถามพิกัดห้องหรือแจ้งโรงแรมที่พักเพื่อเช็กความสะดวกก่อนนัดเจอได้เลยค่ะ`
+          },
+          {
+            q: `อยากนัดเจอ${displayName} แถว${zoneListText} ต้องเตรียมสถานที่ยังไง?`,
+            a: `สามารถแจ้งโรงแรมหรือโซนที่พักใน${zoneListText} (${rawProvinceName}) ทางแชตได้เลยค่ะ น้องจะแจ้งรายละเอียดสถานที่และจุดนัดพบที่สะดวกให้โดยตรงค่ะ`
+          },
+          {
+            q: `${displayName} รับนัดพบเฉพาะ${formatZoneLabelText(primaryZone)} หรือไปโซนอื่นใน${rawProvinceName} ด้วยไหม?`,
+            a: `พื้นที่หลักของ${displayName} อยู่ที่${zoneListText} กรณีพักอยู่ละแวกใกล้เคียงใน จ.${rawProvinceName} สามารถทักสอบถามระยะทางและเวลาเดินทางก่อนนัดได้ค่ะ`
+          }
+        ];
+        profileFaqs.push(q1Pool[pIdNum % q1Pool.length]);
       }
 
       if (rateNumber <= 0) {
@@ -1099,19 +1135,42 @@ export default async (req, context) => {
           a: `เรท ${rateNumber.toLocaleString()}.- เป็นค่าดูแลเริ่มต้น 1 ชม. ส่วนเรท 2 ชม. (ประมาณ ${rate2h}.-) และค้างคืน (เริ่ม ${rateNight}.-) สามารถตกลงช่วงเวลากับน้องก่อนเริ่มงานได้โดยตรงค่ะ`
         });
       } else {
-        profileFaqs.push({
-          q: `เรทเริ่มต้น ${rateNumber.toLocaleString()} บาทของ${displayName} จ่ายตอนไหนและรวมค่าเดินทางหรือยัง?`,
-          a: `ชำระกับ${displayName} หน้างาน 100% หลังเจอตัวจริง (ไม่มัดจำล่วงหน้า) หากนัดใน${formatZoneLabelText(primaryZone)}มักไม่มีค่าเดินทางเพิ่ม ส่วนนอกโซนตกลงกันก่อนเริ่มงานค่ะ`
-        });
+        const q2Pool = [
+          {
+            q: `เรทเริ่มต้น ${rateNumber.toLocaleString()} บาทของ${displayName} จ่ายตอนไหนและรวมค่าเดินทางหรือยัง?`,
+            a: `ชำระกับ${displayName} หน้างาน 100% หลังเจอตัวจริง (ไม่มัดจำล่วงหน้า) หากนัดใน${formatZoneLabelText(primaryZone)}มักไม่มีค่าเดินทางเพิ่ม ส่วนนอกโซนตกลงกันก่อนเริ่มงานค่ะ`
+          },
+          {
+            q: `จองคิว${displayName} ต้องโอนมัดจำก่อนไหม หรือจ่ายหน้างานได้เลย?`,
+            a: `ไม่มีการเก็บมัดจำก่อนทุกกรณีค่ะ นัดเจอตัวจริงเช็กความตรงปกเรียบร้อยแล้วค่อยชำระค่าบริการ ${rateNumber.toLocaleString()}.- กับ${displayName} หน้างานได้เลยค่ะ`
+          },
+          {
+            q: `นอกจากเรท 1 ชม. ${rateNumber.toLocaleString()} บาท ${displayName} รับงาน 2 ชม. หรือค้างคืนไหม?`,
+            a: `รับค่ะ โดยมีเรท 2 ชม. ประมาณ ${rate2h}.- และค้างคืนเริ่ม ${rateNight}.- แนะนำทักตกลงเวลาและเงื่อนไขกับ${displayName} ก่อนเริ่มงานนะคะ`
+          }
+        ];
+        profileFaqs.push(q2Pool[pIdNum % q2Pool.length]);
       }
 
-      const queueQuestion = isOnlineNow
-        ? `ตอนนี้${displayName} สถานะ "${realStatusText}" ควรทักจองล่วงหน้านานแค่ไหน?`
-        : `หาก${displayName} ขึ้นสถานะ "${realStatusText}" สามารถทักเช็กคิวล่วงหน้าได้ไหม?`;
-      const queueAnswer = isOnlineNow
-        ? `ช่วงเวลารับงาน (${traits.workHoursText}) แนะนำทักสอบถามคิวว่างล่วงหน้า 30–60 นาที พร้อมแจ้งโซนที่พักเพื่อให้เดินทางตรงเวลาค่ะ`
-        : `ทักสอบถามเวลาว่างรอบถัดไปได้ทางแชตเลยค่ะ (${traits.workHoursText}) น้องจะแจ้งคิวที่เปิดรับล่วงหน้าให้ทราบโดยตรงค่ะ`;
-      profileFaqs.push({ q: queueQuestion, a: queueAnswer });
+      const hoursHint = traits.hasExplicitHours ? ` (${traits.workHoursText})` : "";
+      if (isOnlineNow) {
+        const q3Online = [
+          {
+            q: `ตอนนี้${displayName} สถานะ ${realStatusText} ควรทักจองล่วงหน้านานแค่ไหน?`,
+            a: `ช่วงนี้${displayName} เปิดรับคิวอยู่${hoursHint} แนะนำทักเช็กคิวว่างล่วงหน้า 30–60 นาที พร้อมแจ้งโซนที่พักเพื่อให้เดินทางตรงเวลาค่ะ`
+          },
+          {
+            q: `ทักเช็กตารางเวลาว่างของ${displayName} ได้ช่วงไหนบ้าง?`,
+            a: `สามารถทักสอบถามคิวว่างได้ทันทีทางแชต${hoursHint} โดยแจ้งเวลาที่สะดวกและโซนโรงแรมเพื่อให้น้องล็อกคิวให้ค่ะ`
+          }
+        ];
+        profileFaqs.push(q3Online[pIdNum % q3Online.length]);
+      } else {
+        profileFaqs.push({
+          q: `หาก${displayName} ขึ้นสถานะ ${realStatusText} สามารถทักเช็กคิวล่วงหน้าได้ไหม?`,
+          a: `ทักสอบถามเวลาว่างรอบถัดไปได้ทางแชตเลยค่ะ${hoursHint} น้องจะแจ้งคิวที่เปิดรับล่วงหน้าให้ทราบโดยตรงค่ะ`
+        });
+      }
 
       if (ssrReviewCount > 0) {
         const revTagLine = traits.topReviewTags.length
