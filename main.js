@@ -2777,11 +2777,25 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           { q: `How do I pay when meeting ${displayName}?`, a: `Pay directly in cash or transfer to ${displayName} upon meeting in person. Zero advance deposit is required.` },
           { q: `What if she doesn't match her photos?`, a: `We guarantee 100% photo accuracy. You may decline and cancel immediately upon arrival at zero cost.` },
           { q: `Is hotel or condo outcall available in ${pProvText}?`, a: `Yes, ${displayName} is available for hotel and condominium outcall in ${pProvText}.` }
-        ] : [
-          { q: `นัดพบ${displayName} มีขั้นตอนการชำระเงินอย่างไร?`, a: `สามารถชำระเงินสดหรือโอนตรงให้น้องตอนเจอตัวจริงหน้างานได้เลยค่ะ ทางระบบไม่มีนโยบายโอนมัดจำล่วงหน้า เพื่อความสบายใจ 100% ค่ะ` },
-          { q: `หากน้องเดินทางมาถึงแล้วไม่ตรงปก ทำอย่างไรได้บ้าง?`, a: `หากตรวจสอบแล้วตัวจริงไม่ตรงตามรูปโปรไฟล์ สามารถปฏิเสธและยกเลิกงานหน้างานได้ทันทีโดยไม่มีค่าใช้จ่ายใดๆ ทั้งสิ้นค่ะ` },
-          { q: `พิกัด${faqZonePhrase} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} ให้บริการในพื้นที่${faqZoneWithProv} (สอบถามพิกัดและรูปแบบการนัดเจอที่สะดวกกับน้องทางไลน์โดยตรงค่ะ)` }
-        ];
+        ] : (() => {
+          let customF = targetProfile.custom_faqs;
+          if (typeof customF === "string" && customF.trim().startsWith("[")) { try { customF = JSON.parse(customF); } catch (_) { customF = null; } }
+          if (Array.isArray(customF) && customF.length > 0) return customF.filter(f => f && f.q && f.a);
+          const rt = String(targetProfile.room_type || "").toLowerCase();
+          const wh = String(targetProfile.work_hours || "").trim();
+          const roomFaq = rt === "incall"
+            ? { q: `นัดพบ${displayName} มีห้องส่วนตัวหรือต้องเปิดโรงแรมเอง?`, a: `${displayName} มีห้องพักส่วนตัวในพื้นที่${faqZoneWithProv} ไม่ต้องเสียค่าเปิดโรงแรมเพิ่มค่ะ` }
+            : rt === "outcall"
+              ? { q: `${displayName} เดินทางไปหาตามโรงแรมใน${faqZonePhrase} ได้ไหม?`, a: `ได้ค่ะ ${displayName} รับเดินทางไปดูแลตามโรงแรมในพื้นที่${faqZoneWithProv} โดยผู้จองจัดเตรียมสถานที่ค่ะ` }
+              : rt === "both"
+                ? { q: `${displayName} มีห้องส่วนตัวไหม หรือเดินทางไปหาได้ไหม?`, a: `สะดวกทั้ง 2 แบบค่ะ มีห้องส่วนตัวใน${faqZoneWithProv} และสามารถเดินทางไปหาตามโรงแรมใกล้เคียงได้ค่ะ` }
+                : { q: `พิกัด${faqZonePhrase} มีห้องส่วนตัวหรือเดินทางนอกสถานที่ได้ไหม?`, a: `${displayName} ให้บริการในพื้นที่${faqZoneWithProv} สอบถามรูปแบบสถานที่กับน้องทางไลน์โดยตรงค่ะ` };
+          return [
+            roomFaq,
+            { q: `นัดพบ${displayName} มีขั้นตอนการชำระเงินอย่างไร?`, a: `ชำระเงินสดหรือโอนตรงให้น้องตอนเจอตัวจริงหน้างาน 100% ไม่มีนโยบายโอนมัดจำล่วงหน้าค่ะ` },
+            { q: wh ? `ช่วงเวลารับงานของ${displayName} คือกี่โมง?` : `หากน้องมาถึงแล้วไม่ตรงปก ทำอย่างไรได้บ้าง?`, a: wh ? `น้องเปิดรับคิวช่วง ${wh} แนะนำทักสอบถามคิวว่างล่วงหน้า 30–60 นาทีค่ะ` : `หากตัวจริงไม่ตรงตามรูปโปรไฟล์ สามารถยกเลิกงานหน้างานได้ทันทีโดยไม่มีค่าใช้จ่ายใดๆ ค่ะ` }
+          ];
+        })();
         faqList.innerHTML = modelFaqs.map(f => `
           <details style="background: #FFFFFF; border: 1px solid rgba(124, 58, 237, 0.15); border-radius: 12px; overflow: hidden; margin-bottom: 6px;">
             <summary style="padding: 10px 12px; font-size: 12px; font-weight: 800; color: #140F22; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none;">

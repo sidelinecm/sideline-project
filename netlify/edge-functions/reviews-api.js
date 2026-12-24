@@ -114,6 +114,9 @@ export default async (req) => {
   const cleanPath = url.pathname.replace(/\/+$/, "");
   const method = (req.method || "GET").toUpperCase();
 
+  if (method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: buildApiHeaders({ "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, x-purge-secret" }) });
+  }
   if (!["GET", "HEAD", "POST"].includes(method)) {
     return new Response("Method Not Allowed", {
       status: 405,

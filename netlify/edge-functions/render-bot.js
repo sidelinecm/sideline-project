@@ -101,7 +101,7 @@ function generateSrcSet(imagePath) {
 }
 
 function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, cleanHeightNum, rateNumber, reviewsList = []) {
-  const rawDesc = sanitizeThaiText(`${p.description || ""} ${p.slogan || ""} ${p.quote || ""}`).toLowerCase();
+  const rawDesc = sanitizeThaiText(`${p.description || ""} ${p.slogan || ""} ${p.quote || ""} ${rawLoc || ""}`).toLowerCase();
   const rawTagsList = Array.isArray(p.styleTags)
     ? p.styleTags
     : Array.isArray(p.style_tags)
@@ -115,7 +115,7 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
 
   const dbRoomType = String(p.room_type || p.roomType || "").toLowerCase().trim();
   const hasNoRoom = /ไม่มีห้อง|ไม่รับที่ห้อง|ไม่สะดวกเปิดห้อง|ไม่รับห้อง/.test(combined);
-  const hasIncallCue = !hasNoRoom && /(?:มีห้องส่วนตัว|มีห้องพัก|มีห้อง|ห้องส่วนตัว|พิกัดห้อง|คอนโดส่วนตัว|ที่ห้อง)/.test(combined);
+  const hasIncallCue = !hasNoRoom && /(?:มีห้องส่วนตัว|มีห้องพัก|มีห้อง|ห้องส่วนตัว|พิกัดห้อง|คอนโดส่วนตัว|ที่ห้อง|พร้อมห้อง|รวมห้อง)/.test(combined);
   const hasOutcallCue = /เดินทางได้|ไปหาได้|นอกสถานที่|โรงแรมเท่านั้น|รับนอก/.test(combined);
 
   let roomMode = "ask";
@@ -157,8 +157,9 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
   const noDrink = /ไม่ดื่ม|ไม่ทานเหล้า|ไม่กินเหล้า|ไม่รับงานดื่ม|งดดื่ม/.test(combined);
   const hasEntertain = !noDrink && (/สายเอ็น|เอ็นเตอร์เทน|ปาร์ตี้|ชงเหล้า|รับดื่ม|ดื่มได้/.test(combined) || tagText.includes("เอ็น"));
   const noMassage = /ไม่นวด|ไม่รับนวด|ไม่ได้นวด/.test(combined);
-  const hasMassage = !noMassage && /นวดผ่อนคลาย|นวดน้ำมัน|นวดอโรม่า|รับนวด/.test(combined);
-  const hasFairSkin = /ผิวขาว|ขาวเนียน|ขาวใส|ออร่า/.test(combined);
+  const hasMassage = !noMassage && /นวดผ่อนคลาย|นวดน้ำมัน|นวดอโรม่า|รับนวด|นวดได้/.test(combined);
+  const skinToneText = sanitizeThaiText(p.skinTone || p.skin_tone || "");
+  const hasFairSkin = /ผิวขาว|ขาวเนียน|ขาวใส|ออร่า/.test(`${combined} ${skinToneText.toLowerCase()}`);
   const hasNoRush = /ไม่เร่ง|เต็มเวลา/.test(combined);
 
   const pId = Number(p.id) || 1;
@@ -166,7 +167,7 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
   let headlineStyle = ["รับงานฟิวแฟน", "เพื่อนเที่ยวฟิวแฟน", "ฟิวแฟน ดูแลใกล้ชิด"][pId % 3];
   let titleTag = ["รับงานฟิวแฟน", "เพื่อนเที่ยวฟิวแฟน", "ฟิวแฟนตรงปก"][pId % 3];
 
-  if (hasEntertain && !/ฟิวแฟน/.test(tagText)) {
+  if (hasEntertain && !/ฟิวแฟน|ฟีลแฟน/.test(tagText)) {
     primaryVibe = "เอ็นเตอร์เทน";
     headlineStyle = ["เพื่อนเที่ยวสายเอ็นเตอร์เทน", "สายเอ็น คุยสนุก"][pId % 2];
     titleTag = "สายเอ็นเตอร์เทน";
@@ -197,7 +198,8 @@ function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, clean
   }
 
   const highlights = [];
-  if (hasFairSkin) highlights.push("ผิวขาวเนียน");
+  if (skinToneText && !/ผิวขาว/.test(skinToneText)) highlights.push(skinToneText);
+  else if (hasFairSkin) highlights.push("ผิวขาวเนียน");
   if ((cleanHeightNum > 0 && cleanHeightNum <= 158) || /ตัวเล็ก|ไซส์มินิ/.test(combined)) highlights.push("ไซส์มินิตัวเล็ก");
   else if (cleanHeightNum >= 167) highlights.push("หุ่นสูงโปร่ง");
   if (bustNum >= 36 || ["D", "E", "F"].includes(cupChar)) highlights.push("หุ่นมีส่วนเว้าส่วนโค้ง");
@@ -255,10 +257,11 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
     .replace(/[͡➴˚˳*•ㅅ•づ♡]+/g, "")
     .trim();
 
+  const cleanQuote = sanitizeThaiText(p.quote || "").trim();
   const speechText =
     rawPersonalDesc.length >= 8
-      ? rawPersonalDesc
-      : `สวัสดีค่ะ ${displayName} ประจำโซน${zone} (${provinceName}) ทักมาสอบถามคิวว่างและรายละเอียดได้โดยตรงค่ะ`;
+      ? (cleanQuote && !rawPersonalDesc.includes(cleanQuote) ? `${cleanQuote} — ${rawPersonalDesc}` : rawPersonalDesc)
+      : (cleanQuote.length >= 6 ? cleanQuote : `สวัสดีค่ะ ${displayName} ประจำโซน${zone} (${provinceName}) ทักมาสอบถามคิวว่างและรายละเอียดได้โดยตรงค่ะ`);
 
   const cleanTags = traits.cleanTags || [];
   const rawTags = cleanTags.join(" ").toLowerCase();
@@ -275,7 +278,7 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
     styleText = "เน้นดูแลผ่อนคลาย นวดสบายๆ พร้อมเทคแคร์แบบเป็นกันเอง เหมาะกับวันที่อยากพักผ่อนเต็มที่";
   } else if (descLower.includes("ตัวเล็ก") || (extra.cleanHeightNum > 0 && extra.cleanHeightNum <= 158)) {
     styleText = "สาวไซส์มินิ ตัวเล็กน่ารัก ขี้อ้อนเป็นกันเอง ดูแลใกล้ชิดสไตล์ฟิวแฟน ไม่อึดอัดและไม่เร่งเวลา";
-  } else if (rawTags.includes("ฟิวแฟน") || rawTags.includes("gfe")) {
+  } else if (rawTags.includes("ฟิวแฟน") || rawTags.includes("ฟีลแฟน") || rawTags.includes("gfe") || /ฟิวแฟน|ฟีลแฟน/.test(descLower)) {
     const gfeStyles = [
       "เน้นฟิวแฟน (GFE) อ่อนโยน เทคแคร์เก่ง ให้ฟีลเหมือนคนรู้ใจ เหมาะสำหรับนัดทานข้าว คาเฟ่ หรือพักผ่อนส่วนตัว",
       "ดูแลเอาใจใส่แบบคนสนิท พูดจาน่ารัก สุภาพ ตรงเวลา และเน้นความเป็นส่วนตัวของผู้นัดพบเป็นหลัก",
@@ -381,6 +384,9 @@ export default async (req, context) => {
   const redirectOrigin = isLocal ? url.origin : SITE_DOMAIN;
 
   if (url.pathname === "/api/clear-profile-cache") {
+    if (method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: buildApiHeaders({ "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, x-purge-secret" }) });
+    }
     if (!["GET", "POST"].includes(method)) {
       return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
         status: 405,
@@ -945,12 +951,8 @@ export default async (req, context) => {
     const hasValidZoneSlug = Boolean(matchedSlugPart);
     const zoneHubUrl = hasValidZoneSlug ? `/location/${provinceKey}/${matchedSlugPart}` : provinceHubUrl;
 
-    const rawDateCandidate =
-      profile.updated_at && !isNaN(new Date(profile.updated_at).getTime())
-        ? new Date(profile.updated_at)
-        : profile.created_at && !isNaN(new Date(profile.created_at).getTime())
-          ? new Date(profile.created_at)
-          : new Date();
+    const bestUpdatedVal = profile.lastUpdated || profile.updated_at || profile.created_at;
+    const rawDateCandidate = bestUpdatedVal && !isNaN(new Date(bestUpdatedVal).getTime()) ? new Date(bestUpdatedVal) : new Date();
     const clampedDate = rawDateCandidate.getTime() > now ? new Date(now) : rawDateCandidate;
     const isoUpdatedTime = clampedDate.toISOString();
     const realTimeText = getRealTimeAgo(clampedDate.getTime());
@@ -988,7 +990,7 @@ export default async (req, context) => {
       traits
     });
 
-    const actualDateText = getProfileActualDate(profile.updated_at || profile.created_at);
+    const actualDateText = getProfileActualDate(profile.lastUpdated || profile.updated_at || profile.created_at);
     const zoneParen = hasDistinctZone ? ` (${primaryZone})` : "";
     const isRedundantCityZone = primaryZone === `ในเมือง${rawProvinceName}` || primaryZone === `ตัวเมือง${rawProvinceName}`;
     const cleanZonePhrase = /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(primaryZone)
@@ -1012,7 +1014,9 @@ export default async (req, context) => {
       : rawProvinceName;
     const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen} ${traits.headlineStyle}${dupSuffix}`;
     const rawPageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ${traits.titleTag} จ่ายหน้างาน`;
-    const pageTitle = rawPageTitle.length > 60 ? `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ${traits.titleTag}` : rawPageTitle;
+    const autoPageTitle = rawPageTitle.length > 60 ? `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ${traits.titleTag}` : rawPageTitle;
+    const dbCustomSeoTitle = sanitizeThaiText(profile.seo_title || "").trim();
+    const pageTitle = (dbCustomSeoTitle && !/\|\s*First Model Hub$/i.test(dbCustomSeoTitle)) ? dbCustomSeoTitle : autoPageTitle;
 
     const pIdNum = Number(profile.id) || 1;
     const highlightMeta = traits.highlights.length > 0 ? ` ${traits.highlights[0]}` : "";
@@ -1023,7 +1027,8 @@ export default async (req, context) => {
       `ข้อมูล${displayName} (${rawProvinceName}${zoneLabel})${statsSnippet} ${rateMetaText}${highlightMeta} ${traits.roomLabel} จ่ายหน้างานจริง${reviewMeta} (${actualDateText})`,
       `นัดพบ${displayName} ไซด์ไลน์${titleArea}${statsSnippet} ${rateMetaText} ${traits.primaryVibe} ตรงปก จ่ายหน้างาน 100%${reviewMeta} (${actualDateText})`
     ];
-    const metaDescription = metaVariants[pIdNum % metaVariants.length];
+    const dbCustomMeta = sanitizeThaiText(profile.meta_description || "").trim();
+    const metaDescription = (dbCustomMeta && !/บน First Model Hub|ตัวจริงปลอดภัย สะอาด/.test(dbCustomMeta)) ? dbCustomMeta : metaVariants[pIdNum % metaVariants.length];
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
     const activeBreadcrumbText = `ไซด์ไลน์${rawProvinceName}`;
 
