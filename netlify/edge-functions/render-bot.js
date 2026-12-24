@@ -100,21 +100,8 @@ function generateSrcSet(imagePath) {
   return `${img400} 400w, ${img600} 600w`;
 }
 
-function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = {}) {
-  displayName = normalizeThai(displayName);
-  provinceName = normalizeThai(provinceName);
-  zone = normalizeThai(zone);
-  const rawPersonalDesc = sanitizeThaiText(p.description || "")
-    .replace(/เรทราคา|รายละเอียดค่ะ|1500\/1/gi, "")
-    .replace(/[͡➴˚˳*•ㅅ•づ♡]+/g, "")
-    .trim();
-
-  const speechText =
-    rawPersonalDesc.length >= 8
-      ? rawPersonalDesc
-      : `สวัสดีค่ะ ${displayName} สแตนด์บายในโซน${zone} (${provinceName}) ทักมาสอบถามคิวนัดหมายได้เลยค่ะ`;
-
-  const pId = Number(p.id) || 1;
+function extractProfileTraits(p, rawLoc, primaryZone, provinceName, stats, cleanHeightNum, rateNumber, reviewsList = []) {
+  const rawDesc = sanitizeThaiText(`${p.description || ""} ${p.slogan || ""} ${p.quote || ""}`).toLowerCase();
   const rawTagsList = Array.isArray(p.styleTags)
     ? p.styleTags
     : Array.isArray(p.style_tags)
@@ -123,28 +110,195 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
         ? p.style_tags.split(",")
         : [];
   const cleanTags = rawTagsList.map((t) => sanitizeThaiText(String(t).replace(/^#+/, ""))).filter(Boolean);
-  const rawTags = cleanTags.join(" ").toLowerCase();
+  const tagText = cleanTags.join(" ").toLowerCase();
+  const combined = `${rawDesc} ${tagText}`;
 
-  let styleText = "ดูแลเอาใจใส่สไตล์เพื่อนสนิท สุภาพ อ่อนโยน และไม่เร่งเวลางาน";
-  if (rawTags.includes("ฟิวแฟน") || rawTags.includes("gfe")) {
-    styleText = "เน้นฟิวแฟน (GFE) ใกล้ชิด น่ารัก เทคแคร์เป็นกันเอง เหมาะสำหรับนัดทานข้าว นั่งคาเฟ่ หรือพักผ่อนส่วนตัว";
-  } else if (rawTags.includes("เอ็น") || rawTags.includes("ปาร์ตี้")) {
-    styleText = "สายเอ็นเตอร์เทน (EN VIP) สนุกสนาน ชงเหล้าเก่ง คุยสนุก สร้างบรรยากาศเป็นกันเอง";
-  } else if (rawTags.includes("ตัวเล็ก") || rawTags.includes("น่ารัก")) {
-    styleText = "สเปกสาวไซส์มินิ สดใส น่ารัก คุยเก่ง อัธยาศัยดี";
+  const dbRoomType = String(p.room_type || p.roomType || "").toLowerCase().trim();
+  const hasNoRoom = /ไม่มีห้อง|ไม่รับที่ห้อง|ไม่สะดวกเปิดห้อง|ไม่รับห้อง/.test(combined);
+  const hasIncallCue = !hasNoRoom && /(?:มีห้องส่วนตัว|มีห้องพัก|มีห้อง|ห้องส่วนตัว|พิกัดห้อง|คอนโดส่วนตัว|ที่ห้อง)/.test(combined);
+  const hasOutcallCue = /เดินทางได้|ไปหาได้|นอกสถานที่|โรงแรมเท่านั้น|รับนอก/.test(combined);
+
+  let roomMode = "ask";
+  let roomLabel = "สอบถามสถานที่นัดพบโดยตรง";
+  if (dbRoomType === "both" || (hasIncallCue && hasOutcallCue)) {
+    roomMode = "both";
+    roomLabel = "มีห้องส่วนตัว / เดินทางได้";
+  } else if (dbRoomType === "incall" || hasIncallCue) {
+    roomMode = "incall";
+    roomLabel = "มีห้องพักส่วนตัว";
+  } else if (dbRoomType === "outcall" || hasOutcallCue || hasNoRoom) {
+    roomMode = "outcall";
+    roomLabel = "เดินทางไปหาตามโรงแรม";
   }
 
-  const locList = [
-    `สแตนด์บายประจำพื้นที่${zone} (${provinceName}) พร้อมเดินทางไปดูแลตามโรงแรมหรือที่พักส่วนตัวในละแวกใกล้เคียง`,
-    `ให้บริการครอบคลุมย่าน${zone} จ.${provinceName} นัดหมายเวลาล่วงหน้าเพื่อความตรงเวลาและความเป็นส่วนตัวสูงสุด`
-  ];
-  const locationText = locList[pId % locList.length];
+  const dbHours = sanitizeThaiText(p.work_hours || p.workHours || p.available_time || "");
+  const timeMatch = rawDesc.match(/((?:[01]?\d|2[0-4])[:.][0-5]\d\s*[-–ถึง]\s*(?:[01]?\d|2[0-4])[:.][0-5]\d(?:\s*น\.)?)/);
+  const noOvernight = /ไม่ค้างคืน|ไม่รับค้างคืน|งดค้างคืน/.test(combined);
+  const hasOvernight = !noOvernight && /ค้างคืน|รับค้าง/.test(combined);
 
+  let workHoursText = dbHours || (timeMatch ? timeMatch[1] : "");
+  if (!workHoursText) {
+    if (/24\s*ชั่วโมง|ตลอดเวลา/.test(combined)) workHoursText = "นัดหมายได้ 24 ชม. (เช็กคิวก่อน)";
+    else if (hasOvernight || /รับดึก|หลังเที่ยงคืน/.test(combined)) workHoursText = "ช่วงบ่าย – ดึก (สอบถามรอบดึกได้)";
+    else workHoursText = "สอบถามตารางคิวว่างโดยตรง";
+  }
+
+  const bustMatch = String(stats || "").match(/^(\d{2,3})([A-Za-z]?)/);
+  const bustNum = bustMatch ? parseInt(bustMatch[1], 10) : 0;
+  const cupChar = bustMatch && bustMatch[2] ? bustMatch[2].toUpperCase() : "";
+
+  const noDrink = /ไม่ดื่ม|ไม่ทานเหล้า|ไม่กินเหล้า|ไม่รับงานดื่ม|งดดื่ม/.test(combined);
+  const hasEntertain = !noDrink && (/สายเอ็น|เอ็นเตอร์เทน|ปาร์ตี้|ชงเหล้า|รับดื่ม|ดื่มได้/.test(combined) || tagText.includes("เอ็น"));
+  const noMassage = /ไม่นวด|ไม่รับนวด|ไม่ได้นวด/.test(combined);
+  const hasMassage = !noMassage && /นวดผ่อนคลาย|นวดน้ำมัน|นวดอโรม่า|รับนวด/.test(combined);
+
+  const pId = Number(p.id) || 1;
+  let primaryVibe = "ฟิวแฟน";
+  let headlineStyle = ["รับงานฟิวแฟน", "เพื่อนเที่ยวฟิวแฟน", "ฟิวแฟน ดูแลใกล้ชิด"][pId % 3];
+  let titleTag = "รับงานฟิวแฟน";
+
+  if (hasEntertain && !/ฟิวแฟน/.test(tagText)) {
+    primaryVibe = "เอ็นเตอร์เทน";
+    headlineStyle = "เพื่อนเที่ยวสายเอ็นเตอร์เทน";
+    titleTag = "สายเอ็นเตอร์เทน";
+  } else if (hasMassage) {
+    primaryVibe = "ฟิวแฟน & ผ่อนคลาย";
+    headlineStyle = "ฟิวแฟน ดูแลผ่อนคลาย";
+    titleTag = "ฟิวแฟนผ่อนคลาย";
+  } else if ((cleanHeightNum > 0 && cleanHeightNum <= 158) || /ตัวเล็ก|ไซส์มินิ/.test(combined)) {
+    primaryVibe = "ตัวเล็กน่ารัก ฟิวแฟน";
+    headlineStyle = "สาวตัวเล็ก รับงานฟิวแฟน";
+    titleTag = "ตัวเล็กฟิวแฟน";
+  } else if (hasOvernight || rateNumber >= 3000) {
+    primaryVibe = "ฟิวแฟนระดับพรีเมียม";
+    headlineStyle = "เพื่อนเที่ยวฟิวแฟน VIP";
+    titleTag = "ฟิวแฟน VIP";
+  } else if (bustNum >= 36 || ["D", "E", "F"].includes(cupChar) || /อกใหญ่|อวบ|เซ็กซี่/.test(combined)) {
+    primaryVibe = "หุ่นสวยเซ็กซี่ ฟิวแฟน";
+    headlineStyle = "ฟิวแฟน หุ่นดีเอาใจเก่ง";
+    titleTag = "ฟิวแฟนหุ่นสวย";
+  }
+
+  const highlights = [];
+  if (/ผิวขาว|ขาวเนียน|ขาวใส/.test(combined)) highlights.push("ผิวขาวเนียน");
+  if ((cleanHeightNum > 0 && cleanHeightNum <= 158) || /ตัวเล็ก|ไซส์มินิ/.test(combined)) highlights.push("ไซส์มินิตัวเล็ก");
+  else if (cleanHeightNum >= 167) highlights.push("หุ่นสูงโปร่ง");
+  if (bustNum >= 36 || ["D", "E", "F"].includes(cupChar)) highlights.push("หุ่นมีส่วนเว้าส่วนโค้ง");
+  if (!/ไม่ตรงปก/.test(combined) && /ตรงปก/.test(combined)) highlights.push("ตรงปก 100%");
+  if (/ไม่เร่ง|เต็มเวลา/.test(combined)) highlights.push("ให้เวลาเต็มที่ ไม่เร่งงาน");
+  if (hasOvernight) highlights.push("รับค้างคืน");
+
+  const reviewTagCounts = new Map();
+  for (const r of reviewsList) {
+    if (Array.isArray(r.tags)) {
+      for (const rt of r.tags) {
+        const cleanRt = sanitizeThaiText(String(rt || "").replace(/[\uFE0F\u200D#]/g, "")).trim();
+        if (cleanRt) reviewTagCounts.set(cleanRt, (reviewTagCounts.get(cleanRt) || 0) + 1);
+      }
+    }
+  }
+  const topReviewTags = [...reviewTagCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([t]) => t);
+
+  const allZones = String(rawLoc || "")
+    .split(/[,/]+|และใกล้เคียง|ใกล้เคียง/)
+    .map((z) => z.replace(/^(โซน|ย่าน)\s*/gi, "").replace(/(?<!มช|มข|มฟล|มน|ม\.อ)\.+$/, "").trim())
+    .filter((z) => z && z !== provinceName && !/^(ใกล้เคียง|ละแวกใกล้เคียง|และ|อื่นๆ|ทุกโซน)$/.test(z));
+
+  return {
+    cleanTags,
+    roomMode,
+    roomLabel,
+    workHoursText,
+    hasEntertain,
+    hasMassage,
+    hasOvernight,
+    primaryVibe,
+    headlineStyle,
+    titleTag,
+    highlights: [...new Set(highlights)].slice(0, 4),
+    topReviewTags,
+    allZones: allZones.length ? [...new Set(allZones)] : [primaryZone]
+  };
+}
+
+function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = {}) {
+  displayName = normalizeThai(displayName);
+  provinceName = normalizeThai(provinceName);
+  zone = normalizeThai(zone);
+  const traits = extra.traits || {};
+  const pId = Number(p.id) || 1;
+  const customBio = sanitizeThaiText(p.custom_bio || "");
+
+  const rawPersonalDesc = sanitizeThaiText(p.description || "")
+    .replace(/เรทราคา|รายละเอียดค่ะ|\d{3,5}\s*\/\s*1/gi, "")
+    .replace(/[͡➴˚˳*•ㅅ•づ♡]+/g, "")
+    .trim();
+
+  const speechText =
+    rawPersonalDesc.length >= 8
+      ? rawPersonalDesc
+      : `สวัสดีค่ะ ${displayName} ประจำโซน${zone} (${provinceName}) ทักมาสอบถามคิวว่างและรายละเอียดได้โดยตรงค่ะ`;
+
+  const cleanTags = traits.cleanTags || [];
+  const rawTags = cleanTags.join(" ").toLowerCase();
+  const descLower = rawPersonalDesc.toLowerCase();
+
+  let styleText = "";
+  if (traits.hasEntertain) {
+    const enStyles = [
+      "สายเอ็นเตอร์เทน คุยสนุก ชงเก่ง สร้างบรรยากาศเป็นกันเอง เหมาะทั้งนัดทานข้าวและปาร์ตี้ส่วนตัว",
+      "บุคลิกร่าเริง เข้ากับคนง่าย ชวนคุยสนุก ดูแลดีตลอดเวลาที่นัดพบ ไม่ปล่อยให้อึดอัด"
+    ];
+    styleText = enStyles[pId % enStyles.length];
+  } else if (traits.hasMassage) {
+    styleText = "เน้นดูแลผ่อนคลาย นวดสบายๆ พร้อมเทคแคร์แบบเป็นกันเอง เหมาะกับวันที่อยากพักผ่อนเต็มที่";
+  } else if (descLower.includes("ตัวเล็ก") || (extra.cleanHeightNum > 0 && extra.cleanHeightNum <= 158)) {
+    styleText = "สาวไซส์มินิ ตัวเล็กน่ารัก ขี้อ้อนเป็นกันเอง ดูแลใกล้ชิดสไตล์ฟิวแฟน ไม่อึดอัดและไม่เร่งเวลา";
+  } else if (rawTags.includes("ฟิวแฟน") || rawTags.includes("gfe")) {
+    const gfeStyles = [
+      "เน้นฟิวแฟน (GFE) อ่อนโยน เทคแคร์เก่ง ให้ฟีลเหมือนคนรู้ใจ เหมาะสำหรับนัดทานข้าว คาเฟ่ หรือพักผ่อนส่วนตัว",
+      "ดูแลเอาใจใส่แบบคนสนิท พูดจาน่ารัก สุภาพ ตรงเวลา และเน้นความเป็นส่วนตัวของผู้นัดพบเป็นหลัก",
+      "สายฟิวแฟนตัวจริง กอดอ้อนเป็นกันเอง ไม่เร่งงาน พูดคุยสบายๆ ได้ทั้งช่วงกลางวันและพักผ่อนช่วงค่ำ"
+    ];
+    styleText = gfeStyles[pId % gfeStyles.length];
+  } else {
+    styleText = "ดูแลเอาใจใส่แบบเป็นกันเอง สุภาพ ตรงต่อเวลา ให้ความสำคัญกับความสะอาดและความเป็นส่วนตัว";
+  }
+
+  if (traits.topReviewTags && traits.topReviewTags.length > 0) {
+    styleText += ` • จุดเด่นที่ผู้ใช้จริงโหวตให้: ${traits.topReviewTags.join(", ")}`;
+  }
+
+  const zonesJoined = (traits.allZones && traits.allZones.length ? traits.allZones : [zone]).join(" / ");
+  let locationText = "";
+  if (traits.roomMode === "incall") {
+    locationText = `รับนัดพบที่ห้องพักส่วนตัวในพื้นที่${zonesJoined} จ.${provinceName} สะอาด ปลอดภัย ไม่ต้องเปิดโรงแรมเพิ่ม`;
+  } else if (traits.roomMode === "outcall") {
+    locationText = `เดินทางไปพบตามโรงแรมหรือที่พักส่วนตัวในย่าน${zonesJoined} (${provinceName}) กรุณาแจ้งพิกัดล่วงหน้าเพื่อประเมินเวลาเดินทาง`;
+  } else if (traits.roomMode === "both") {
+    locationText = `มีห้องส่วนตัวในโซน${zonesJoined} และสามารถเดินทางไปหาตามโรงแรมใกล้เคียงใน จ.${provinceName} ได้ค่ะ`;
+  } else {
+    const locVariants = [
+      `ประจำพื้นที่${zonesJoined} จ.${provinceName} สอบถามรูปแบบสถานที่ (ห้องส่วนตัวหรือนัดเจอโรงแรม) ได้โดยตรงทางแชต`,
+      `ให้บริการในย่าน${zonesJoined} (${provinceName}) และละแวกใกล้เคียง แนะนำแจ้งโซนที่พักเพื่อให้เช็กคิวและเวลาเดินทางได้แม่นยำ`
+    ];
+    locationText = locVariants[pId % locVariants.length];
+  }
+
+  const mergedDisplayTags = [...cleanTags];
+  for (const h of traits.highlights || []) {
+    if (!mergedDisplayTags.some((ct) => ct.includes(h) || h.includes(ct))) {
+      mergedDisplayTags.push(h);
+    }
+  }
   const tagsPillsHtml =
-    cleanTags.length > 0
+    mergedDisplayTags.length > 0
       ? `<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-        ${cleanTags
-          .slice(0, 5)
+        ${mergedDisplayTags
+          .slice(0, 6)
           .map(
             (t) =>
               `<span style="background: rgba(124, 58, 237, 0.08); color: #6D28D9; border: 1px solid rgba(124, 58, 237, 0.16); padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;">#${escapeHTML(t)}</span>`
@@ -161,13 +315,17 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
         : `โซน${cleanZoneShort}`
       : `ใน${provinceName}`;
   const statsPart = extra.stats ? ` สัดส่วน ${escapeHTML(extra.stats)}` : "";
-  const ratePart = extra.rateNumber ? ` เรทเริ่มต้น ${Number(extra.rateNumber).toLocaleString()}.-` : "";
+  const ratePart = extra.rateNumber > 0 ? ` เรท ${Number(extra.rateNumber).toLocaleString()}.-` : "";
+  const reviewNote = extra.reviewCount > 0 ? ` • คะแนนรีวิวจริง ${escapeHTML(String(extra.reviewAvg))}/5.0 (${extra.reviewCount} รีวิว)` : "";
+  const highlightNote = traits.highlights && traits.highlights.length > 0 ? ` เด่นเรื่อง${escapeHTML(traits.highlights.slice(0, 2).join(" และ"))}` : "";
 
   const summaryVariants = [
-    `${escapeHTML(displayName)} สแตนด์บาย${escapeHTML(zoneTextPhrase)} จ.${escapeHTML(provinceName)}${statsPart}${ratePart} — สอบถามตารางเวลาว่าง สถานที่นัดพบ และรายละเอียดเพิ่มเติมได้โดยตรง`,
-    `โปรไฟล์ของ ${escapeHTML(displayName)} พื้นที่${escapeHTML(zoneTextPhrase)} (${escapeHTML(provinceName)})${statsPart}${ratePart} สามารถทักเช็กคิวว่างและนัดหมายล่วงหน้าได้ทางแชต`
+    `${escapeHTML(displayName)} สแตนด์บาย${escapeHTML(zoneTextPhrase)} จ.${escapeHTML(provinceName)}${statsPart}${ratePart}${highlightNote}${reviewNote} — เช็กคิวว่างและนัดหมายได้โดยตรง`,
+    `แนะนำ ${escapeHTML(displayName)} (${escapeHTML(traits.primaryVibe || "ฟิวแฟน")}) พื้นที่${escapeHTML(zoneTextPhrase)} จ.${escapeHTML(provinceName)}${statsPart}${ratePart}${reviewNote}`,
+    `ข้อมูลส่วนตัวของ ${escapeHTML(displayName)} ประจำ${escapeHTML(zoneTextPhrase)} ${escapeHTML(provinceName)}${statsPart ? ` รูปร่าง${statsPart}` : ""}${ratePart}${highlightNote} นัดพบจ่ายหน้างานไม่มัดจำ`,
+    `${escapeHTML(displayName)} เพื่อนเที่ยว${escapeHTML(zoneTextPhrase)} (${escapeHTML(provinceName)})${statsPart}${ratePart} สถานะ: ${escapeHTML(extra.realStatusText || "สอบถามคิว")}${reviewNote}`
   ];
-  const summaryParagraph = summaryVariants[pId % summaryVariants.length];
+  const summaryParagraph = customBio ? escapeHTML(customBio) : summaryVariants[pId % summaryVariants.length];
 
   return `
     <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
@@ -182,7 +340,7 @@ function generateDynamicPersonaDesc(p, displayName, provinceName, zone, extra = 
       <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569; border-top: 1px dashed rgba(124, 58, 237, 0.15); padding-top: 10px;">
         <div style="display: flex; align-items: flex-start; gap: 8px;">
           <i class="fas fa-heart" style="color: #E11D48; width: 14px; text-align: center; margin-top: 3px;"></i>
-          <span><strong>สไตล์การดูแล:</strong> ${styleText}</span>
+          <span><strong>สไตล์การดูแล:</strong> ${escapeHTML(styleText)}</span>
         </div>
         <div style="display: flex; align-items: flex-start; gap: 8px;">
           <i class="fas fa-map-marker-alt" style="color: #7C3AED; width: 14px; text-align: center; margin-top: 3px;"></i>
@@ -198,8 +356,6 @@ export default async (req, context) => {
   if (domainRedirect) return domainRedirect;
 
   const url = new URL(req.url);
-  // 👇 เพิ่มบรรทัดนี้เพื่อกำหนดค่าให้ isNational
-  const isNational = url.pathname === "/" || url.pathname === "/profiles" || url.pathname === "/locations";
   
   const method = (req.method || "GET").toUpperCase();
   const isLocal = isLocalOrPreviewHost(url.hostname);
@@ -574,10 +730,15 @@ export default async (req, context) => {
               const rpImg = safeOptimizeImg(getProfileMainImage(rp) || "", "related");
               const rpProvKey = detectAccurateProvince(rp);
               const rpProvName = normalizeThai(rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai);
+              const rpRawZone = sanitizeThaiText(rp.location || "").split(/[,/]/)[0].replace(/^(โซน|ย่าน)\s*/gi, "").trim();
+              const rpSubLabel = rpRawZone && rpRawZone !== rpProvName ? rpRawZone : rpProvName;
               return `
               <a href="/sideline/${rpSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); display: block; text-align: center; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
-                <img src="${rpImg}" alt="${rpName} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="240" height="300" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
-                <div style="padding: 6px 2px; font-size: 11px; font-weight: 800; color: #140F22;">${rpName}</div>
+                <img src="${rpImg}" alt="${rpName} ${escapeHTML(rpSubLabel)} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="240" height="300" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
+                <div style="padding: 6px 4px; line-height: 1.3;">
+                  <div style="font-size: 11px; font-weight: 800; color: #140F22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${rpName}</div>
+                  <div style="font-size: 10px; font-weight: 600; color: #6D28D9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(rpSubLabel)}</div>
+                </div>
               </a>
             `;
             })
@@ -765,11 +926,47 @@ export default async (req, context) => {
     const hasValidZoneSlug = Boolean(matchedSlugPart);
     const zoneHubUrl = hasValidZoneSlug ? `/location/${provinceKey}/${matchedSlugPart}` : provinceHubUrl;
 
+    const rawDateCandidate =
+      profile.updated_at && !isNaN(new Date(profile.updated_at).getTime())
+        ? new Date(profile.updated_at)
+        : profile.created_at && !isNaN(new Date(profile.created_at).getTime())
+          ? new Date(profile.created_at)
+          : new Date();
+    const clampedDate = rawDateCandidate.getTime() > now ? new Date(now) : rawDateCandidate;
+    const isoUpdatedTime = clampedDate.toISOString();
+    const realTimeText = getRealTimeAgo(clampedDate.getTime());
+
+    const currentAvail = (profile.availability || "").trim();
+    const isBusy = ["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว"].some((s) =>
+      currentAvail.toLowerCase().includes(s)
+    );
+    const isOnlineNow = currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน" || (!isBusy && Boolean(currentAvail));
+    const realStatusText = currentAvail || (isOnlineNow ? "พร้อมรับงาน" : "สอบถามคิว");
+    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#0F766E";
+
+    const cleanHeightNum = cleanHeight ? parseInt(cleanHeight, 10) : 0;
+    const cleanWeightNum = hasValidWeight ? parsedDbWeight : 0;
     const localizedZone = profile.location ? sanitizeThaiText(profile.location) : "ในเมือง";
+    const traits = extractProfileTraits(
+      profile,
+      rawLoc,
+      primaryZone,
+      rawProvinceName,
+      stats,
+      cleanHeightNum,
+      rateNumber,
+      ssrReviewsList
+    );
+
     const naturalDesc = generateDynamicPersonaDesc(profile, displayName, rawProvinceName, localizedZone, {
       primaryZone,
       stats,
-      rateNumber
+      rateNumber,
+      cleanHeightNum,
+      reviewCount: ssrReviewCount,
+      reviewAvg: ssrReviewAvg,
+      realStatusText,
+      traits
     });
 
     const actualDateText = getProfileActualDate(profile.updated_at || profile.created_at);
@@ -794,32 +991,21 @@ export default async (req, context) => {
         ? primaryZone
         : `${primaryZone} ${rawProvinceName}`
       : rawProvinceName;
-    const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen} รับงานฟิวแฟน${dupSuffix}`;
-    const rawPageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} รับงานฟิวแฟน จ่ายหน้างาน`;
-    const pageTitle = rawPageTitle.length > 60 ? `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ฟิวแฟน` : rawPageTitle;
-    const metaDescription = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneLabel}${statsSnippet} เรท ${rateNumber.toLocaleString()}.- ฟิวแฟน ตรงปก จ่ายหน้างาน ไม่มัดจำ (${actualDateText})`;
+    const profileSeoH1 = `${displayName} ไซด์ไลน์${rawProvinceName}${zoneParen} ${traits.headlineStyle}${dupSuffix}`;
+    const rawPageTitle = `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ${traits.titleTag} จ่ายหน้างาน`;
+    const pageTitle = rawPageTitle.length > 60 ? `${displayName} ไซด์ไลน์${titleArea}${dupSuffix} ${traits.titleTag}` : rawPageTitle;
+
+    const pIdNum = Number(profile.id) || 1;
+    const highlightMeta = traits.highlights.length > 0 ? ` ${traits.highlights[0]}` : "";
+    const reviewMeta = ssrReviewCount > 0 ? ` รีวิว ${ssrReviewAvg}★` : "";
+    const rateMetaText = rateNumber > 0 ? `เรท ${rateNumber.toLocaleString()}.-` : "สอบถามเรทโดยตรง";
+    const metaVariants = [
+      `${displayName} ไซด์ไลน์${rawProvinceName}${zoneLabel}${statsSnippet} ${rateMetaText} ${traits.primaryVibe}${highlightMeta}${reviewMeta} จ่ายหน้างานไม่มัดจำ (${actualDateText})`,
+      `ข้อมูล${displayName} (${rawProvinceName}${zoneLabel})${statsSnippet} ${rateMetaText}${highlightMeta} ${traits.roomLabel} จ่ายหน้างานจริง${reviewMeta} (${actualDateText})`,
+      `นัดพบ${displayName} ไซด์ไลน์${titleArea}${statsSnippet} ${rateMetaText} ${traits.primaryVibe} ตรงปก จ่ายหน้างาน 100%${reviewMeta} (${actualDateText})`
+    ];
+    const metaDescription = metaVariants[pIdNum % metaVariants.length];
     const canonicalUrl = `${SITE_DOMAIN}${canonicalPath}`;
-
-    const rawDateCandidate =
-      profile.updated_at && !isNaN(new Date(profile.updated_at).getTime())
-        ? new Date(profile.updated_at)
-        : profile.created_at && !isNaN(new Date(profile.created_at).getTime())
-          ? new Date(profile.created_at)
-          : new Date();
-    const clampedDate = rawDateCandidate.getTime() > now ? new Date(now) : rawDateCandidate;
-    const isoUpdatedTime = clampedDate.toISOString();
-    const realTimeText = getRealTimeAgo(clampedDate.getTime());
-
-    const currentAvail = (profile.availability || "").trim();
-    const isBusy = ["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว"].some((s) =>
-      currentAvail.toLowerCase().includes(s)
-    );
-    const isOnlineNow = currentAvail === "รับงาน" || currentAvail === "พร้อมรับงาน" || (!isBusy && Boolean(currentAvail));
-    const realStatusText = currentAvail || (isOnlineNow ? "พร้อมรับงาน" : "สอบถามคิว");
-    const statusDotColor = currentAvail === "สอบถามคิว" || !isOnlineNow ? "#F59E0B" : "#0F766E";
-
-    const cleanHeightNum = cleanHeight ? parseInt(cleanHeight, 10) : 0;
-    const cleanWeightNum = hasValidWeight ? parsedDbWeight : 0;
     const activeBreadcrumbText = `ไซด์ไลน์${rawProvinceName}`;
 
     const heightWeightText = [heightDisplay, weightDisplay].filter(Boolean).join(" / ");
@@ -864,16 +1050,84 @@ export default async (req, context) => {
       return /^(?:ในตัวเมือง|ตัวเมือง|ในเมือง|หลัง|หน้า|รอบ|เกาะ|ย่าน|โซน)/.test(clean) ? clean : `โซน${clean}`;
     };
 
-    const profileFaqs = [
-      {
-        q: `ควรทักสอบถามคิวของ${displayName} ล่วงหน้านานแค่ไหน?`,
-        a: `แนะนำให้ทักสอบถามคิวว่างล่วงหน้า 30–60 นาที พร้อมแจ้งโซนที่พักหรือโรงแรมเพื่อประเมินเวลาเดินทางได้ตรงเวลาค่ะ`
-      },
-      {
-        q: `เรทเริ่มต้น ${rateNumber.toLocaleString()} บาท รวมค่าเดินทางแล้วหรือยัง?`,
-        a: `เรทดังกล่าวเป็นค่าดูแลตามเวลา หากนัดพบใน${formatZoneLabelText(primaryZone)}มักไม่มีค่าเดินทางเพิ่ม กรณีนอกโซนอาจมีค่าเดินทางตามจริงโดยตกลงกันก่อนเริ่มงานค่ะ`
+    let profileFaqs = [];
+    let parsedCustomFaqs = profile.custom_faqs;
+    if (typeof parsedCustomFaqs === "string" && parsedCustomFaqs.trim().startsWith("[")) {
+      try {
+        parsedCustomFaqs = JSON.parse(parsedCustomFaqs);
+      } catch (_) {
+        parsedCustomFaqs = null;
       }
-    ];
+    }
+    if (Array.isArray(parsedCustomFaqs) && parsedCustomFaqs.length > 0) {
+      profileFaqs = parsedCustomFaqs.filter((f) => f && f.q && f.a);
+    } else {
+      const zoneListText = traits.allZones.map((z) => formatZoneLabelText(z)).join(" และ");
+      const rate2h = (Math.round((rateNumber * 1.8) / 100) * 100).toLocaleString();
+      const rateNight = (Math.round((rateNumber * 4.5) / 500) * 500).toLocaleString();
+
+      if (traits.roomMode === "incall") {
+        profileFaqs.push({
+          q: `นัดพบ${displayName} ต้องเปิดโรงแรมเองหรือมีห้องส่วนตัว?`,
+          a: `${displayName} มีห้องพักส่วนตัวในพื้นที่${zoneListText} อยู่แล้ว สามารถนัดเข้าไปพบที่ห้องได้เลยโดยไม่ต้องเสียค่าเปิดโรงแรมเพิ่มค่ะ`
+        });
+      } else if (traits.roomMode === "outcall") {
+        profileFaqs.push({
+          q: `${displayName} เดินทางไปหาที่โรงแรมใน${zoneListText} ได้ไหม?`,
+          a: `ได้ค่ะ ${displayName} รับเดินทางไปดูแลตามโรงแรมหรือที่พักส่วนตัวในย่าน${zoneListText} (${rawProvinceName}) โดยผู้จองเป็นผู้เตรียมสถานที่ค่ะ`
+        });
+      } else if (traits.roomMode === "both") {
+        profileFaqs.push({
+          q: `${displayName} มีห้องส่วนตัวไหม หรือให้เดินทางไปหาได้หรือเปล่า?`,
+          a: `สะดวกทั้ง 2 แบบค่ะ น้องมีห้องส่วนตัวใน${zoneListText} และสามารถเดินทางไปหาตามโรงแรมใกล้เคียงใน จ.${rawProvinceName} ได้ค่ะ`
+        });
+      } else {
+        profileFaqs.push({
+          q: `พื้นที่นัดพบของ${displayName} ใน${rawProvinceName} สะดวกโซนไหนบ้าง?`,
+          a: `${displayName} สแตนด์บายหลักใน${zoneListText} สามารถทักสอบถามพิกัดห้องหรือแจ้งโรงแรมที่พักเพื่อเช็กความสะดวกก่อนนัดเจอได้เลยค่ะ`
+        });
+      }
+
+      if (rateNumber <= 0) {
+        profileFaqs.push({
+          q: `อัตราค่าบริการและการชำระเงินของ${displayName} เป็นอย่างไร?`,
+          a: `สามารถทักสอบถามเรทค่าดูแลแต่ละชั่วโมงได้ทางแชตโดยตรง และชำระหน้างานกับน้อง 100% หลังพบตัวจริง (ไม่มีมัดจำ) ค่ะ`
+        });
+      } else if (rateNumber >= 2500) {
+        profileFaqs.push({
+          q: `เรท ${rateNumber.toLocaleString()} บาท ของ${displayName} มีแบบเหมาหลายชั่วโมงหรือค้างคืนไหม?`,
+          a: `เรท ${rateNumber.toLocaleString()}.- เป็นค่าดูแลเริ่มต้น 1 ชม. ส่วนเรท 2 ชม. (ประมาณ ${rate2h}.-) และค้างคืน (เริ่ม ${rateNight}.-) สามารถตกลงช่วงเวลากับน้องก่อนเริ่มงานได้โดยตรงค่ะ`
+        });
+      } else {
+        profileFaqs.push({
+          q: `เรทเริ่มต้น ${rateNumber.toLocaleString()} บาทของ${displayName} จ่ายตอนไหนและรวมค่าเดินทางหรือยัง?`,
+          a: `ชำระกับ${displayName} หน้างาน 100% หลังเจอตัวจริง (ไม่มัดจำล่วงหน้า) หากนัดใน${formatZoneLabelText(primaryZone)}มักไม่มีค่าเดินทางเพิ่ม ส่วนนอกโซนตกลงกันก่อนเริ่มงานค่ะ`
+        });
+      }
+
+      const queueQuestion = isOnlineNow
+        ? `ตอนนี้${displayName} สถานะ "${realStatusText}" ควรทักจองล่วงหน้านานแค่ไหน?`
+        : `หาก${displayName} ขึ้นสถานะ "${realStatusText}" สามารถทักเช็กคิวล่วงหน้าได้ไหม?`;
+      const queueAnswer = isOnlineNow
+        ? `ช่วงเวลารับงาน (${traits.workHoursText}) แนะนำทักสอบถามคิวว่างล่วงหน้า 30–60 นาที พร้อมแจ้งโซนที่พักเพื่อให้เดินทางตรงเวลาค่ะ`
+        : `ทักสอบถามเวลาว่างรอบถัดไปได้ทางแชตเลยค่ะ (${traits.workHoursText}) น้องจะแจ้งคิวที่เปิดรับล่วงหน้าให้ทราบโดยตรงค่ะ`;
+      profileFaqs.push({ q: queueQuestion, a: queueAnswer });
+
+      if (ssrReviewCount > 0) {
+        const revTagLine = traits.topReviewTags.length
+          ? ` โดยจุดเด่นที่ผู้ใช้จริงโหวตให้มากที่สุดคือ ${traits.topReviewTags.join(", ")}`
+          : "";
+        profileFaqs.push({
+          q: `รีวิวจากผู้ใช้บริการจริงของ${displayName} เป็นอย่างไรบ้าง?`,
+          a: `ปัจจุบัน${displayName} มีคะแนนรีวิวเฉลี่ย ${ssrReviewAvg}/5.0 จากผู้ใช้จริง ${ssrReviewCount} ราย${revTagLine} และยึดนโยบายไม่ตรงปกยกเลิกฟรีทันทีค่ะ`
+        });
+      } else {
+        profileFaqs.push({
+          q: `สไตล์การดูแลและจุดเด่นของ${displayName} เป็นแบบไหน?`,
+          a: `${displayName} เน้นสไตล์${traits.primaryVibe}${stats ? ` (สัดส่วน ${stats})` : ""}${traits.highlights.length ? ` เด่นเรื่อง${traits.highlights.join(", ")}` : ""} พบตัวจริงก่อนชำระเงินทุกครั้งค่ะ`
+        });
+      }
+    }
 
     const faqAccordionHtml = `
       <section class="profile-faq-section" style="margin-top: 1.5rem; border-top: 1px solid rgba(124, 58, 237, 0.12); padding-top: 1.25rem;">
@@ -943,7 +1197,7 @@ export default async (req, context) => {
 
     const offerNode = {
       "@type": "Offer",
-      "name": `บริการเพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)}`,
+      "name": `บริการเพื่อนเที่ยว${stripHTML(traits.primaryVibe)} ${stripHTML(displayName)}`,
       "price": rateNumber,
       "priceCurrency": "THB",
       "priceSpecification": {
@@ -959,8 +1213,8 @@ export default async (req, context) => {
     const serviceSchema = {
       "@type": "Service",
       "@id": `${canonicalUrl}#service`,
-      "name": `บริการเพื่อนเที่ยวฟิวแฟน ${stripHTML(displayName)} (${schemaPlaceText})`,
-      "serviceType": "เพื่อนเที่ยวฟิวแฟน",
+      "name": `บริการเพื่อนเที่ยว${stripHTML(traits.primaryVibe)} ${stripHTML(displayName)} (${schemaPlaceText})`,
+      "serviceType": stripHTML(traits.primaryVibe),
       "description": stripHTML(metaDescription),
       "provider": { "@id": `${canonicalUrl}#person` },
       "areaServed": { "@type": "Place", "name": schemaPlaceText },
@@ -973,8 +1227,8 @@ export default async (req, context) => {
       "name": stripHTML(displayName),
       "alternateName": `${stripHTML(displayName)} ${CONFIG.BRAND_NAME}`,
       "gender": "https://schema.org/Female",
-      "jobTitle": "เพื่อนเที่ยวฟิวแฟน",
-      "description": `${stripHTML(displayName)} ไซด์ไลน์รับงาน${stripHTML(rawProvinceName)} สแตนด์บาย${schemaPlaceText}${stats ? ` สัดส่วน ${stripHTML(stats)}` : ""} ฟิวแฟน นัดพบตัวจริงจ่ายหน้างาน`,
+      "jobTitle": `เพื่อนเที่ยว (${stripHTML(traits.primaryVibe)})`,
+      "description": `${stripHTML(displayName)} ไซด์ไลน์${stripHTML(rawProvinceName)} ประจำ${schemaPlaceText}${stats ? ` สัดส่วน ${stripHTML(stats)}` : ""} ${stripHTML(traits.primaryVibe)} (${stripHTML(traits.roomLabel)}) จ่ายหน้างานไม่มัดจำ`,
       "image": {
         "@type": "ImageObject",
         "@id": `${canonicalUrl}#image`,
@@ -1335,8 +1589,8 @@ if (!sourcePath) {
                     ${specTilesHtml}
                 </div>
                 <div class="fmh-quick-specs-grid" style="margin-bottom: 1.25rem;">
-                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">⏰ เวลารับงาน</span><span class="fmh-quick-spec-val">11:00 – 02:00 น.</span></div>
-                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">📍 รูปแบบสถานที่</span><span class="fmh-quick-spec-val">มีห้องส่วนตัว / เดินทางได้</span></div>
+                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">⏰ เวลารับงาน</span><span class="fmh-quick-spec-val">${escapeHTML(traits.workHoursText)}</span></div>
+                  <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">📍 รูปแบบสถานที่</span><span class="fmh-quick-spec-val">${escapeHTML(traits.roomLabel)}</span></div>
                   <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">💳 การชำระเงิน</span><span class="fmh-quick-spec-val" style="color:#0F766E;">ชำระหน้างานโดยตรง</span></div>
                   <div class="fmh-quick-spec-item"><span class="fmh-quick-spec-label">📅 ตรวจสอบรูปเมื่อ</span><span class="fmh-quick-spec-val">${escapeHTML(actualDateText)}</span></div>
                 </div>
