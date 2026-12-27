@@ -1059,7 +1059,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
              fetchpriority="${isPriorityLCP ? "high" : "low"}"
              decoding="async"
             onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='https://firstmodelhub.com/images/firstmodelhub.webp';" />
-        <div class="profile-card-badges-top">
+        <div class="profile-card-badges-top" data-nosnippet>
           <div class="badges-left">
             <span class="badge-status ${statusClass}">
               <span class="status-dot"></span>
@@ -1068,23 +1068,23 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
           </div>
           <div class="badges-right">${rightBadgeHtml}</div>
         </div>
-        <a href="${profileUrl}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">ดูโปรไฟล์น้อง${cleanName}</span></a>
+        <a href="${profileUrl}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"><span data-nosnippet style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">ดูโปรไฟล์น้อง${cleanName}</span></a>
 
         <div class="profile-card-info-content">
-          <div class="profile-card-tags-row">${vibeTagsHtml}</div>
-                    <div class="profile-card-social-strip">
+          <div class="profile-card-tags-row" data-nosnippet>${vibeTagsHtml}</div>
+          <div class="profile-card-social-strip" data-nosnippet>
             ${socialBadgeOutput}
           </div>
 
           <div class="profile-card-title-row">
             <strong class="profile-card-name">น้อง${cleanName}</strong>
-            <span class="profile-card-age-tag">${ageStr}</span>
+            <span class="profile-card-age-tag" data-nosnippet>${ageStr}</span>
           </div>
           <div class="profile-card-bottom-row">
             <span class="profile-card-location" title="${escapeHTML(locTitle)}">
               <i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${loc}
             </span>
-            <span class="profile-card-price">${luxuryPrice}</span>
+            <span class="profile-card-price" data-nosnippet>${luxuryPrice}</span>
           </div>
         </div>
       </article>
@@ -1825,22 +1825,23 @@ const nationalFeedProfiles = isNational
       ssrH1Html = `<span class="h1-line-1">Verified Companions <span class="t-chunk">Thailand</span></span>`;
     } else if (isProfilesDirectory) {
       const pageSuffix = pageNumForProfiles > 1 ? ` (หน้า ${pageNumForProfiles})` : "";
-      metaTitle = `รวมโปรไฟล์เพื่อนเที่ยวและไซด์ไลน์ อัปเดตล่าสุด${pageSuffix} | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์<span class="t-chunk">ไซด์ไลน์และเพื่อนเที่ยว</span> ทั้งหมด</span>`;
+      metaTitle = `รวมโปรไฟล์สาวรับงาน ไซด์ไลน์ อัปเดตล่าสุด${pageSuffix}`;
+      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์สาวรับงาน <span class="t-chunk">ไซด์ไลน์ทั้งหมด${pageSuffix}</span></span>
+                   <span class="h1-line-2">รูปจริงตรงปก ${liveTotalProfiles} โปรไฟล์ จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (isNational && !isEnglishHome) {
-      metaTitle = `รับงานไซด์ไลน์ เด็กเอ็น ฟิวแฟน ทั่วไทย ตรงปก ไม่มีมัดจำ | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">รับงานไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
+      metaTitle = `รับงาน ไซด์ไลน์ ทั่วไทย ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
+      ssrH1Html = `<span class="h1-line-1">รับงาน ไซด์ไลน์ <span class="t-chunk">ทั่วไทย</span></span>
                    <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน รูปจริง 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (zoneSlug) {
       const hasProvInZone = zoneSlug.includes(zoneLocationParen);
       const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
-      metaTitle = `ไซด์ไลน์${zoneSlug} เด็กเอ็น รับงาน${zoneSlug}${areaSuffix} ฟิวแฟน | ${CONFIG.BRAND_NAME}`;
+      metaTitle = `ไซด์ไลน์${zoneSlug} รับงาน${zoneSlug}${areaSuffix} รูปจริงตรงปก ไม่มีมัดจำ`;
       ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span> รับงาน${escapeHTML(zoneSlug)}${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
-                   <span class="h1-line-2">เด็กเอ็น เพื่อนเที่ยวฟิวแฟน ตรงปก 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
+                   <span class="h1-line-2">ฟิวแฟน รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else {
-      metaTitle = `ไซด์ไลน์${provinceNameThai} เด็กเอ็น รับงานฟิวแฟน (${totalCount} โปรไฟล์) | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> เด็กเอ็น${escapeHTML(provinceNameThai)} รับงานฟิวแฟน</span>
-                   <span class="h1-line-2">รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
+                   <span class="h1-line-2">ฟิวแฟน รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
     }
 
     const dynamicMetaZones = (seoData.zones || [])
@@ -1850,17 +1851,16 @@ const nationalFeedProfiles = isNational
       .join(" ");
 
     const zoneMetaArea = zoneSlug ? (zoneSlug.includes(provinceNameThai) ? zoneSlug : `${zoneSlug} ${provinceNameThai}`) : "";
-
     const dirPageDescNote = isProfilesDirectory && pageNumForProfiles > 1 ? ` หน้า ${pageNumForProfiles}` : "";
     const metaDescription = isEnglishHome
       ? `Premium verified escorts and sidelines across Thailand (${totalCount} profiles). 100% real photos, pay directly on arrival, zero advance deposit.`
       : zoneSlug
-        ? `ค้นหาโปรไฟล์ น้องๆ สาวๆ รับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) คัดรูปจริง 100% ตรงปก นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`
+        ? `รวมสาวรับงาน${zoneMetaArea} ไซด์ไลน์${zoneSlug} (${totalCount} โปรไฟล์) รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`
         : isProfilesDirectory
-          ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ และเด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) คัดกรองตามจังหวัด โซนพื้นที่ และเรทราคา นัดเจอจ่ายหน้างาน 100% [อัปเดต ${dailyFreshnessDate}]`
+          ? `รวมรายชื่อสาวรับงาน ไซด์ไลน์ เด็กเอ็นทั้งหมด (${totalCount} โปรไฟล์${dirPageDescNote}) กรองตามจังหวัดและโซน นัดเจอจ่ายหน้างาน 100% [อัปเดต ${dailyFreshnessDate}]`
           : isNational
-            ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ รับงานฟิวแฟน และเด็กเอ็นทั่วไทย (${totalCount} โปรไฟล์อัปเดตสด) รูปจริงตรงปก 100% มีรีวิวผู้ใช้จริง นัดเจอจ่ายหน้างาน ไม่มีโอนมัดจำ [อัปเดต ${dailyFreshnessDate}]`
-          : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์ เด็กเอ็น${provinceNameThai} ${totalCount > 0 ? `(${totalCount} โปรไฟล์ล่าสุด)` : "คัดกรองตรงปก อัปเดตสดทุกวัน"} รูปจริงตรงปก 100% ครอบคลุมย่าน${dynamicMetaZones || "ใจกลางเมือง"} นัดเจอจ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`;
+            ? `ศูนย์รวมสาวรับงาน ไซด์ไลน์ เด็กเอ็น ทั่วไทย (${totalCount} โปรไฟล์) รูปจริงตรงปก 100% มีรีวิวจริง จ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`
+            : `รวมสาวรับงาน${provinceNameThai} ไซด์ไลน์${provinceNameThai} (${totalCount} โปรไฟล์) ย่าน${dynamicMetaZones || "ใจกลางเมือง"} รูปจริงตรงปก ฟิวแฟน จ่ายหน้างาน ไม่มีมัดจำ [อัปเดต ${dailyFreshnessDate}]`;
 
     const cleanMetaDesc = stripHTML(metaDescription);
 
