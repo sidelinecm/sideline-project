@@ -2329,10 +2329,21 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
   const profileIdStr = String(profile.id || "1");
   const isVariantB = profileIdStr.charCodeAt(profileIdStr.length - 1) % 2 === 0;
 
-  const introText = "รายละเอียดสัดส่วน พิกัดพื้นที่ และเรทดูแลเบื้องต้น สามารถทักแชตสอบถามตารางเวลาว่างก่อนนัดพบได้โดยตรง";
-  const styleText = "ดูแลเป็นกันเอง สุภาพ และไม่เร่งรีบตามเวลาที่ตกลง";
-  const locationText = `ให้บริการโซน${zoneName} (ทักไลน์เช็กพิกัดและสถานที่นัดเจอกับน้องโดยตรง)`;
-  const safetyText = "ชำระเงินโดยตรงเมื่อพบหน้ากันเท่านั้น ไม่มีการโอนมัดจำล่วงหน้า";
+  const rt = String(profile.room_type || "").toLowerCase().trim();
+  const wh = String(profile.work_hours || "").trim();
+  const tagsArr = Array.isArray(profile.styleTags) ? profile.styleTags : (Array.isArray(profile.style_tags) ? profile.style_tags : []);
+  const tagsText = tagsArr.slice(0, 4).join(", ");
+  const skin = String(profile.skinTone || "").trim();
+  const introText = `รายละเอียดสัดส่วนและพิกัดบริการอัปเดตล่าสุด${wh ? ` (รับงานช่วง ${wh})` : ""}${skin ? ` • ${skin}` : ""} นัดพบตัวจริงตรงปกแล้วค่อยชำระค่าดูแลหน้างาน ไม่มีมัดจำล่วงหน้าค่ะ`;
+  const styleText = tagsText ? `เพื่อนเที่ยวสไตล์ ${tagsText} — ดูแลเป็นกันเอง สุภาพ และไม่เร่งเวลาที่ตกลง` : "ดูแลเป็นกันเอง สุภาพ ตรงเวลา และไม่เร่งรีบตามเวลาที่ตกลง";
+  const locationText = rt === "incall"
+    ? `มีห้องพักส่วนตัวโซน${zoneName} สะอาด ปลอดภัย ไม่ต้องเปิดโรงแรมเพิ่ม`
+    : rt === "outcall"
+      ? `เดินทางไปหาตามโรงแรมหรือที่พักส่วนตัวในโซน${zoneName} (แจ้งพิกัดนัดหมายทางไลน์ได้โดยตรง)`
+      : rt === "both"
+        ? `มีห้องส่วนตัวโซน${zoneName} และเดินทางไปหาตามโรงแรมใกล้เคียงได้ค่ะ`
+        : `ให้บริการโซน${zoneName} (ทักไลน์เช็กพิกัดและรูปแบบสถานที่กับน้องโดยตรง)`;
+  const safetyText = "การันตีความปลอดภัย: ชำระเงินโดยตรงเมื่อพบหน้ากันเท่านั้น ไม่มีการโอนมัดจำล่วงหน้าทุกกรณี";
 
   return `
     <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
@@ -2388,7 +2399,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
   }
 
   window.openLightboxModal = function (profile) {
-  if (profile && profile.id) loadLightboxReviews(profile.id, profile.name || "");
     if (!profile) return;
     const lightboxEl = document.getElementById("lightbox");
     const contentWrapperEl = document.getElementById("lightbox-content-wrapper-el");
@@ -5014,7 +5024,16 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
       </div>
     `;
   } catch (_) {
-    container.style.display = "none";
+    const esc = (s) => String(s || "").replace(/[&<>'"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[m]));
+    container.style.display = "block";
+    container.innerHTML = `
+      <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin: 12px 0;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <div style="font-size: 13.5px; font-weight: 900; color: #140F22;">⭐ คะแนนรีวิวจากผู้ใช้จริง</div>
+          <button type="button" data-action="open-review-modal" data-profile-id="${esc(profileId)}" data-profile-name="${esc(profileName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer;">✍️ เขียนรีวิว</button>
+        </div>
+        <div style="text-align: center; padding: 10px; color: #64748B; font-size: 12px;">ร่วมแบ่งปันประสบการณ์นัดพบเป็นคนแรกได้เลยค่ะ ✨</div>
+      </div>`;
   }
 };
 
