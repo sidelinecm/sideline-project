@@ -1,6 +1,7 @@
 /**
  * [ FIRST MODEL HUB - SERVICE WORKER ENGINE ]
  * High-Performance Cache-First (Versioned) & Network-First (HTML)
+ * + Ultra-Bandwidth Saver: Cloudinary Profile Images Caching
  */
 
 const swUrl = new URL(self.location);
@@ -16,6 +17,7 @@ const STATIC_ASSETS = [
   '/fonts/prompt-v11-latin_thai-700.woff2'
 ];
 
+// ติดตั้ง Service Worker และดึงไฟล์พื้นฐานมาเก็บในแคช
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
@@ -29,6 +31,7 @@ self.addEventListener('install', event => {
   );
 });
 
+// อัปเดตเวอร์ชันใหม่: ล้างแคชเวอร์ชันเก่าทิ้งทั้งหมดทันที
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
@@ -37,12 +40,46 @@ self.addEventListener('activate', event => {
   );
 });
 
+// ดักจับคำสั่งล้างแคชจากหน้าบ้าน (ถ้ามีส่ง event มา)
+self.addEventListener('message', event => {
+  if (event.data && (event.data === 'clear-cache' || event.data.action === 'clear-cache')) {
+    caches.delete(CACHE_NAME).then(() => {
+      if (event.ports && event.ports[0]) {
+        event.ports[0].postMessage({ status: 'success' });
+      }
+    });
+  }
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
 
   const url = new URL(event.request.url);
   if (!url.protocol.startsWith('http')) return;
 
+  // 1. แคชรูปภาพ Cloudinary (Cache-First) ประหยัด Bandwidth สูงสุด
+  if (url.origin.includes('res.cloudinary.com')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const cached = await cache.match(event.request);
+        if (cached) return cached; // ถ้ามีในเครื่องแล้ว ใช้จากเครื่องทันที (0 Network / 0 Bandwidth)
+
+        try {
+          const networkResponse = await fetch(event.request);
+          // แคชทั้งแบบ CORS (200) และ Opaque CDN (0)
+          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
+            cache.put(event.request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch (_) {
+          return cached || new Response('', { status: 503, statusText: 'Offline' });
+        }
+      })
+    );
+    return;
+  }
+
+  // ยกเว้นพวก API, ระบบสถิติ และไฟล์ระบบ ไม่ต้องแคช
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.endsWith('.xml') ||
@@ -52,13 +89,12 @@ self.addEventListener('fetch', event => {
     url.origin.includes('googletagmanager.com') ||
     url.origin.includes('google-analytics.com') ||
     url.origin.includes('clarity.ms') ||
-    url.origin.includes('maps.google.com') ||
-    url.origin.includes('res.cloudinary.com')
+    url.origin.includes('maps.google.com')
   ) {
     return;
   }
 
-  // 1. HTML ใช้ Network-First เพื่อรับอัปเดตโปรไฟล์และ SEO สดใหม่
+  // 2. HTML ใช้ Network-First เพื่อรับอัปเดตโปรไฟล์และ SEO สดใหม่
   if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(event.request).catch(async () => {
@@ -74,58 +110,49 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // 3. Local Assets (JS/CSS ที่ติด ?v=... และ Fonts) ใช้ Cache-First
   if (url.origin === self.location.origin) {
     const isImmutable = url.searchParams.has('v') || url.pathname.startsWith('/fonts/');
 
-    // 2. ไฟล์ที่ติด ?v=... และ Fonts ใช้ Cache-First (0 Network Request เมื่อเปิดหน้าถัดไป)
     if (isImmutable) {
       event.respondWith(
-        caches.open(CACHE_NAME)
-          .then(cache => {
-            return cache.match(event.request).then(cached => {
-              if (cached) return cached;
-              return fetch(event.request)
-                .then(res => {
-                  if (res && res.status === 200 && res.type === 'basic') {
-                    cache.put(event.request, res.clone());
-                  }
-                  return res;
-                })
-                .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
-            });
-          })
-          .catch(() => fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' })))
+        caches.open(CACHE_NAME).then(cache => {
+          return cache.match(event.request).then(cached => {
+            if (cached) return cached;
+            return fetch(event.request).then(res => {
+              if (res && res.status === 200 && res.type === 'basic') {
+                cache.put(event.request, res.clone());
+              }
+              return res;
+            }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+          });
+        })
       );
       return;
     }
 
-    // 3. Local Assets อื่นๆ (ไอคอน, manifest) ใช้ Stale-While-Revalidate
-    // เรียก event.waitUntil() แบบ Synchronous ทันทีเพื่อรองรับ iOS Safari & Firefox
+    // 4. Local Assets อื่นๆ (ไอคอน, manifest) ใช้ Stale-While-Revalidate
     let resolveBgSync;
     const bgSyncDone = new Promise(resolve => { resolveBgSync = resolve; });
     event.waitUntil(bgSyncDone);
 
     event.respondWith(
-      caches.open(CACHE_NAME)
-        .then(cache => {
-          return cache.match(event.request).then(cachedResponse => {
-            const networkFetch = fetch(event.request)
-              .then(networkResponse => {
-                if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-                  return cache.put(event.request, networkResponse.clone()).then(() => networkResponse);
-                }
-                return networkResponse;
-              })
-              .catch(() => cachedResponse || new Response('', { status: 503, statusText: 'Offline' }))
-              .finally(() => resolveBgSync());
+      caches.open(CACHE_NAME).then(cache => {
+        return cache.match(event.request).then(cachedResponse => {
+          const networkFetch = fetch(event.request).then(networkResponse => {
+            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+              return cache.put(event.request, networkResponse.clone()).then(() => networkResponse);
+            }
+            return networkResponse;
+          }).catch(() => cachedResponse || new Response('', { status: 503, statusText: 'Offline' }))
+            .finally(() => resolveBgSync());
 
-            return cachedResponse || networkFetch;
-          });
-        })
-        .catch(() => {
-          resolveBgSync();
-          return fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
-        })
+          return cachedResponse || networkFetch;
+        });
+      }).catch(() => {
+        resolveBgSync();
+        return fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      })
     );
   }
 });
