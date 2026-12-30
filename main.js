@@ -1021,7 +1021,7 @@ vipSwiperEl.innerHTML = hotProfiles.map((p, idx) => {
     <div class="vip-card-item ${idx === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
       <span class="vip-status-chip"><span aria-hidden="true">${isOnline ? "🟢" : "🟡"}</span> ${statusLabel}</span>
       <span class="hot-rank-badge">${rankBadge}</span>
-      <img src="${imgSrc}" 
+      <img loading="lazy" decoding="async" src="${imgSrc}" 
            alt="${escapeHTML(p.displayName)} ฟิวแฟน${escapeHTML(locationText)}" 
            width="175" 
            height="245" 
@@ -1912,7 +1912,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
       : "";
 
     article.innerHTML = `
-     <img src="${imgSrc}" ${srcsetAttr}
+     <img loading="lazy" decoding="async" src="${imgSrc}" ${srcsetAttr}
        alt="${escapeHTML(richAltText)}" 
        width="320" 
        height="448" 
