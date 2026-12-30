@@ -588,7 +588,7 @@ export function sanitizeThaiText(text) {
     .replace(/ตรงปก\s*%/g, "ตรงปก 100%")
     .replace(/%([^\s.,!?)”"'<])/g, "% $1")
     .replace(/การันตรี/g, "การันตี")
-    .replace(/ฟิลแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
+    .replace(/ฟิวแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
     .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
     .replace(/[\uD800-\uDFFF\uFFFD]/g, "")
     .replace(/[જ⁀➴˚༘⋆🫦🌷͙֒🔥💥💦🐻‍❄️ྀི₊✮⸜⸝✧✦⁺]+/g, " ")

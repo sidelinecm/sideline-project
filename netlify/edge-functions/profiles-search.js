@@ -143,7 +143,7 @@ export default async (req) => {
       }
       const normalizedTags = (Array.isArray(rawTags) ? rawTags : [])
         .map((t) => sanitizeThaiText(String(t || "").replace(/^#+/, "").trim()))
-        .map((t) => (["ฟิลแฟน", "ฟีลแฟน", "ฟิวเเฟน", "gfe"].includes(t.toLowerCase()) ? "ฟิวแฟน" : t))
+        .map((t) => (["ฟิวแฟน", "ฟีลแฟน", "ฟิวเเฟน", "gfe"].includes(t.toLowerCase()) ? "ฟิวแฟน" : t))
         .filter(Boolean)
         .slice(0, 6);
       return {

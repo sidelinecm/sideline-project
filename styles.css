@@ -3301,3 +3301,533 @@ button, a, .profile-card-new, .filter-pill-tab, .province-chip {
   content-visibility: auto;
   contain-intrinsic-size: auto 180px;
 }
+
+/* ==========================================================================
+   ✨ FIRSTMODELHUB : SILK PEARL & ROYAL VIOLET REDESIGN (APPEND TO END)
+   นำไปต่อท้ายไฟล์ styles.css ได้ทันที โดยไม่ต้องแก้ไข HTML / JS
+   ========================================================================== */
+
+/* 1. ล้างระบบสีเดิม & ตั้งโทนสีใหม่ (60-30-10 Luxury Pearl) */
+:root {
+  --bg-canvas: #F7F5FC !important;
+  --surface-pure: #FFFFFF !important;
+  --surface-subtle: #F4F1FA !important;
+  --text-headline: #18122B !important;
+  --text-body: #374151 !important;
+  --text-muted: #6B7280 !important;
+  --violet-royal: #6D28D9 !important;
+  --violet-main: #6D28D9 !important;
+  --violet-deep: #4C1D95 !important;
+  --violet-light: #F5F3FF !important;
+  --ruby-main: #E11D48 !important;
+  --emerald-live: #059669 !important;
+  --fmh-emerald: #059669 !important;
+  --fmh-primary-purple: #6D28D9 !important;
+  --fmh-text-main: #18122B !important;
+  --fmh-text-sub: #4B5563 !important;
+  --fmh-surface-card: #FFFFFF !important;
+  --fmh-surface-subtle: #F8F7FC !important;
+  --border-glass: rgba(109, 40, 217, 0.12) !important;
+  --border-hairline: #EBE7F8 !important;
+  --fmh-border-subtle: #EBE7F8 !important;
+  --shadow-luxe-sm: 0 4px 16px rgba(24, 16, 48, 0.04) !important;
+  --shadow-luxe-md: 0 10px 28px rgba(24, 16, 48, 0.07) !important;
+}
+
+body,
+body.fmh-app-page {
+  background-color: #F7F5FC !important;
+  background-image:
+    radial-gradient(at 10% 0%, rgba(109, 40, 217, 0.08) 0px, transparent 48%),
+    radial-gradient(at 92% 6%, rgba(236, 72, 153, 0.06) 0px, transparent 44%) !important;
+  color: #374151 !important;
+  padding-bottom: calc(98px + env(safe-area-inset-bottom, 20px)) !important;
+}
+
+body.fmh-app-page.is-profile-page {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom, 20px)) !important;
+}
+
+/* 2. Header & โลโก้ + แก้ปุ่มค้นหาสี่เหลี่ยมขอบดำ */
+#page-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid #EBE7F8 !important;
+  box-shadow: 0 4px 20px rgba(24, 16, 48, 0.04) !important;
+  height: 56px !important;
+}
+
+.txt-first { color: #18122B !important; }
+.txt-model { color: #6D28D9 !important; }
+.luxe-hub-badge {
+  background: linear-gradient(135deg, #6D28D9 0%, #9333EA 100%) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.28) !important;
+}
+
+#open-filter-header-btn,
+.desktop-search-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  background: #F5F3FF !important;
+  border: 1px solid #DDD6FE !important;
+  color: #4C1D95 !important;
+  font-family: Prompt, system-ui, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.06) !important;
+}
+
+#open-filter-header-btn i,
+.desktop-search-btn i {
+  color: #6D28D9 !important;
+  font-size: 11.5px !important;
+}
+
+.lang-micro-toggle,
+.circle-btn-el {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E1F5 !important;
+  color: #18122B !important;
+  box-shadow: 0 2px 6px rgba(24, 16, 48, 0.04) !important;
+}
+
+@media (max-width: 420px) {
+  #page-header { padding: 0 10px !important; }
+  .luxe-brand-text { font-size: 17.5px !important; }
+  .nav-controls { gap: 5px !important; }
+  #open-filter-header-btn,
+  .desktop-search-btn { height: 30px !important; padding: 0 9px !important; font-size: 11px !important; }
+  .lang-micro-toggle { padding: 4px 9px !important; font-size: 11px !important; }
+  .circle-btn-el { width: 32px !important; height: 32px !important; }
+}
+
+/* 3. Stories Bar (วงแหวนเรียบหรู + Fade ขอบขวา) */
+.luxury-stories-wrapper {
+  margin: 8px auto 6px !important;
+}
+
+.luxury-glass-stories-box {
+  background: #FFFFFF !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 20px rgba(24, 16, 48, 0.05) !important;
+}
+
+.stories-micro-hint {
+  color: #6D28D9 !important;
+}
+
+.stories-scroll-container {
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%) !important;
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%) !important;
+}
+
+.story-ring-glow {
+  background: linear-gradient(135deg, #EC4899 0%, #6D28D9 60%, #10B981 100%) !important;
+  box-shadow: 0 3px 10px rgba(109, 40, 217, 0.18) !important;
+}
+
+/* 4. Hero Section (กระชับพื้นที่ + ลบกรอบแดงหักมุม + ปรับป้ายบนให้คลีน) */
+.hero-section,
+.celestial-hero-box,
+.hero-section.fmh-hero-surface.celestial-hero-box {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 100%) !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 24px rgba(24, 16, 48, 0.05) !important;
+  padding: 12px 14px !important;
+  margin: 4px auto 10px !important;
+  gap: 6px !important;
+}
+
+.hero-section.celestial-hero-box::before {
+  background: radial-gradient(circle, rgba(109, 40, 217, 0.07) 0%, transparent 70%) !important;
+}
+
+.kiss-laser-badge {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  box-shadow: none !important;
+}
+
+.kiss-laser-inner {
+  padding: 3px 11px !important;
+}
+
+.kiss-txt-main {
+  color: #065F46 !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.4px !important;
+}
+
+.kiss-pipe-sep {
+  background: rgba(5, 150, 105, 0.25) !important;
+}
+
+.kiss-verified-pill {
+  background: #059669 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+.kiss-verified-pill i {
+  color: #FFFFFF !important;
+}
+
+.seo-h1-title .h1-line-1 {
+  color: #18122B !important;
+}
+
+.seo-h1-title .h1-line-2 {
+  background: linear-gradient(90deg, #6D28D9 0%, #9333EA 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.hero-description-inset {
+  background: transparent !important;
+  border: none !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+  margin: 0 auto !important;
+}
+
+.hero-subtitle-p {
+  color: #6B7280 !important;
+  font-size: 11.5px !important;
+}
+
+.hero-metric-strip {
+  border-top: 1px solid #F3F1FA !important;
+  padding-top: 8px !important;
+}
+
+.metric-pill.pill-stats {
+  background: #F8F7FC !important;
+  border: 1px solid #EBE7F8 !important;
+  color: #4B5563 !important;
+}
+
+.metric-pill.pill-stats #live-profile-count {
+  color: #6D28D9 !important;
+}
+
+.metric-pill.pill-stats #live-province-count {
+  color: #E11D48 !important;
+}
+
+/* 5. แถบหัวข้อแนะนำยอดนิยม & Filter Pills */
+.hot-header-bar-classic {
+  background: #FFFFFF !important;
+  border: 1px solid #EBE7F8 !important;
+  box-shadow: 0 4px 14px rgba(24, 16, 48, 0.04) !important;
+  padding: 9px 12px !important;
+  border-radius: 16px !important;
+}
+
+.hot-main-title {
+  color: #18122B !important;
+}
+
+.hot-monthly-pill {
+  background: #F5F3FF !important;
+  color: #6D28D9 !important;
+  border: 1px solid #DDD6FE !important;
+}
+
+.hot-swipe-cue {
+  background: #F8F7FC !important;
+  color: #6D28D9 !important;
+  border: 1px solid #E5E1F5 !important;
+}
+
+.filter-pills-scroll-row,
+#quick-filter-pills {
+  -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%) !important;
+  mask-image: linear-gradient(to right, #000 92%, transparent 100%) !important;
+}
+
+.filter-pill-tab {
+  height: 34px !important;
+  padding: 0 14px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E1F5 !important;
+  color: #374151 !important;
+  box-shadow: 0 2px 6px rgba(24, 16, 48, 0.03) !important;
+}
+
+.filter-pill-tab.active,
+#quick-filter-pills a.active,
+#quick-filter-pills button.active {
+  background: linear-gradient(135deg, #6D28D9 0%, #9333EA 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28) !important;
+}
+
+/* 6. การ์ดโปรไฟล์ & ป้ายสถานะ */
+.profile-card-new,
+.vip-card-item {
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 8px 22px rgba(24, 16, 48, 0.09) !important;
+}
+
+.vip-card-overlay,
+.profile-card-new::before {
+  background: linear-gradient(to top, rgba(15, 10, 30, 0.9) 0%, rgba(15, 10, 30, 0.42) 38%, transparent 66%) !important;
+}
+
+.profile-card-price {
+  background: rgba(15, 10, 30, 0.78) !important;
+  border: 1px solid rgba(52, 211, 153, 0.5) !important;
+  color: #34D399 !important;
+}
+
+.badge-hot-tag,
+.hot-rank-badge {
+  background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+.province-name-highlight {
+  background: linear-gradient(135deg, #6D28D9 0%, #9333EA 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.featured-header-clean-row,
+.province-header-row {
+  border: 1px solid #EBE7F8 !important;
+  box-shadow: 0 4px 14px rgba(24, 16, 48, 0.04) !important;
+}
+
+/* 7. แถบเมนูลอยด้านล่าง (ทึบอ่านชัด ไม่ทะลุตัวหนังสือการ์ด) */
+@media (max-width: 768px) {
+  .floating-app-dock,
+  nav.floating-app-dock {
+    height: 56px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid #E5E1F5 !important;
+    box-shadow: 0 10px 30px rgba(24, 16, 48, 0.14) !important;
+    padding: 0 8px 0 10px !important;
+  }
+
+  .floating-app-dock .dock-item.active .dock-icon-box {
+    background: #F5F3FF !important;
+  }
+
+  .floating-app-dock .dock-item.active i,
+  .floating-app-dock .dock-item.active .dock-label {
+    color: #6D28D9 !important;
+  }
+
+  nav.floating-app-dock .dock-btn-line {
+    background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+    height: 40px !important;
+    padding: 0 15px !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28) !important;
+  }
+
+  nav.floating-app-dock .dock-btn-line .status-dot-live {
+    display: none !important;
+  }
+}
+
+/* 8. แก้ปุ่มพิกัดโซนที่มีขีดเส้นใต้ + กระชับพื้นที่เนื้อหากลางหน้า */
+.seo-content-inner a.kw-zone,
+a.kw-zone {
+  text-decoration: none !important;
+  padding: 5px 12px !important;
+  font-size: 11px !important;
+  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.08) !important;
+}
+
+.concierge-luxury-section {
+  margin: 18px auto 14px !important;
+}
+
+.luxury-bento-wrapper,
+#faq-wrapper-block,
+#reviews-wrapper-block,
+.seo-drawer-wrapper,
+.live-concierge-bar,
+.editorial-digest-card {
+  background: #FFFFFF !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 20px !important;
+  padding: 14px !important;
+  box-shadow: 0 6px 20px rgba(24, 16, 48, 0.04) !important;
+}
+
+.seo-drawer-wrapper {
+  margin: 14px 0 !important;
+}
+
+.seo-content-inner > div > div {
+  padding: 12px 14px !important;
+  border-color: #EBE7F8 !important;
+  box-shadow: none !important;
+}
+
+.seo-content-inner p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  margin-bottom: 6px !important;
+}
+
+.steps-compact-grid,
+.trust-protocol-bento {
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+}
+
+.vibes-bento-wrapper {
+  margin-top: 16px !important;
+  margin-bottom: 14px !important;
+}
+
+.trust-bento-item {
+  background: #F8F7FC !important;
+  border: 1px solid #EBE7F8 !important;
+  padding: 10px !important;
+  border-radius: 14px !important;
+}
+
+.faq-item-card {
+  background: #F8F7FC !important;
+  border: 1px solid #EBE7F8 !important;
+  padding: 11px 13px !important;
+  border-radius: 14px !important;
+}
+
+.faq-item-card h3,
+.faq-item-card div:first-child {
+  color: #6D28D9 !important;
+}
+
+/* แก้รีวิวล่าสุดให้ขอบขวาเฟดนุ่มนวล ไม่ตัดห้วน */
+#ssr-recent-reviews-section {
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 20px rgba(24, 16, 48, 0.04) !important;
+  margin: 14px 0 !important;
+}
+
+#ssr-recent-reviews-section > div:last-child {
+  -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%) !important;
+  mask-image: linear-gradient(to right, #000 90%, transparent 100%) !important;
+}
+
+/* แก้ตารางเปรียบเทียบโซน: ไม่ให้มี Scrollbar แนวนอนบนมือถือ */
+.fmh-zone-table-wrap {
+  overflow-x: visible !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 14px !important;
+  margin-top: 10px !important;
+}
+
+.fmh-zone-compare-table {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.fmh-zone-compare-table th {
+  background: #F5F3FF !important;
+  color: #4C1D95 !important;
+  white-space: normal !important;
+  padding: 8px 6px !important;
+  font-size: 11px !important;
+}
+
+.fmh-zone-compare-table td {
+  white-space: normal !important;
+  word-break: break-word !important;
+  padding: 7px 6px !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+.fmh-zone-compare-table th:nth-child(1) { width: 25% !important; }
+.fmh-zone-compare-table th:nth-child(2) { width: 17% !important; }
+.fmh-zone-compare-table th:nth-child(3) { width: 22% !important; }
+.fmh-zone-compare-table th:nth-child(4) { width: 36% !important; }
+
+/* ลดความสูงแผนที่ Google Map บนมือถือไม่ให้กินเต็มจอ */
+#map-section {
+  height: 210px !important;
+  min-height: 210px !important;
+  margin: 16px auto !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 20px rgba(24, 16, 48, 0.05) !important;
+}
+
+#google-map {
+  min-height: 210px !important;
+}
+
+/* 9. แก้ Directory ท้ายเว็บ: ให้แท็กโซนเรียงแนวนอน (Flex-Wrap) ไม่เรียงเดี่ยวยาวเกินไป */
+.footer-locations-block {
+  background: #FFFFFF !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 20px !important;
+  padding: 14px !important;
+}
+
+.directory-region-col {
+  background: #F8F7FC !important;
+  border: 1px solid #EBE7F8 !important;
+  border-radius: 16px !important;
+}
+
+@media (max-width: 768px) {
+  .footer-directory-grid .directory-region-col > ul {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  .footer-directory-grid .directory-region-col > ul > li {
+    width: 100% !important;
+  }
+
+  .footer-directory-grid .directory-region-col ul ul {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .footer-directory-grid .directory-region-col ul ul li {
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  .footer-directory-grid .directory-region-col ul ul li a {
+    min-height: 28px !important;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* 10. หน้าโปรไฟล์เดี่ยว (profile-ssr.js) ให้คุมธีมสีเดียวกัน */
+body.is-profile-page .fmh-bento-card,
+body.is-profile-page .fmh-rates-box,
+body.is-profile-page .fmh-verification-box {
+  border-color: #EBE7F8 !important;
+  box-shadow: 0 6px 20px rgba(24, 16, 48, 0.05) !important;
+}

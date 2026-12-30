@@ -1635,12 +1635,12 @@ export default async (req, context) => {
       const tagList = Array.isArray(rawTags) ? rawTags : [];
       const hasTag = tagList.some((t) => {
         const clean = String(t).replace(/^#+/, "").trim().toLowerCase();
-        return clean === "ฟิวแฟน" || clean === "ฟิลแฟน" || clean === "ฟีลแฟน" || clean === "gfe";
+        return clean === "ฟิวแฟน" || clean === "ฟิวแฟน" || clean === "ฟีลแฟน" || clean === "gfe";
       });
       if (hasTag) return true;
 
       const avail = String(p.availability || "").trim().toLowerCase();
-      if (avail.includes("ฟิวแฟน") || avail.includes("ฟิลแฟน") || avail.includes("ฟีลแฟน")) return true;
+      if (avail.includes("ฟิวแฟน") || avail.includes("ฟิวแฟน") || avail.includes("ฟีลแฟน")) return true;
 
       return false;
     }

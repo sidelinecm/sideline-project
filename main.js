@@ -364,7 +364,7 @@ window.handleLineBooking = function(profileId, lineUrl) {
       .replace(/[\uD800-\uDFFF\uFFFD]/g, "")
       .replace(/[જ⁀➴˚༘⋆🫦🌷͙֒🔥💥💦🐻‍❄️ྀི₊✮⸜⸝✧✦⁺]+/g, " ")
       .replace(/\.{2,}/g, " ")
-      .replace(/ฟิลแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
+      .replace(/ฟิวแฟน|ฟีลแฟน|ฟิวเเฟน|ฟิวแฟว/g, "ฟิวแฟน")
       .replace(/(ฟิวแฟน\s*){2,}/gi, "ฟิวแฟน ")
       .replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g, "$1")
       .replace(/พาพับ/g, "พายัพ")
@@ -700,7 +700,7 @@ window.optimizeImg = optimizeImg;
     const rawTags = raw.style_tags || raw.styleTags || raw.tags || [];
     const styleTags = (Array.isArray(rawTags) ? rawTags : typeof rawTags === "string" ? rawTags.split(",") : [])
       .map(s => String(s).trim())
-      .map(s => (s === "ฟิลแฟน" || s === "ฟีลแฟน" || s === "ฟิวเเฟน" || s === "gfe") ? "ฟิวแฟน" : s)
+      .map(s => (s === "ฟิวแฟน" || s === "ฟีลแฟน" || s === "ฟิวเเฟน" || s === "gfe") ? "ฟิวแฟน" : s)
       .filter(Boolean);
 
     const availabilityStatus = raw.availability || raw.status || (isEN ? "Available" : "รับงาน");
@@ -1849,11 +1849,11 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
     const luxuryPrice = formatLuxuryRate(p.rate || p._price || p.price);
     const profileSlug = encodeURIComponent(p.slug || p.id);
 
-    // 🟢 แปลงแท็ก #ฟิลแฟน ให้เป็น #ฟิวแฟน มาตรฐานเดียวทั้งระบบ
+    // 🟢 แปลงแท็ก #ฟิวแฟน ให้เป็น #ฟิวแฟน มาตรฐานเดียวทั้งระบบ
     const rawTags = Array.isArray(p.styleTags) ? p.styleTags : (Array.isArray(p.style_tags) ? p.style_tags : []);
     const cleanTags = rawTags
       .map(t => String(t).replace(/^#+/, "").trim())
-      .map(t => (t === "ฟิลแฟน" || t === "ฟีลแฟน" || t === "ฟิวเเฟน" || t === "gfe") ? "ฟิวแฟน" : t)
+      .map(t => (t === "ฟิวแฟน" || t === "ฟีลแฟน" || t === "ฟิวเเฟน" || t === "gfe") ? "ฟิวแฟน" : t)
       .filter(t => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 16)
       .map(t => {
         if (!isEN) return t;
@@ -1872,7 +1872,7 @@ function initLazyGoogleMap(provinceName = "", currentSlug = "") {
 
     const isFiwFan = rawTags.some(t => {
       const cleanTag = String(t).replace(/^#+/, "").trim().toLowerCase();
-      return cleanTag === "ฟิวแฟน" || cleanTag === "ฟิลแฟน" || cleanTag === "gfe" || cleanTag.includes("ฟิวแฟน");
+      return cleanTag === "ฟิวแฟน" || cleanTag === "ฟิวแฟน" || cleanTag === "gfe" || cleanTag.includes("ฟิวแฟน");
     });
 
     const isFeaturedModel = Boolean(p.isfeatured || p.is_featured);
