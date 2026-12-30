@@ -358,7 +358,7 @@ export default async (req) => {
     try {
       const { error: insErr } = await supabase.from("profile_reviews").insert([{
         profile_id: profileId, reviewer_name: name, is_anonymous: isAnon, rating,
-        title: title || "รีวิวความประทับใจ", comment, tags, status: initialStatus,
+        title: title || "รีวิวความประทับใจ", comment, tags, status: initialStatus, is_approved: false,
         ip_hash: ipHash, ua_hash: uaHash, device_fingerprint: fpHash,
         is_verified_booking: isVerifiedBooking, moderation_reason: moderationReason
       }]);
