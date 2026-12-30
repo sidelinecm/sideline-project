@@ -3120,7 +3120,7 @@ const nationalFeedProfiles = isNational
 
     const forceAdjucgga = (urlStr) => {
       if (!urlStr || typeof urlStr !== "string") return "";
-      return urlStr.replace(/res\.cloudinary\.com\/(?:adjucgga|dyynjlbuj|drffioary)\//gi, "res.cloudinary.com/l7hfxozn/");
+      return urlStr.replace(/res\.cloudinary\.com\/(?:adjucgga|dyynjlbuj|drffioary)\//gi, "res.cloudinary.com/tqfmkiye/");
     };
 
     const extraProvsMap = new Map(

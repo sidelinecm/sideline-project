@@ -523,7 +523,7 @@ function optimizeImg(imagePath, mode = "card") {
 
   
   if (cleanPath.includes("res.cloudinary.com")) {
-    cleanPath = cleanPath.replace(/res\.cloudinary\.com\/[^\/]+\//i, "res.cloudinary.com/l7hfxozn/");
+    cleanPath = cleanPath.replace(/res\.cloudinary\.com\/[^\/]+\//i, "res.cloudinary.com/tqfmkiye/");
   }
 
   let transform = "f_auto,q_auto:eco,fl_lossy,w_320,h_448,c_fill,g_auto";
@@ -559,7 +559,7 @@ function optimizeImg(imagePath, mode = "card") {
         tailParts = parts.slice(startIdx);
       }
       if (tailParts.length > 0) {
-        return `https://res.cloudinary.com/l7hfxozn/image/upload/${transform}/${tailParts.join("/")}`;
+        return `https://res.cloudinary.com/tqfmkiye/image/upload/${transform}/${tailParts.join("/")}`;
       }
     }
   }
@@ -567,7 +567,7 @@ function optimizeImg(imagePath, mode = "card") {
   if (/^https?:\/\//i.test(cleanPath)) return cleanPath;
   const formatted = cleanPath.replace(/^\/+/, "");
   const finalPath = formatted.startsWith("images/") ? formatted : `images/${formatted}`;
-  return `https://res.cloudinary.com/l7hfxozn/image/upload/${transform}/${finalPath}`;
+  return `https://res.cloudinary.com/tqfmkiye/image/upload/${transform}/${finalPath}`;
 }
 window.optimizeImg = optimizeImg;
           
