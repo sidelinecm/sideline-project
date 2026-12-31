@@ -1781,23 +1781,11 @@ if (!sourcePath) {
             <a href="/about" style="color: #6D28D9; text-decoration: none; font-weight: 700;">เกี่ยวกับเรา &amp; ความปลอดภัย</a>
             <a href="/faq" style="color: #6D28D9; text-decoration: none; font-weight: 700;">คำถามที่พบบ่อย</a>
           </p>
-          <div data-nosnippet style="font-size: 11px; color: #475569; max-width: 620px; margin: 12px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.16); padding-top: 12px; text-align: left; line-height: 1.65; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; border: 1px solid rgba(124, 58, 237, 0.12); box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-              <strong style="color: #140F22; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
-                <span>⚖️ ประกาศลิขสิทธิ์เว็บไซต์ &amp; มาตรการคุ้มครองทางกฎหมาย</span>
-              </strong>
-              <button type="button" onclick="window.openComplaintModal && window.openComplaintModal('${escapeHTML(displayName)} (ID: ${profile.id}) - ${canonicalUrl}')" style="background: rgba(190, 18, 60, 0.08); border: 1px solid rgba(190, 18, 60, 0.3); color: #BE123C; padding: 3px 10px; border-radius: 100px; font-size: 10.5px; font-weight: 800; cursor: pointer;">
-                🚩 แจ้งปัญหาเกี่ยวกับโปรไฟล์นี้
-              </button>
-            </div>
-            <p style="margin: 0 0 6px 0;"><strong>ทรัพย์สินทางปัญญา:</strong> เครื่องหมายการค้า ชื่อแบรนด์ โครงสร้างหมวดหมู่ งานออกแบบ และซอร์สโค้ดระบบทั้งหมดบน <code>firstmodelhub.com</code> เป็นลิขสิทธิ์เฉพาะของ <strong>FirstModelHub</strong> ห้ามคัดลอก ทำซ้ำ หรือดัดแปลงโดยไม่ได้รับอนุญาต</p>
-            <p style="margin: 0 0 6px 0;"><strong>การคุ้มครองสิทธิ์ (Safe Harbor):</strong> ข้อมูลและรูปภาพโปรไฟล์ถูกจัดส่งโดยผู้ลงโฆษณาอิสระ หากท่านเป็นเจ้าของสิทธิ์หรือได้รับผลกระทบโดยแท้จริง สามารถยื่นเรื่องพร้อมเอกสารยืนยันตัวตนและหลักฐานความจริงผ่านศูนย์รับเรื่องร้องเรียนของเว็บไซต์เพื่อการตรวจสอบและระงับการเผยแพร่อย่างรวดเร็ว</p>
-            <p style="margin: 0 0 6px 0; color: #9F1239; background: #FFF1F2; padding: 6px 8px; border-radius: 8px; border: 1px solid #FECDD3;">
-              <strong>มาตรการดำเนินคดีต่อการแจ้งเท็จ:</strong> ผู้ใดเจตนากลั่นแกล้ง สร้างหลักฐานเท็จ หรือยื่นคำร้องเรียนอันเป็นเท็จ (ทั้งต่อเว็บไซต์โดยตรง หรือส่งคำร้องเท็จไปยัง Google / Search Engine / ผู้ให้บริการภายนอก) เพื่อมุ่งหวังทำลายชื่อเสียงหรืออันดับค้นหาของเว็บไซต์ ทางเว็บไซต์จะบันทึกหลักฐานทางเทคนิคทั้งหมด (IP Address, Timestamp, คำร้อง) เพื่อดำเนินคดีตามกฎหมายอย่างถึงที่สุดทั้งทางแพ่งและทางอาญาโดยไม่มีการยอมความ
-            </p>
-            <p style="margin: 0; font-size: 10px; color: #64748B; border-top: 1px dashed rgba(124, 58, 237, 0.12); padding-top: 6px;">
-              <strong>Legal Notice:</strong> Genuine copyright or personality rights claims must be submitted with verifiable identity and authentic proof via our official reporting center. Any entity submitting bad-faith or fabricated DMCA/defamation notices—whether directly or via search engines—will face full civil and criminal prosecution under applicable laws (including 17 U.S.C. § 512(f) for fraudulent misrepresentation) and the Thai Computer Crimes Act.
-            </p>
+          <div data-nosnippet style="font-size: 10.5px; color: #64748B; max-width: 580px; margin: 12px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <span>© FirstModelHub • สื่อกลางข้อมูลเพื่อนเที่ยว ปลอดภัย จ่ายหน้างาน 100%</span>
+            <button type="button" onclick="window.openComplaintModal && window.openComplaintModal('${escapeHTML(displayName)} (ID: ${profile.id}) - ${canonicalUrl}')" style="background: none; border: none; color: #7C3AED; font-size: 10.5px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">
+              แจ้งปัญหาเกี่ยวกับโปรไฟล์นี้
+            </button>
           </div>
         </footer>
     </div>
