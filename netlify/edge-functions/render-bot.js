@@ -1781,11 +1781,23 @@ if (!sourcePath) {
             <a href="/about" style="color: #6D28D9; text-decoration: none; font-weight: 700;">เกี่ยวกับเรา &amp; ความปลอดภัย</a>
             <a href="/faq" style="color: #6D28D9; text-decoration: none; font-weight: 700;">คำถามที่พบบ่อย</a>
           </p>
-          <div data-nosnippet style="font-size: 10px; color: #64748B; max-width: 580px; margin: 8px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 8px;">
-            <strong>
-                Content &amp; Copyright Notice:
-            </strong>
-                  FirstModelHub operates purely as an online directory and information service. All promotional listings, profiles, and associated images are provided and updated independently by individual third-party advertisers. We do not claim ownership, control, or responsibility for any user-generated content. For immediate copyright verification or removal requests, please officially reach out to us at: <a href="/about" style="color: #7C3AED; text-decoration: underline;">abuse [at] firstmodelhub.com</a>.
+          <div data-nosnippet style="font-size: 11px; color: #475569; max-width: 620px; margin: 12px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.16); padding-top: 12px; text-align: left; line-height: 1.65; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; border: 1px solid rgba(124, 58, 237, 0.12); box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <strong style="color: #140F22; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
+                <span>⚖️ ประกาศลิขสิทธิ์เว็บไซต์ &amp; มาตรการคุ้มครองทางกฎหมาย</span>
+              </strong>
+              <button type="button" onclick="window.openComplaintModal && window.openComplaintModal('${escapeHTML(displayName)} (ID: ${profile.id}) - ${canonicalUrl}')" style="background: rgba(190, 18, 60, 0.08); border: 1px solid rgba(190, 18, 60, 0.3); color: #BE123C; padding: 3px 10px; border-radius: 100px; font-size: 10.5px; font-weight: 800; cursor: pointer;">
+                🚩 แจ้งปัญหาเกี่ยวกับโปรไฟล์นี้
+              </button>
+            </div>
+            <p style="margin: 0 0 6px 0;"><strong>ทรัพย์สินทางปัญญา:</strong> เครื่องหมายการค้า ชื่อแบรนด์ โครงสร้างหมวดหมู่ งานออกแบบ และซอร์สโค้ดระบบทั้งหมดบน <code>firstmodelhub.com</code> เป็นลิขสิทธิ์เฉพาะของ <strong>FirstModelHub</strong> ห้ามคัดลอก ทำซ้ำ หรือดัดแปลงโดยไม่ได้รับอนุญาต</p>
+            <p style="margin: 0 0 6px 0;"><strong>การคุ้มครองสิทธิ์ (Safe Harbor):</strong> ข้อมูลและรูปภาพโปรไฟล์ถูกจัดส่งโดยผู้ลงโฆษณาอิสระ หากท่านเป็นเจ้าของสิทธิ์หรือได้รับผลกระทบโดยแท้จริง สามารถยื่นเรื่องพร้อมเอกสารยืนยันตัวตนและหลักฐานความจริงผ่านศูนย์รับเรื่องร้องเรียนของเว็บไซต์เพื่อการตรวจสอบและระงับการเผยแพร่อย่างรวดเร็ว</p>
+            <p style="margin: 0 0 6px 0; color: #9F1239; background: #FFF1F2; padding: 6px 8px; border-radius: 8px; border: 1px solid #FECDD3;">
+              <strong>มาตรการดำเนินคดีต่อการแจ้งเท็จ:</strong> ผู้ใดเจตนากลั่นแกล้ง สร้างหลักฐานเท็จ หรือยื่นคำร้องเรียนอันเป็นเท็จ (ทั้งต่อเว็บไซต์โดยตรง หรือส่งคำร้องเท็จไปยัง Google / Search Engine / ผู้ให้บริการภายนอก) เพื่อมุ่งหวังทำลายชื่อเสียงหรืออันดับค้นหาของเว็บไซต์ ทางเว็บไซต์จะบันทึกหลักฐานทางเทคนิคทั้งหมด (IP Address, Timestamp, คำร้อง) เพื่อดำเนินคดีตามกฎหมายอย่างถึงที่สุดทั้งทางแพ่งและทางอาญาโดยไม่มีการยอมความ
+            </p>
+            <p style="margin: 0; font-size: 10px; color: #64748B; border-top: 1px dashed rgba(124, 58, 237, 0.12); padding-top: 6px;">
+              <strong>Legal Notice:</strong> Genuine copyright or personality rights claims must be submitted with verifiable identity and authentic proof via our official reporting center. Any entity submitting bad-faith or fabricated DMCA/defamation notices—whether directly or via search engines—will face full civil and criminal prosecution under applicable laws (including 17 U.S.C. § 512(f) for fraudulent misrepresentation) and the Thai Computer Crimes Act.
+            </p>
           </div>
         </footer>
     </div>
@@ -1968,6 +1980,71 @@ ${
       }
     </script>
     
+<div id="fmhComplaintModal" role="dialog" aria-modal="true" aria-labelledby="complaintModalTitle" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 12px;">
+  <div style="background: #FFFFFF; border-radius: 20px; width: 100%; max-width: 520px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 1.5px solid rgba(124, 58, 237, 0.25);">
+    <div style="padding: 14px 18px; background: linear-gradient(135deg, #1E1B4B 0%, #881337 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+      <div>
+        <h3 id="complaintModalTitle" style="margin: 0; font-size: 15px; font-weight: 900;">🛡️ ยื่นเรื่องร้องเรียน &amp; ยืนยันตัวตน</h3>
+        <p style="margin: 2px 0 0 0; font-size: 11px; color: #FECDD3;">ข้อมูลตัวตนและหลักฐานจะถูกเก็บเป็นความลับเพื่อการตรวจสอบเท่านั้น</p>
+      </div>
+      <button type="button" onclick="window.closeComplaintModal && window.closeComplaintModal()" aria-label="ปิดหน้าต่าง" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer;">✕</button>
+    </div>
+
+    <div id="complaintFormBody" style="padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; text-align: left; font-size: 12.5px; color: #1E293B;">
+      <div style="background: #FFF1F2; border: 1px solid #FECDD3; border-radius: 10px; padding: 9px 11px; font-size: 11px; color: #881337; line-height: 1.55;">
+        <strong>คำเตือนทางกฎหมาย:</strong> ผู้ที่แจ้งข้อมูลอันเป็นเท็จหรือกลั่นแกล้งให้เว็บไซต์เสียหาย (รวมถึงการแจ้งเท็จผ่าน Google หรือบุคคลที่สาม) จะถูกบันทึกข้อมูล IP/หลักฐานเพื่อดำเนินคดีตามกฎหมายอย่างถึงที่สุด
+      </div>
+
+      <div>
+        <label for="cmpCategory" style="display: block; font-weight: 800; margin-bottom: 4px; color: #140F22;">1. หัวข้อปัญหาที่ต้องการแจ้ง <span style="color: #E11D48;">*</span></label>
+        <select id="cmpCategory" style="width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #CBD5E1; font-size: 12.5px; font-family: inherit; background: #FFFFFF; color: #140F22;">
+          <option value="">-- กรุณาเลือกหัวข้อปัญหา --</option>
+          <option value="ขอให้นำรูปภาพออก / แอบอ้างรูปภาพหรือตัวตน">ขอให้นำรูปภาพออก / แอบอ้างรูปภาพหรือตัวตน</option>
+          <option value="ร้องเรียนเนื้อหา / รีวิวหมิ่นประมาทหรือข้อมูลเท็จ">ร้องเรียนเนื้อหา / รีวิวหมิ่นประมาทหรือข้อมูลเท็จ</option>
+          <option value="แจ้งพบน้องเรียกเก็บมัดจำ / ค่ารถล่วงหน้า">แจ้งพบน้องเรียกเก็บมัดจำ / ค่ารถล่วงหน้า</option>
+          <option value="แจ้งละเมิดลิขสิทธิ์ (รูปภาพ / โลโก้ / ข้อความ)">แจ้งละเมิดลิขสิทธิ์ (รูปภาพ / โลโก้ / ข้อความ)</option>
+          <option value="แจ้งปัญหาอื่นๆ / ยื่นหลักฐานโต้แย้ง">แจ้งปัญหาอื่นๆ / ยื่นหลักฐานโต้แย้ง</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="cmpTarget" style="display: block; font-weight: 800; margin-bottom: 4px; color: #140F22;">2. ชื่อโปรไฟล์ หรือลิงก์หน้าเว็บที่เกี่ยวข้อง <span style="color: #E11D48;">*</span></label>
+        <input type="text" id="cmpTarget" maxlength="250" placeholder="เช่น น้อง... หรือ https://firstmodelhub.com/sideline/..." style="width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #CBD5E1; font-size: 12.5px; font-family: inherit; box-sizing: border-box;">
+      </div>
+
+      <div>
+        <label for="cmpDesc" style="display: block; font-weight: 800; margin-bottom: 4px; color: #140F22;">3. รายละเอียดข้อเท็จจริงและสิ่งที่ต้องการให้แก้ไข <span style="color: #E11D48;">*</span></label>
+        <textarea id="cmpDesc" rows="3" maxlength="2000" placeholder="อธิบายเหตุการณ์ วันเวลา และรายละเอียดที่สามารถตรวจสอบได้จริง (อย่างน้อย 15 ตัวอักษร)..." style="width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #CBD5E1; font-size: 12.5px; font-family: inherit; box-sizing: border-box; resize: vertical;"></textarea>
+      </div>
+
+      <div>
+        <label for="cmpEvidenceFiles" style="display: block; font-weight: 800; margin-bottom: 4px; color: #140F22;">4. แนบรูปภาพหลักฐานยืนยันความจริง (บังคับ 1–4 รูป) <span style="color: #E11D48;">*</span></label>
+        <input type="file" id="cmpEvidenceFiles" accept="image/png,image/jpeg,image/webp,image/jpg" multiple onchange="window.handleComplaintFilesChange && window.handleComplaintFilesChange(this)" style="width: 100%; padding: 8px; border-radius: 10px; border: 1.5px dashed #7C3AED; background: #FAF5FF; font-size: 12px; box-sizing: border-box;">
+        <p style="margin: 4px 0 0 0; font-size: 10.5px; color: #64748B;">รองรับภาพแชต, สลิป, หลักฐานยืนยันเจ้าของรูป (JPG/PNG/WEBP ไม่เกิน 8 MB ต่อรูป)</p>
+        <div id="cmpFilePreviewList" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;"></div>
+      </div>
+
+      <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+        <strong style="font-size: 12px; color: #140F22;">5. ยืนยันตัวตน &amp; ช่องทางติดต่อกลับที่ติดต่อได้จริง (เก็บเป็นความลับ)</strong>
+        <div>
+          <label for="cmpReporterName" style="display: block; font-weight: 700; font-size: 11.5px; margin-bottom: 3px;">ชื่อ-นามสกุลจริง หรือชื่อที่ใช้ยืนยันตัวตน <span style="color: #E11D48;">*</span></label>
+          <input type="text" id="cmpReporterName" maxlength="100" placeholder="ระบุชื่อจริง / ชื่อผู้ติดต่อ" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-size: 12px; font-family: inherit; box-sizing: border-box;">
+        </div>
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px;">
+          <div>
+            <label for="cmpContactChannel" style="display: block; font-weight: 700; font-size: 11.5px; margin-bottom: 3px;">ช่องทาง <span style="color: #E11D48;">*</span></label>
+            <select id="cmpContactChannel" style="width: 100%; padding: 8px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-size: 12px; font-family: inherit; background: #FFFFFF;">
+              <option value="phone">เบอร์โทร</option>
+              <option value="line">Line ID</option>
+              <option value="email">อีเมล</option>
+            </select>
+          </div>
+          <div>
+            <label for="cmpContactValue" style="display: block; font-weight: 700; font-size: 11.5px; margin-bottom: 3px;">ข้อมูลติดต่อกลับ <span style="color: #E11D48;">*</span></label>
+            <input type="text" id="cmpContactValue" maxlength="150" placeholder="เช่น 08xxxxxxxx / ID Line / อีเมล" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-size: 12px; font-family: inherit; box-sizing: border-box;">
+          </div>
+        </div>
+      </div>
 </body>
 </html>`;
 

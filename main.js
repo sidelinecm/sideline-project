@@ -5073,7 +5073,8 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
     });
   }
 
-  window.openComplaintModal = function() {
+  window.openComplaintModal = function(defaultTarget = "") {
+    setTimeout(() => { if (defaultTarget) { const t = document.getElementById("cmpTarget"); if (t) t.value = defaultTarget; } }, 50);
     const modal = document.getElementById("fmhComplaintModal");
     const formBody = document.getElementById("complaintFormBody");
     const successView = document.getElementById("complaintSuccessView");
