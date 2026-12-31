@@ -5024,3 +5024,194 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
     window.syncSavedCountPill();
   }
 })();
+
+
+/* ========================================================
+   FMH Official Complaint & Evidence Center
+======================================================== */
+(function() {
+  let selectedFiles = [];
+
+  function setFeedback(msg, isError = true) {
+    const box = document.getElementById("cmpFeedbackBox");
+    if (!box) return;
+    if (!msg) {
+      box.style.display = "none";
+      box.textContent = "";
+      return;
+    }
+    box.style.display = "block";
+    box.style.background = isError ? "#FFF1F2" : "#ECFDF5";
+    box.style.border = isError ? "1px solid #FDA4AF" : "1px solid #6EE7B7";
+    box.style.color = isError ? "#9F1239" : "#065F46";
+    box.textContent = msg;
+  }
+
+  function renderFilePreviews() {
+    const list = document.getElementById("cmpFilePreviewList");
+    if (!list) return;
+    list.innerHTML = "";
+    selectedFiles.forEach((file, idx) => {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "position:relative;width:68px;height:68px;border-radius:10px;overflow:hidden;border:1.5px solid #CBD5E1;background:#F1F5F9;";
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "หลักฐาน";
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+      img.onload = () => { try { URL.revokeObjectURL(img.src); } catch (_) {} };
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.textContent = "×";
+      rm.style.cssText = "position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(15,23,42,0.8);color:#fff;font-size:12px;font-weight:800;cursor:pointer;line-height:1;";
+      rm.onclick = () => {
+        selectedFiles.splice(idx, 1);
+        renderFilePreviews();
+      };
+      wrap.appendChild(img);
+      wrap.appendChild(rm);
+      list.appendChild(wrap);
+    });
+  }
+
+  window.openComplaintModal = function() {
+    const modal = document.getElementById("fmhComplaintModal");
+    const formBody = document.getElementById("complaintFormBody");
+    const successView = document.getElementById("complaintSuccessView");
+    if (!modal) return;
+    selectedFiles = [];
+    renderFilePreviews();
+    setFeedback("");
+    ["cmpCategory", "cmpTarget", "cmpDesc", "cmpEvidenceFiles", "cmpReporterName", "cmpContactValue"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    const chk = document.getElementById("cmpAcceptTerms");
+    if (chk) chk.checked = false;
+    if (formBody) formBody.style.display = "flex";
+    if (successView) successView.style.display = "none";
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  };
+
+  window.closeComplaintModal = function() {
+    const modal = document.getElementById("fmhComplaintModal");
+    if (modal) modal.style.display = "none";
+    document.body.style.overflow = "";
+  };
+
+  window.handleComplaintFilesChange = function(inputEl) {
+    setFeedback("");
+    const incoming = Array.from(inputEl?.files || []);
+    if (!incoming.length) return;
+    for (const f of incoming) {
+      if (!/^image\/(png|jpeg|jpg|webp)$/i.test(f.type)) {
+        setFeedback("รองรับเฉพาะไฟล์รูปภาพ PNG, JPG หรือ WEBP เท่านั้น");
+        continue;
+      }
+      if (f.size > 8 * 1024 * 1024) {
+        setFeedback("ไฟล์รูปต้องมีขนาดไม่เกิน 8 MB ต่อรูป");
+        continue;
+      }
+      if (selectedFiles.length < 4) selectedFiles.push(f);
+    }
+    if (inputEl) inputEl.value = "";
+    renderFilePreviews();
+  };
+
+  async function uploadEvidenceToCloudinary(file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", "kissmodel");
+    fd.append("folder", "complaints_evidence");
+    const res = await fetch("https://api.cloudinary.com/v1_1/tqfmkiye/image/upload", {
+      method: "POST",
+      body: fd
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.secure_url) {
+      throw new Error(data?.error?.message || "อัปโหลดรูปหลักฐานไม่สำเร็จ");
+    }
+    return data.secure_url;
+  }
+
+  window.submitComplaintForm = async function() {
+    setFeedback("");
+    const category = String(document.getElementById("cmpCategory")?.value || "").trim();
+    const targetInfo = String(document.getElementById("cmpTarget")?.value || "").trim();
+    const description = String(document.getElementById("cmpDesc")?.value || "").trim();
+    const reporterName = String(document.getElementById("cmpReporterName")?.value || "").trim();
+    const contactChannel = String(document.getElementById("cmpContactChannel")?.value || "").trim();
+    const contactValue = String(document.getElementById("cmpContactValue")?.value || "").trim();
+    const acceptedTerms = Boolean(document.getElementById("cmpAcceptTerms")?.checked);
+
+    if (!category) return setFeedback("กรุณาเลือกหัวข้อปัญหาที่ต้องการร้องเรียน");
+    if (targetInfo.length < 2) return setFeedback("กรุณาระบุชื่อโปรไฟล์หรือลิงก์หน้าเว็บที่เกี่ยวข้อง");
+    if (description.length < 15) return setFeedback("กรุณาระบุรายละเอียดข้อเท็จจริงอย่างน้อย 15 ตัวอักษร");
+    if (selectedFiles.length < 1) return setFeedback("กรุณาแนบรูปภาพหลักฐานยืนยันความจริงอย่างน้อย 1 รูป");
+    if (reporterName.length < 2) return setFeedback("กรุณาระบุชื่อยืนยันตัวตนของคุณ");
+    if (contactValue.length < 4) return setFeedback("กรุณาระบุช่องทางติดต่อกลับที่ติดต่อได้จริง");
+    if (contactChannel === "phone" && !/^(?:\+?66|0)\d{8,9}$/.test(contactValue.replace(/[\s\-().]/g, ""))) {
+      return setFeedback("กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง");
+    }
+    if (contactChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue)) {
+      return setFeedback("กรุณากรอกอีเมลให้ถูกต้อง");
+    }
+    if (!acceptedTerms) return setFeedback("กรุณาติ๊กยืนยันความจริงและความรับผิดชอบทางกฎหมายก่อนส่ง");
+
+    const btn = document.getElementById("cmpSubmitBtn");
+    const origText = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "กำลังอัปโหลดหลักฐานและบันทึกคำร้อง... ⏳";
+    }
+
+    try {
+      const evidenceUrls = [];
+      for (const file of selectedFiles) {
+        evidenceUrls.push(await uploadEvidenceToCloudinary(file));
+      }
+
+      const res = await fetch("/api/complaints", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          target_info: targetInfo,
+          description,
+          evidence_urls: evidenceUrls,
+          reporter_name: reporterName,
+          contact_channel: contactChannel,
+          contact_value: contactValue,
+          accepted_terms: true
+        })
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result?.success) {
+        throw new Error(result?.error || "ส่งคำร้องไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      }
+
+      const esc = (s) => String(s || "").replace(/[&<>'"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[m]));
+      const formBody = document.getElementById("complaintFormBody");
+      const successView = document.getElementById("complaintSuccessView");
+      const codeOut = document.getElementById("cmpTicketCodeOut");
+      const sumOut = document.getElementById("cmpSummaryOut");
+      if (codeOut) codeOut.textContent = result.ticketCode || "-";
+      if (sumOut) {
+        sumOut.innerHTML =
+          `<div><strong>หัวข้อ:</strong> ${esc(category)}</div>` +
+          `<div><strong>เกี่ยวข้องกับ:</strong> ${esc(targetInfo)}</div>` +
+          `<div><strong>ผู้ร้องเรียน:</strong> ${esc(reporterName)} (${esc(contactValue)})</div>` +
+          `<div><strong>หลักฐานรูปภาพ:</strong> แนบสำเร็จ ${evidenceUrls.length} รูป</div>`;
+      }
+      if (formBody) formBody.style.display = "none";
+      if (successView) successView.style.display = "block";
+    } catch (err) {
+      setFeedback(err?.message || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText || "ส่งเรื่องร้องเรียนและบันทึกหลักฐาน";
+      }
+    }
+  };
+})();

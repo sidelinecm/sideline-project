@@ -185,6 +185,14 @@
   path = "/api/reviews/*"
 
 [[edge_functions]]
+  function = "complaints-api"
+  path = "/api/complaints"
+
+[[edge_functions]]
+  function = "complaints-api"
+  path = "/api/complaints/*"
+
+[[edge_functions]]
   function = "profiles-search"
   path = "/api/profiles-search"
 
