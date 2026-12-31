@@ -163,8 +163,7 @@ export default async (req) => {
       reporter_name: reporterName,
       contact_channel: contactChannel,
       contact_value: contactValue,
-      accepted_terms: true,
-      status: "pending",
+            status: "pending",
       reporter_ip: ip,
       user_agent: userAgent
     }])
