@@ -1365,13 +1365,29 @@ export default async (req, context) => {
           "mainEntity": { "@id": `${canonicalUrl}#person` }
         },
         personSchema,
+        serviceSchema,
         {
           "@type": "BreadcrumbList",
           "@id": `${canonicalUrl}#breadcrumb`,
           "itemListElement": breadcrumbItems
+        },
+        {
+          "@type": "FAQPage",
+          "@id": `${canonicalUrl}#faq`,
+          "isPartOf": { "@id": `${canonicalUrl}#webpage` },
+          "mainEntity": profileFaqs.map((f) => ({
+            "@type": "Question",
+            "name": stripHTML(f.q),
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": stripHTML(f.a)
+            }
+          }))
         }
       ]
     };
+
+    
     
     const allowIndexing = !isLocal && hasRealMainImage;
     const robotsTag = allowIndexing
