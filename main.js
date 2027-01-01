@@ -2411,11 +2411,19 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
     const availBadgeWrapper = document.getElementById("lightbox-availability-badge-wrapper");
     if (availBadgeWrapper) {
+      const topRevCount = Number(profile.review_count || 0);
+      const topRevAvg = Number(profile.rating_avg || 5).toFixed(1);
+      const topRatingChip = topRevCount > 0
+        ? `<button type="button" id="lightbox-top-rating-chip" onclick="document.getElementById('lightboxReviewsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: #FFFBEB; border: 1px solid rgba(245, 158, 11, 0.45); color: #92400E; padding: 4px 9px; border-radius: 100px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px; cursor: pointer;"><span style="color: #D97706;">★</span><span>${topRevAvg} (${topRevCount})</span></button>`
+        : "";
       availBadgeWrapper.innerHTML = `
-        <span style="background: #F0ECF8; border: 1px solid rgba(0,0,0,0.06); padding: 4px 12px; border-radius: 100px; display: inline-flex; align-items: center; gap: 6px;">
-            <span style="width: 6px; height: 6px; border-radius: 50%; background: ${statusColor};"></span>
-            <span style="color: ${statusColor}; font-size: 11px; font-weight: 800;">${escapeHTML(availStatus)}</span>
-        </span>
+        <div style="display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px;">
+          ${topRatingChip}
+          <span style="background: #F0ECF8; border: 1px solid rgba(0,0,0,0.06); padding: 4px 12px; border-radius: 100px; display: inline-flex; align-items: center; gap: 6px;">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: ${statusColor};"></span>
+              <span style="color: ${statusColor}; font-size: 11px; font-weight: 800;">${escapeHTML(availStatus)}</span>
+          </span>
+        </div>
       `;
     }
 
@@ -2646,8 +2654,14 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
             const rmName = rm.displayName || formatDisplayName(rm.name || "สาวสวย");
             const rmImg = rm.images && rm.images[0] ? (rm.images[0].src || rm.images[0]) : optimizeImg(rm.imagePath || "", "card");
             const rmSlug = encodeURIComponent(rm.slug || rm.id);
+            const rmRevCount = Number(rm.review_count || 0);
+            const rmRevAvg = Number(rm.rating_avg || 5).toFixed(1);
+            const rmBadge = rmRevCount > 0
+              ? `<span style="position: absolute; top: 5px; right: 5px; background: rgba(15, 10, 26, 0.86); border: 1px solid rgba(251, 191, 36, 0.65); color: #FDE68A; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; line-height: 1.2;">★ ${rmRevAvg}</span>`
+              : "";
             return `
-              <div class="lightbox-related-item" data-profile-id="${rm.id}" data-profile-slug="${rmSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+              <div class="lightbox-related-item" data-profile-id="${rm.id}" data-profile-slug="${rmSlug}" style="position: relative; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                ${rmBadge}
                 <img src="${rmImg}" alt="${escapeHTML(rmName)}" loading="lazy" decoding="async" width="100" height="125" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
                 <div style="padding: 6px 2px; font-size: 11px; font-weight: 800; color: #140F22;">${escapeHTML(rmName)}</div>
               </div>

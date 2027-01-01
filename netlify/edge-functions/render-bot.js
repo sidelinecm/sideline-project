@@ -581,7 +581,7 @@ export default async (req, context) => {
       needRelatedPool
         ? fetchAllActiveProfiles(
             supabase,
-            "id, name, slug, imagePath, galleryPaths, location, provinceKey, provinceThai, description, isfeatured, active, created_at",
+            "id, name, slug, imagePath, galleryPaths, location, provinceKey, provinceThai, description, rating_avg, review_count, isfeatured, active, created_at",
             5000
           )
         : Promise.resolve(null)
@@ -762,8 +762,14 @@ export default async (req, context) => {
               const rpProvName = normalizeThai(rp.provinceThai || PROVINCE_NAME_MAP[rpProvKey] || provinceNameThai);
               const rpRawZone = sanitizeThaiText(rp.location || "").split(/[,/]/)[0].replace(/^(โซน|ย่าน)\s*/gi, "").trim();
               const rpSubLabel = rpRawZone && rpRawZone !== rpProvName ? rpRawZone : rpProvName;
+              const rpRevCount = Number(rp.review_count || 0);
+              const rpRevAvg = Number(rp.rating_avg || 5).toFixed(1);
+              const rpBadge = rpRevCount > 0
+                ? `<span style="position: absolute; top: 5px; right: 5px; background: rgba(15, 10, 26, 0.86); border: 1px solid rgba(251, 191, 36, 0.65); color: #FDE68A; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; line-height: 1.2;">★ ${rpRevAvg}</span>`
+                : "";
               return `
-              <a href="/sideline/${rpSlug}" style="background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); display: block; text-align: center; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+              <a href="/sideline/${rpSlug}" style="position: relative; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(124, 58, 237, 0.12); display: block; text-align: center; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                ${rpBadge}
                 <img src="${rpImg}" alt="${rpName} ${escapeHTML(rpSubLabel)} รับงาน${escapeHTML(rpProvName)}" loading="lazy" decoding="async" width="240" height="300" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;">
                 <div style="padding: 6px 4px; line-height: 1.3;">
                   <div style="font-size: 11px; font-weight: 800; color: #140F22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${rpName}</div>
@@ -1631,6 +1637,11 @@ if (!sourcePath) {
                           <i class="fas fa-check-circle" aria-hidden="true"></i>
                           <span>ยืนยันตัวตน</span>
                       </span>
+                      ${
+                        ssrReviewCount > 0
+                          ? `<a href="#profile-reviews-section" id="fmh-top-rating-chip" onclick="event.preventDefault(); document.getElementById('profile-reviews-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFBEB; border: 1px solid rgba(245, 158, 11, 0.45); color: #92400E; padding: 4px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer;"><span style="color: #D97706;">★</span><span>${ssrReviewAvg} (${ssrReviewCount} รีวิว)</span></a>`
+                          : ""
+                      }
                       <div style="display: inline-flex; align-items: center; gap: 5px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.15); padding: 4px 12px; border-radius: 100px;">
                           <span style="width: 7px; height: 7px; border-radius: 50%; background: ${statusDotColor};"></span>
                           <span style="color: #140F22; font-size: 11.5px; font-weight: 800;">${escapeHTML(realStatusText)}</span>

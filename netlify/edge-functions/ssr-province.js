@@ -1485,11 +1485,11 @@ export default async (req, context) => {
       getTemplateHtml(url, isForceRefresh),
       supabase
         .from("profile_reviews")
-        .select("id, rating, comment, reviewer_name, is_verified_booking, created_at, profiles!inner(id, name, slug, provinceKey, active)")
+        .select("id, rating, comment, reviewer_name, is_verified_booking, created_at, profiles!inner(id, name, slug, provinceKey, location, description, styleTags, active)")
         .eq("status", "approved")
         .eq("profiles.active", true)
         .order("created_at", { ascending: false })
-        .limit(20)
+        .limit(40)
         .then((res) => res)
         .catch(() => ({ data: [] }))
     ]);
@@ -3031,9 +3031,14 @@ const nationalFeedProfiles = isNational
       if (allApprovedRevs.length > 0) {
         let revData = [];
         if (!isNational && provinceSlug && provinceSlug !== "national") {
-          revData = allApprovedRevs
-            .filter((r) => detectAccurateProvince(r.profiles) === provinceSlug)
-            .slice(0, 6);
+          const provRevs = allApprovedRevs.filter((r) => detectAccurateProvince(r.profiles) === provinceSlug);
+          if (activeZoneObj) {
+            const zoneRevs = provRevs.filter((r) => matchProfileToZone(r.profiles, activeZoneObj));
+            const otherRevs = provRevs.filter((r) => !matchProfileToZone(r.profiles, activeZoneObj));
+            revData = [...zoneRevs, ...otherRevs].slice(0, 6);
+          } else {
+            revData = provRevs.slice(0, 6);
+          }
         } else {
           revData = allApprovedRevs.slice(0, 6);
         }
@@ -3069,7 +3074,7 @@ const nationalFeedProfiles = isNational
         recentReviewsHtml = `
           <section id="ssr-recent-reviews-section" style="margin: 16px 0; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.18); border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 12px rgba(124, 58, 237, 0.04);">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px;">
-              <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0;">⭐ รีวิวล่าสุด${!isNational ? ` (${escapeHTML(provinceNameThai)})` : ""}</h2>
+              <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0;">⭐ รีวิวล่าสุด${!isNational ? ` (${escapeHTML(provinceNameThai)}${zoneSlug ? ` • โซน${escapeHTML(zoneSlug)}` : ""})` : ""}</h2>
               <span style="font-size: 10.5px; color: #047857; font-weight: 900; background: #ECFDF5; padding: 2px 8px; border-radius: 6px; white-space: nowrap;">✓ ตรงปก 100%</span>
             </div>
             <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
