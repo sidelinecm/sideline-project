@@ -1089,7 +1089,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
         </div>
       </article>
     </div>
-  `;
+  `.replace(/>\s*\n\s*</g, "><").trim();
 };
 
 const generateDynamicFAQsHTML = (faqs) => {
@@ -1826,7 +1826,7 @@ const nationalFeedProfiles = isNational
     } else if (isProfilesDirectory) {
       const pageSuffix = pageNumForProfiles > 1 ? ` (หน้า ${pageNumForProfiles})` : "";
       metaTitle = `รวมโปรไฟล์สาวรับงาน ไซด์ไลน์ อัปเดตล่าสุด${pageSuffix}`;
-      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์สาวรับงาน <span class="t-chunk">ไซด์ไลน์ทั้งหมด${pageSuffix}</span></span>
+      ssrH1Html = `<span class="h1-line-1">รวมโปรไฟล์สาวรับงาน <span class="t-chunk">ไซด์ไลน์ทั้งหมด</span></span>
                    <span class="h1-line-2">รูปจริงตรงปก ${liveTotalProfiles} โปรไฟล์ จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else if (isNational && !isEnglishHome) {
       metaTitle = `รับงาน ไซด์ไลน์ ทั่วไทย ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
@@ -1982,7 +1982,7 @@ const nationalFeedProfiles = isNational
       ? isProfilesDirectory
         ? actualVisibleProfiles
         : [...hotProfiles, ...featuredForSchema, ...actualVisibleProfiles].slice(0, 24)
-      : profilesList;
+      : profilesList.slice(0, 30);
 
     if (schemaVisibleList.length > 0) {
       schemaGraph.push({
@@ -3189,13 +3189,13 @@ const nationalFeedProfiles = isNational
         ...extraClientProfiles.slice(0, Math.max(0, 50 - priorityClientProfiles.length))
       ];
     } else {
-      const MAX_PROVINCE_JSON_BYTES = 45 * 1024;
+      const MAX_PROVINCE_JSON_BYTES = 24 * 1024;
       const picked = [];
       let approxBytes = 2;
-      for (let idx = 0; idx < clientProfilesData.length && idx < 50; idx++) {
+      for (let idx = 0; idx < clientProfilesData.length && idx < 30; idx++) {
         const item = clientProfilesData[idx];
         const itemLen = JSON.stringify(item).length + 1;
-        if (picked.length >= 16 && approxBytes + itemLen > MAX_PROVINCE_JSON_BYTES) break;
+        if (picked.length >= 12 && approxBytes + itemLen > MAX_PROVINCE_JSON_BYTES) break;
         picked.push(item);
         approxBytes += itemLen;
       }
