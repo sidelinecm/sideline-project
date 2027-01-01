@@ -33,7 +33,7 @@ export const CONFIG = {
   DEFAULT_OG_IMAGE: "https://firstmodelhub.com/images/firstmodelhub.webp",
   DEFAULT_LINE_URL: "https://line.me/ti/p/u8Bz9HsaY8",
   DEFAULT_TELEPHONE: "+66926997044",
-  ASSET_VERSION: "v_20270102_02",
+  ASSET_VERSION: "v_20270102_03",
   SOCIAL_LINKS: [
     "https://line.me/ti/p/u8Bz9HsaY8",
     "https://x.com/Timedamdam"
@@ -133,6 +133,13 @@ export function normalizeThai(text) {
     .normalize("NFKC")
     .replace(/\u0E4D+([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33")
     .normalize("NFC");
+}
+
+export function isProfilePaused(p) {
+  if (!p) return false;
+  const avail = String(p.availability || p.status || "").trim().toLowerCase();
+  // สถานะที่ถือว่าหยุดพักงานชั่วคราว ไม่ต้องโชว์หน้าร้าน
+  return avail === "พัก" || avail === "หยุด" || avail === "pause" || avail === "paused" || avail === "off" || avail === "ปิดรับ";
 }
 
 export function isLocalOrPreviewHost(hostname) {

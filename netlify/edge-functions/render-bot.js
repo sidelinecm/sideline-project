@@ -23,7 +23,8 @@ import {
   getProfileMainImage,
   fetchAllActiveProfiles,
   getCanonicalProfileSlug,
-  safeOptimizeImg
+  safeOptimizeImg,
+  isProfilePaused
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
@@ -628,7 +629,7 @@ export default async (req, context) => {
       });
     }
 
-    if (!foundRecord.active) {
+    if (!foundRecord.active || isProfilePaused(foundRecord)) { // 🟢 ถ้าน้องพักอยู่ ให้ส่งลูกค้าไปหน้าจังหวัดของน้องทันที
       const fallbackProvKey = detectAccurateProvince(foundRecord);
       const hasActiveInProv = (RELATED_POOL_CACHE.list || []).some(
         (rp) => detectAccurateProvince(rp) === fallbackProvKey && Boolean(getProfileMainImage(rp))
@@ -687,7 +688,7 @@ export default async (req, context) => {
 
     let relatedProfiles = [];
     const candidates = (RELATED_POOL_CACHE.list || []).filter(
-      (rp) => String(rp.id) !== String(profile.id) && Boolean(getProfileMainImage(rp))
+      (rp) => String(rp.id) !== String(profile.id) && Boolean(getProfileMainImage(rp)) && !isProfilePaused(rp)
     );
 
     // 1. กรองเอาเฉพาะน้องที่อยู่ "จังหวัดเดียวกัน" เท่านั้น ห้ามข้ามจังหวัด

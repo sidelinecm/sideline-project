@@ -27,7 +27,8 @@ import {
   deduplicateAcrossProvinces,
   getNationalPersonKey,
   safeOptimizeImg,
-  detectReviewAbuse
+  detectReviewAbuse,
+  isProfilePaused
 } from "./shared-config.js";
 
 const PAGE_CACHE = new Map();
@@ -1529,6 +1530,7 @@ export default async (req, context) => {
 
     for (const p of rawProfiles) {
       if (!p) continue;
+      if (isProfilePaused(p)) continue; // 🟢 ซ่อนโปรไฟล์ที่พักงาน ไม่แสดงบนหน้าเว็บ
       const uniqueProfileId = String(p.id || "");
       if (uniqueProfileId && seenProfileIds.has(uniqueProfileId)) continue;
 

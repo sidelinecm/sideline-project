@@ -13,7 +13,8 @@ import {
   getProfileMainImage,
   getCanonicalProfileSlug,
   deduplicateAcrossProvinces,
-  safeOptimizeImg
+  safeOptimizeImg,
+  isProfilePaused
 } from "./shared-config.js";
 
 const PUBLIC_COLS = "id, slug, name, person_key, imagePath, galleryPaths, provinceKey, provinceThai, location, description, quote, rate, age, height, weight, stats, likes, likes_count, rating_avg, review_count, availability, isfeatured, verified, styleTags, active, created_at, updated_at, image_updated_at";
@@ -57,6 +58,9 @@ export default async (req) => {
         ? rawDbProv
         : detectAccurateProvince(p);
     });
+
+    // 🟢 ซ่อนโปรไฟล์สถานะพักงานออกจากผลการค้นหา
+    list = list.filter((p) => !isProfilePaused(p));
 
     if (prov) {
       list = list.filter((p) => p.provinceKey === prov);

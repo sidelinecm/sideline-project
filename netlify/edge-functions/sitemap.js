@@ -13,7 +13,8 @@ import {
   getProfileMainImage,
   safeOptimizeImg,
   normalizeThai,
-  sanitizeThaiText
+  sanitizeThaiText,
+  isProfilePaused
 } from "./shared-config.js";
 
 const escapeXml = (str) =>
@@ -105,7 +106,9 @@ export default async (req) => {
       seenProfileIds.add(uniqueId);
       if (imgProvKey) seenImageKeys.add(imgProvKey);
 
-      validProfiles.push(p);
+      if (!isProfilePaused(p)) {
+        validProfiles.push(p);
+      }
     }
 
     const latestSiteDate = getLatestIsoDate(validProfiles, fallbackDate);

@@ -3921,7 +3921,13 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
         return "chiangmai";
       }
 
-      function filterValidProfiles(list) {
+      function isProfilePausedClient(p) {
+    if (!p) return false;
+    const avail = String(p.availability || p.status || "").trim().toLowerCase();
+    return avail === "พัก" || avail === "หยุด" || avail === "pause" || avail === "paused" || avail === "off" || avail === "ปิดรับ";
+  }
+
+  function filterValidProfiles(list) {
         if (!list || !Array.isArray(list)) return [];
         const seenIds = new Set();
         const validProfiles = [];
@@ -3954,7 +3960,9 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
           raw.province_slug = realProv;
           seenIds.add(uniqueId);
 
-          validProfiles.push(raw);
+          if (!isProfilePausedClient(raw)) {
+            validProfiles.push(raw);
+          }
         }
 
         return validProfiles;
