@@ -1154,7 +1154,7 @@ export default async (req, context) => {
         cleanParams.delete("page"); 
         const remainingQuery = cleanParams.toString(); 
         const destination = remainingQuery ? `/profiles?${remainingQuery}` : `/profiles`; 
-        return cleanRedirect(`${redirectOrigin}${destination}`, 308); 
+        return cleanRedirect(`${redirectOrigin}${destination}`, 301); 
       } 
     }
 
@@ -1835,13 +1835,13 @@ const nationalFeedProfiles = isNational
     } else if (zoneSlug) {
       const hasProvInZone = zoneSlug.includes(zoneLocationParen);
       const areaSuffix = hasProvInZone ? "" : ` ${zoneLocationParen}`;
-      metaTitle = `ไซด์ไลน์${zoneSlug} รับงาน${zoneSlug}${areaSuffix} รูปจริงตรงปก ไม่มีมัดจำ`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span> รับงาน${escapeHTML(zoneSlug)}${hasProvInZone ? "" : ` (${escapeHTML(zoneLocationParen)})`}</span>
-                   <span class="h1-line-2">ฟิวแฟน รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `ไซด์ไลน์${zoneSlug}${areaSuffix} รับงานฟิวแฟน รูปจริง จ่ายหน้างาน`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(zoneSlug)}</span>${hasProvInZone ? "" : ` ${escapeHTML(zoneLocationParen)}`}</span>
+                   <span class="h1-line-2">รับงานฟิวแฟน รูปจริงตรงปก 100% จ่ายหน้างาน ไม่มีมัดจำ</span>`;
     } else {
-      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงาน${provinceNameThai} ฟิวแฟน รูปจริง ไม่มีมัดจำ`;
-      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงาน${escapeHTML(provinceNameThai)}</span>
-                   <span class="h1-line-2">ฟิวแฟน รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
+      metaTitle = `ไซด์ไลน์${provinceNameThai} รับงานฟิวแฟน รูปจริง ไม่มีมัดจำ`;
+      ssrH1Html = `<span class="h1-line-1">ไซด์ไลน์<span class="t-chunk">${escapeHTML(provinceNameThai)}</span> รับงานฟิวแฟน</span>
+                   <span class="h1-line-2">รูปจริงตรงปก 100% นัดเจอจ่ายหน้างาน ไม่มีมัดจำ</span>`;
     }
 
     const dynamicMetaZones = (seoData.zones || [])
@@ -1905,25 +1905,21 @@ const nationalFeedProfiles = isNational
         : {
             "@type": "Place",
             "name": zoneSlug ? `โซน${zoneSlug} จังหวัด${provinceNameThai}` : `จังหวัด${provinceNameThai}`,
-            ...(provinceSlug === "chiangmai"
-              ? (zoneSlug
-                  ? {
-                      "containedInPlace": {
-                        "@type": "AdministrativeArea",
-                        "name": "จังหวัดเชียงใหม่",
-                        "sameAs": [
-                          "https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่",
-                          "https://www.wikidata.org/wiki/Q211756"
-                        ]
-                      }
-                    }
-                  : {
-                      "sameAs": [
-                        "https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่",
-                        "https://www.wikidata.org/wiki/Q211756"
-                      ]
-                    })
-              : {}),
+            ...((() => {
+              const provWikiMap = {
+                chiangmai: { name: "จังหวัดเชียงใหม่", sameAs: ["https://th.wikipedia.org/wiki/จังหวัดเชียงใหม่", "https://www.wikidata.org/wiki/Q211756"] },
+                "khon-kaen": { name: "จังหวัดขอนแก่น", sameAs: ["https://th.wikipedia.org/wiki/จังหวัดขอนแก่น"] },
+                udonthani: { name: "จังหวัดอุดรธานี", sameAs: ["https://th.wikipedia.org/wiki/จังหวัดอุดรธานี"] },
+                chiangrai: { name: "จังหวัดเชียงราย", sameAs: ["https://th.wikipedia.org/wiki/จังหวัดเชียงราย"] },
+                lampang: { name: "จังหวัดลำปาง", sameAs: ["https://th.wikipedia.org/wiki/จังหวัดลำปาง"] },
+                phuket: { name: "จังหวัดภูเก็ต", sameAs: ["https://th.wikipedia.org/wiki/จังหวัดภูเก็ต"] }
+              };
+              const wiki = provWikiMap[provinceSlug];
+              if (!wiki) return {};
+              return zoneSlug
+                ? { "containedInPlace": { "@type": "AdministrativeArea", "name": wiki.name, "sameAs": wiki.sameAs } }
+                : { "sameAs": wiki.sameAs };
+            })()),
             "address": {
               "@type": "PostalAddress",
               "addressLocality": zoneSlug || provinceNameThai,
@@ -1942,7 +1938,6 @@ const nationalFeedProfiles = isNational
         "@type": "Organization",
         "@id": `${primaryDomain}/#organization`,
         "name": CONFIG.BRAND_NAME,
-        "legalName": CONFIG.BRAND_LEGAL_NAME,
         "url": primaryDomain,
         "logo": {
           "@type": "ImageObject",
@@ -1956,7 +1951,7 @@ const nationalFeedProfiles = isNational
         "contactPoint": {
           "@type": "ContactPoint",
           "contactType": "customer service",
-          "telephone": CONFIG.DEFAULT_TELEPHONE,
+          "url": liveAdminLine,
           "availableLanguage": ["th", "en"]
         }
       },
@@ -2334,18 +2329,7 @@ const nationalFeedProfiles = isNational
             }
           ];
 
-    if (activeFaqs && activeFaqs.length > 0 && !(isProfilesDirectory && pageNumForProfiles > 1)) {
-      schemaGraph.push({
-        "@type": "FAQPage",
-        "@id": `${canonicalUrl}#faq`,
-        "isPartOf": { "@id": `${canonicalUrl}#webpage` },
-        "mainEntity": activeFaqs.map((f) => ({
-          "@type": "Question",
-          "name": sanitizeThaiText(f.q),
-          "acceptedAnswer": { "@type": "Answer", "text": sanitizeThaiText(f.a) }
-        }))
-      });
-    }
+    // FAQ HTML คงอยู่บนหน้าเพื่อผู้ใช้และ SEO; ไม่ใส่ FAQPage JSON-LD ตามมาตรฐาน Google 2026+
 
         const gridProfilesList = profilesList;
     const nameCounter = gridProfilesList.reduce((acc, item) => {
@@ -2545,18 +2529,7 @@ const nationalFeedProfiles = isNational
     if (!finalHtml) return await context.next();
 
         
-    const INDEX_KEEP_ZONES = new Set([
-      "phuket:patong", "phuket:rawai", "phuket:kamala", "phuket:bangtao", "phuket:chalong", "phuket:karon", "phuket:kata", "phuket:kathu", "phuket:mueang-phuket",
-      "chiangmai:nimman", "chiangmai:jedyod", "chiangmai:santitham", "chiangmai:changphueak", "chiangmai:cmu", "chiangmai:kumueang", "chiangmai:maejo", "chiangmai:payap", "chiangmai:maerim", "chiangmai:hangdong",
-      "khon-kaen:kangsadan", "khon-kaen:kku", "khon-kaen:central-khonkaen", "khon-kaen:buengkaennakhon", "khon-kaen:mueang-khonkaen", "khon-kaen:m-phak",
-      "chiangrai:baandu", "chiangrai:mfu", "chiangrai:mueang-chiangrai",
-      "udonthani:mueang-udon", "udonthani:udtown", "udonthani:nongprajak", "udonthani:central-udon",
-      "lampang:mueang-lampang",
-      "bangkok:sukhumvit", "bangkok:ratchada", "bangkok:huaikhwang", "bangkok:ladprao", "bangkok:thonglor", "bangkok:ekkamai", "bangkok:sathorn", "bangkok:silom", "bangkok:bangna", "bangkok:ramintra", "bangkok:rama9", "bangkok:ari",
-      "suratthani:mueang-surat", "suratthani:samui", "suratthani:chaweng", "suratthani:bophut",
-      "ayutthaya:mueang-ayutthaya", "ayutthaya:rojana",
-      "chonburi:pattaya", "chonburi:bangsaen", "songkhla:hatyai", "lamphun:mueang-lamphun"
-    ]);
+
     const isKnownProv = Boolean(PROVINCE_NAME_MAP[provinceSlug]);
     const isIndexableZone = Boolean(activeZoneObj && !activeZoneObj.deprecated);
     const shouldIndex =
@@ -3216,13 +3189,13 @@ const nationalFeedProfiles = isNational
         ...extraClientProfiles.slice(0, Math.max(0, 50 - priorityClientProfiles.length))
       ];
     } else {
-      const MAX_PROVINCE_JSON_BYTES = 95 * 1024;
+      const MAX_PROVINCE_JSON_BYTES = 45 * 1024;
       const picked = [];
       let approxBytes = 2;
-      for (let idx = 0; idx < clientProfilesData.length && idx < 100; idx++) {
+      for (let idx = 0; idx < clientProfilesData.length && idx < 50; idx++) {
         const item = clientProfilesData[idx];
         const itemLen = JSON.stringify(item).length + 1;
-        if (picked.length >= 28 && approxBytes + itemLen > MAX_PROVINCE_JSON_BYTES) break;
+        if (picked.length >= 16 && approxBytes + itemLen > MAX_PROVINCE_JSON_BYTES) break;
         picked.push(item);
         approxBytes += itemLen;
       }
@@ -3324,7 +3297,7 @@ const nationalFeedProfiles = isNational
 
     finalHtml = replaceGlobal(finalHtml, "https://line.me/ti/p/u8Bz9HsaY8", liveAdminLine);
     finalHtml = finalHtml.replace(/(href=["'])\/?styles\.css(?:\?v=[^"'\s>]+)?/g, `$1/styles.css?v=${ASSET_VERSION}`);
-    finalHtml = finalHtml.replace(/((?:src|href)=["'])\/?main\.js(?:\?v=[^"'\s>]+)?/g, `$1/main.js?v=${ASSET_VERSION}`);
+    finalHtml = finalHtml.replace(/((?:src=|href=|import\()["'])\/?main\.js(?:\?v=[^"'\s>]+)?/g, `$1/main.js?v=${ASSET_VERSION}`);
     finalHtml = finalHtml.replace(/const\s+CURRENT_SW_VER\s*=\s*['"][^'"]+['"]/g, `const CURRENT_SW_VER = '${ASSET_VERSION}'`);
     finalHtml = finalHtml.replace(/\/sw\.js\?v=[^"'\s>]+/g, `/sw.js?v=${ASSET_VERSION}`);
 

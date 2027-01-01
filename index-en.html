@@ -67,8 +67,8 @@
     }
   </style>
 
-  <link rel="modulepreload" href="/main.js?v=v_20261288_02">
-  <link rel="stylesheet" href="/styles.css?v=v_20261288_02">
+  <link rel="modulepreload" href="/main.js?v=v_20270102_01">
+  <link rel="stylesheet" href="/styles.css?v=v_20270102_01">
 
   <script type="speculationrules">
   {
@@ -98,7 +98,6 @@
       "@type": "Organization",
       "@id": "https://firstmodelhub.com/#organization",
       "name": "FirstModelHub",
-      "legalName": "FirstModelHub Co., Ltd.",
       "url": "https://firstmodelhub.com/",
       "logo": {
         "@type": "ImageObject",
@@ -115,11 +114,11 @@
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "customer service",
-        "telephone": "+66926997044",
         "availableLanguage": [
           "en",
           "th"
-        ]
+        ],
+        "url": "https://line.me/ti/p/u8Bz9HsaY8"
       }
     },
     {
@@ -720,7 +719,7 @@
       </div>
 
       <div class="footer-bottom-bar">
-        <p id="footer-copyright">© 2026 FirstModelHub. All Rights Reserved.</p>
+        <p id="footer-copyright">© 2027 FirstModelHub. All Rights Reserved.</p>
         <div class="footer-legal-links">
           <a href="/privacy-policy">Privacy Policy</a>
           <a href="/about">Terms &amp; Safe Protocol</a>
@@ -955,7 +954,7 @@
           const cardsHtml = ACTIVE_PROVINCES_6.map(cp => {
             const cnt = counts[cp.key] || 0;
             return `
-              <a href="/locations" class="city-hub-card interactive-card" style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 12px 14px; text-decoration: none; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+              <a href="/location/${cp.key}" class="city-hub-card interactive-card" style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 12px 14px; text-decoration: none; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span style="font-size: 18px;">📍</span>
                   <div>
@@ -1044,7 +1043,7 @@
       }
     }
 
-    await import("/main.js?v=v_20261288_02");
+    await import("/main.js?v=v_20270102_01");
 
     patchEnglishSections();
     const displayAreaEl = document.getElementById("profiles-display-area");
@@ -1064,7 +1063,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261288_02';
+        const CURRENT_SW_VER = 'v_20270102_01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

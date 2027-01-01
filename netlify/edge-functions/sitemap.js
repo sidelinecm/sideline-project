@@ -125,12 +125,12 @@ export default async (req) => {
       { path: "/profiles", priority: "0.9", changefreq: "daily", lastmod: latestSiteDate },
       { path: "/locations", priority: "0.9", changefreq: "daily", lastmod: latestSiteDate },
       { path: "/blog", priority: "0.8", changefreq: "weekly", lastmod: latestSiteDate },
-      { path: "/blog/what-is-trong-pok", priority: "0.8", changefreq: "monthly", lastmod: "2026-11-26T00:00:00.000Z" },
-      { path: "/blog/safe-booking-anti-scam-guide", priority: "0.8", changefreq: "monthly", lastmod: "2026-11-26T00:00:00.000Z" },
-      { path: "/blog/vip-etiquette-how-to-book-companion", priority: "0.8", changefreq: "monthly", lastmod: "2026-11-26T00:00:00.000Z" },
-      { path: "/about", priority: "0.5", changefreq: "monthly", lastmod: "2026-11-01T00:00:00.000Z" },
-      { path: "/faq", priority: "0.5", changefreq: "monthly", lastmod: "2026-11-01T00:00:00.000Z" },
-      { path: "/privacy-policy", priority: "0.3", changefreq: "monthly", lastmod: "2026-11-01T00:00:00.000Z" }
+      { path: "/blog/what-is-trong-pok", priority: "0.8", changefreq: "monthly", lastmod: "2027-01-02T00:00:00.000Z" },
+      { path: "/blog/safe-booking-anti-scam-guide", priority: "0.8", changefreq: "monthly", lastmod: "2027-01-02T00:00:00.000Z" },
+      { path: "/blog/vip-etiquette-how-to-book-companion", priority: "0.8", changefreq: "monthly", lastmod: "2027-01-02T00:00:00.000Z" },
+      { path: "/about", priority: "0.5", changefreq: "monthly", lastmod: "2027-01-02T00:00:00.000Z" },
+      { path: "/faq", priority: "0.5", changefreq: "monthly", lastmod: "2027-01-02T00:00:00.000Z" },
+      { path: "/privacy-policy", priority: "0.3", changefreq: "monthly", lastmod: "2027-01-02T00:00:00.000Z" }
     ];
 
     staticPages.forEach((p) => {
@@ -145,20 +145,7 @@ export default async (req) => {
     }
     Object.keys(PROVINCE_NAME_MAP).forEach((k) => allProvKeys.add(normalizeProvKey(k)));
 
-    const SITEMAP_KEY_ZONES = new Set([
-      "phuket:patong", "phuket:rawai", "phuket:kamala", "phuket:bangtao", "phuket:chalong", "phuket:karon", "phuket:kata", "phuket:kathu", "phuket:mueang-phuket",
-      "chiangmai:nimman", "chiangmai:jedyod", "chiangmai:santitham", "chiangmai:changphueak", "chiangmai:cmu", "chiangmai:kumueang", "chiangmai:maejo", "chiangmai:payap", "chiangmai:maerim", "chiangmai:hangdong",
-      "khon-kaen:kangsadan", "khon-kaen:kku", "khon-kaen:central-khonkaen", "khon-kaen:buengkaennakhon", "khon-kaen:mueang-khonkaen", "khon-kaen:m-phak",
-      "chiangrai:baandu", "chiangrai:mfu", "chiangrai:mueang-chiangrai",
-      "udonthani:mueang-udon", "udonthani:udtown", "udonthani:nongprajak", "udonthani:central-udon",
-      "lampang:mueang-lampang",
-      "bangkok:sukhumvit", "bangkok:ratchada", "bangkok:huaikhwang", "bangkok:ladprao", "bangkok:thonglor", "bangkok:ekkamai", "bangkok:sathorn", "bangkok:silom", "bangkok:bangna", "bangkok:ramintra", "bangkok:rama9", "bangkok:ari",
-      "suratthani:mueang-surat", "suratthani:samui", "suratthani:chaweng", "suratthani:bophut",
-      "ayutthaya:mueang-ayutthaya", "ayutthaya:rojana",
-      "chonburi:pattaya", "chonburi:bangsaen", "songkhla:hatyai", "lamphun:mueang-lamphun"
-    ]);
-
-    allProvKeys.forEach((cleanKey) => {
+allProvKeys.forEach((cleanKey) => {
       if (!cleanKey || !PROVINCE_NAME_MAP[cleanKey]) return;
       const provProfiles = validProfiles.filter((m) => m._provKey === cleanKey);
       if (provProfiles.length === 0) return;

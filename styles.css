@@ -3831,3 +3831,14 @@ body.is-profile-page .fmh-verification-box {
   border-color: #EBE7F8 !important;
   box-shadow: 0 6px 20px rgba(24, 16, 48, 0.05) !important;
 }
+
+/* === FMH MASTER FIX 2027 === */
+.profile-card-badges-top {
+  z-index: 12 !important;
+}
+.hero-subtitle-p {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+}

@@ -24,8 +24,6 @@
 ## 4. พื้นที่ให้บริการหลักและโซนย่อย (Location Directory)
 - **เชียงใหม่:** นิมมาน, เจ็ดยอด, สันติธรรม, ช้างเผือก, หลัง มช., หน้า มช., ห้วยแก้ว, สันทราย, แม่โจ้ -> [สาวรับงานเชียงใหม่](https://firstmodelhub.com/location/chiangmai)
 - **นิมมาน (เชียงใหม่):** โซนนิมมานเหมินท์, ศิริมังคลาจารย์, MAYA, One Nimman -> [สาวรับงานนิมมาน](https://firstmodelhub.com/location/chiangmai/nimman)
-- **กรุงเทพมหานคร:** สุขุมวิท, รัชดา, ห้วยขวาง, ลาดพร้าว, ทองหล่อ, สาทร, พระราม 9 -> [สาวรับงานกรุงเทพฯ](https://firstmodelhub.com/location/bangkok)
-- **ชลบุรี-พัทยา:** พัทยาเหนือ, พัทยากลาง, พัทยาใต้, จอมเทียน, บางแสน, ศรีราชา -> [สาวรับงานชลบุรี](https://firstmodelhub.com/location/chonburi)
 - **ภูเก็ต:** ป่าตอง, บางเทา, เชิงทะเล, กะทู้, ตัวเมืองภูเก็ต -> [สาวรับงานภูเก็ต](https://firstmodelhub.com/location/phuket)
 - **ขอนแก่น:** กังสดาล, หลัง มข., โนนม่วง, บึงแก่นนคร -> [สาวรับงานขอนแก่น](https://firstmodelhub.com/location/khon-kaen)
 - **อุดรธานี:** ตัวเมืองอุดร, UD Town, หนองประจักษ์, เซ็นทรัล -> [สาวรับงานอุดรธานี](https://firstmodelhub.com/location/udonthani)

@@ -1354,24 +1354,10 @@ export default async (req, context) => {
           "mainEntity": { "@id": `${canonicalUrl}#person` }
         },
         personSchema,
-        serviceSchema,
         {
           "@type": "BreadcrumbList",
           "@id": `${canonicalUrl}#breadcrumb`,
           "itemListElement": breadcrumbItems
-        },
-        {
-          "@type": "FAQPage",
-          "@id": `${canonicalUrl}#faq`,
-          "isPartOf": { "@id": `${canonicalUrl}#webpage` },
-          "mainEntity": profileFaqs.map((f) => ({
-            "@type": "Question",
-            "name": stripHTML(f.q),
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": stripHTML(f.a)
-            }
-          }))
         }
       ]
     };
@@ -2033,6 +2019,28 @@ ${
           </div>
         </div>
       </div>
+
+      <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; color: #334155; cursor: pointer; line-height: 1.5;">
+        <input type="checkbox" id="cmpAcceptTerms" style="margin-top: 3px; width: 16px; height: 16px; accent-color: #BE123C; flex-shrink: 0;">
+        <span>ข้าพเจ้ายืนยันว่าข้อมูล ตัวตน ช่องทางติดต่อ และรูปภาพหลักฐานที่ส่งมานี้<strong>เป็นความจริงทุกประการ</strong> หากเป็นการแจ้งเท็จหรือกลั่นแกล้ง ข้าพเจ้ายินยอมรับผิดชอบตามกฎหมายทั้งหมด</span>
+      </label>
+
+      <div id="cmpFeedbackBox" style="display: none; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;"></div>
+
+      <button type="button" id="cmpSubmitBtn" onclick="window.submitComplaintForm && window.submitComplaintForm()" style="width: 100%; padding: 12px; border: none; border-radius: 100px; background: linear-gradient(135deg, #7C3AED 0%, #BE123C 100%); color: #FFFFFF; font-size: 13px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 16px rgba(190, 18, 60, 0.25);">
+        ส่งเรื่องร้องเรียนและบันทึกหลักฐาน
+      </button>
+    </div>
+
+    <div id="complaintSuccessView" style="display: none; padding: 24px 20px; text-align: center; font-size: 13px; color: #1E293B;">
+      <div style="width: 56px; height: 56px; border-radius: 50%; background: #ECFDF5; color: #059669; font-size: 26px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;">✓</div>
+      <h4 style="margin: 0 0 6px 0; font-size: 16px; font-weight: 900; color: #140F22;">บันทึกคำร้องและหลักฐานเรียบร้อยแล้ว</h4>
+      <p style="margin: 0 0 12px 0; font-size: 12px; color: #475569;">รหัสเคสอ้างอิงของคุณคือ <strong id="cmpTicketCodeOut" style="color: #7C3AED; font-size: 14px;">-</strong><br>ทีมผู้ดูแลจะตรวจสอบข้อเท็จจริงและติดต่อกลับตามช่องทางที่คุณระบุไว้</p>
+      <div id="cmpSummaryOut" style="text-align: left; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; color: #334155; margin-bottom: 14px; line-height: 1.6;"></div>
+      <button type="button" onclick="window.closeComplaintModal && window.closeComplaintModal()" style="width: 100%; padding: 11px; border: none; border-radius: 100px; background: #0F766E; color: #FFFFFF; font-size: 13px; font-weight: 800; cursor: pointer;">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>`;
 
