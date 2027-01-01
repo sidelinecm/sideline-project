@@ -2,6 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import {
   CONFIG,
   PROVINCE_NAME_MAP,
+  DISABLED_PROVINCE_KEYS,
+  DISABLED_ZONE_PATHS,
   normalizeProvKey,
   detectAccurateProvince,
   MASTER_ZONES,
@@ -146,7 +148,7 @@ export default async (req) => {
     Object.keys(PROVINCE_NAME_MAP).forEach((k) => allProvKeys.add(normalizeProvKey(k)));
 
 allProvKeys.forEach((cleanKey) => {
-      if (!cleanKey || !PROVINCE_NAME_MAP[cleanKey]) return;
+      if (!cleanKey || !PROVINCE_NAME_MAP[cleanKey] || DISABLED_PROVINCE_KEYS.has(cleanKey)) return;
       const provProfiles = validProfiles.filter((m) => m._provKey === cleanKey);
       if (provProfiles.length === 0) return;
       const provDate = getLatestIsoDate(provProfiles, fallbackDate);
@@ -154,8 +156,9 @@ allProvKeys.forEach((cleanKey) => {
     });
 
     Object.entries(MASTER_ZONES).forEach(([provSlug, zones]) => {
+      if (DISABLED_PROVINCE_KEYS.has(provSlug)) return;
       zones.forEach((z) => {
-        if (z.deprecated) return;
+        if (z.deprecated || DISABLED_ZONE_PATHS.has(`/location/${provSlug}/${z.slug}`)) return;
         const zoneProfiles = validProfiles.filter(
           (p) => p._provKey === provSlug && matchProfileToZone(p, z)
         );

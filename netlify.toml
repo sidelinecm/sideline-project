@@ -165,7 +165,7 @@
   path = "/"
 
 [[edge_functions]]
-  function = "ssr-province"
+  function = "domain-redirect"
   path = "/index.html"
 
 [[edge_functions]]

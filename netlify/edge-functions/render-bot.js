@@ -12,6 +12,8 @@ import {
   MASTER_ZONES,
   resolveZone,
   LEGACY_PROFILE_REDIRECTS,
+  BLOCKED_LINE_REGEX,
+  detectReviewAbuse,
   normalizeThai,
   sanitizeThaiText,
   escapeHTML,
@@ -33,6 +35,7 @@ const PROFILE_PAGE_CACHE = new Map();
 const MAX_CACHE_ENTRIES = 150;
 let GLOBAL_PROFILE_VERSION = ASSET_VERSION;
 const RAM_CACHE_TTL_MS = 60 * 1000;
+const RELATED_POOL_TTL_MS = 15 * 60 * 1000;
 let SETTINGS_CACHE = { map: null, cachedAt: 0 };
 let RELATED_POOL_CACHE = { list: null, cachedAt: 0 };
 
@@ -569,7 +572,7 @@ export default async (req, context) => {
     ])).filter(Boolean);
 
     const needSettings = isForceRefresh || !SETTINGS_CACHE.map || now - SETTINGS_CACHE.cachedAt > RAM_CACHE_TTL_MS;
-    const needRelatedPool = isForceRefresh || !RELATED_POOL_CACHE.list || now - RELATED_POOL_CACHE.cachedAt > RAM_CACHE_TTL_MS;
+    const needRelatedPool = isForceRefresh || !RELATED_POOL_CACHE.list || now - RELATED_POOL_CACHE.cachedAt > RELATED_POOL_TTL_MS;
 
     const [bySlugRes, byIdRes, settingsRes, relPoolRes] = await Promise.all([
       supabase.from("profiles").select("*").in("slug", slugLookups).order("active", { ascending: false }).limit(2),
@@ -658,7 +661,9 @@ export default async (req, context) => {
         .limit(1000)
     ]);
 
-    const ssrReviewsList = Array.isArray(reviewsListRes?.data) ? reviewsListRes.data : [];
+    const ssrReviewsList = (Array.isArray(reviewsListRes?.data) ? reviewsListRes.data : []).filter(
+      (r) => !detectReviewAbuse(`${r.comment || ""} ${r.title || ""}`, r.rating)
+    );
     const ratingPool =
       Array.isArray(reviewRatingsRes?.data) && reviewRatingsRes.data.length > 0
         ? reviewRatingsRes.data
@@ -833,7 +838,7 @@ export default async (req, context) => {
 
     const rawLineInput = (profile.line_id || profile.line || profile.lineId || profile.line_url || "").trim();
     const lineId = formatLineUrl(rawLineInput, liveAdminLine);
-    const isBlockedRawLine = /ZRDtq11|vos730x|318afxwt|6Lj8m9G|store\.line\.me/i.test(rawLineInput);
+    const isBlockedRawLine = BLOCKED_LINE_REGEX.test(rawLineInput);
     const safeLineCopyTarget = (!rawLineInput || isBlockedRawLine) ? lineId : rawLineInput;
 
     const rawAgeDigits =
@@ -1769,7 +1774,7 @@ if (!sourcePath) {
           </p>
           <div data-nosnippet style="font-size: 10.5px; color: #64748B; max-width: 580px; margin: 12px auto 0 auto; border-top: 1px solid rgba(124, 58, 237, 0.1); padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
             <span>© FirstModelHub • สื่อกลางข้อมูลเพื่อนเที่ยว ปลอดภัย จ่ายหน้างาน 100%</span>
-            <button type="button" onclick="window.openComplaintModal && window.openComplaintModal('${escapeHTML(displayName)} (ID: ${profile.id}) - ${canonicalUrl}')" style="background: none; border: none; color: #7C3AED; font-size: 10.5px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">
+            <button type="button" data-complaint-target="${escapeHTML(`${displayName} (ID: ${profile.id}) - ${canonicalUrl}`)}" onclick="window.openComplaintModal && window.openComplaintModal(this.getAttribute('data-complaint-target'))" style="background: none; border: none; color: #7C3AED; font-size: 10.5px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">
               แจ้งปัญหาเกี่ยวกับโปรไฟล์นี้
             </button>
           </div>

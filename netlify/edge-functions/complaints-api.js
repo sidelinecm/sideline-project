@@ -36,6 +36,10 @@ function checkRateLimit(key, maxHits, windowMs) {
     for (const [k, v] of RATE_LIMIT_MAP.entries()) {
       if (now > v.resetAt) RATE_LIMIT_MAP.delete(k);
     }
+    if (RATE_LIMIT_MAP.size >= MAX_RATE_ENTRIES) {
+      const oldestKey = RATE_LIMIT_MAP.keys().next().value;
+      if (oldestKey) RATE_LIMIT_MAP.delete(oldestKey);
+    }
   }
   const entry = RATE_LIMIT_MAP.get(key);
   if (!entry || now > entry.resetAt) {
@@ -111,7 +115,7 @@ export default async (req) => {
   const rawUrls = Array.isArray(body.evidence_urls) ? body.evidence_urls : [];
   const evidenceUrls = rawUrls
     .map((u) => String(u || "").trim())
-    .filter((u) => /^https:\/\/[a-z0-9.-]+\//i.test(u) && u.length <= 500)
+    .filter((u) => /^https:\/\/res\.cloudinary\.com\/tqfmkiye\/image\/upload\//i.test(u) && u.length <= 500)
     .slice(0, 4);
 
   if (category.length < 2) {

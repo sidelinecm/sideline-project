@@ -52,6 +52,33 @@ export const BRAND_CONFIG = {
   SOCIAL_LINKS: CONFIG.SOCIAL_LINKS
 };
 
+export const BLOCKED_LINE_REGEX =
+  /ZRDtq11|vos730x|318afxwt|6Lj8m9G|rfVWHHN|c5BT0CA|sq2dBVx|tAvKT9Q|w2bWVLZ|p3e59fAb|w4AyxFu|132eodda|698yacfm|221ktbsk|store\.line\.me/i;
+
+export const DISABLED_PROVINCE_KEYS = new Set(["bangkok"]);
+
+export const DISABLED_ZONE_PATHS = new Set([
+  "/location/ayutthaya/mueang-ayutthaya",
+  "/location/lamphun/mueang-lamphun"
+]);
+
+export const PROVINCE_EN_MAP = {
+  chiangmai: "Chiang Mai",
+  chiangrai: "Chiang Rai",
+  lampang: "Lampang",
+  lamphun: "Lamphun",
+  phitsanulok: "Phitsanulok",
+  bangkok: "Bangkok",
+  chonburi: "Chonburi",
+  "khon-kaen": "Khon Kaen",
+  phuket: "Phuket",
+  udonthani: "Udon Thani",
+  ayutthaya: "Ayutthaya",
+  korat: "Nakhon Ratchasima",
+  songkhla: "Hat Yai",
+  suratthani: "Surat Thani"
+};
+
 export const CONTENT_SECURITY_POLICY =
   "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; " +
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://esm.sh https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.clarity.ms https://www.googletagmanager.com https://www.google-analytics.com; " +
@@ -207,8 +234,8 @@ export const MASTER_ZONES = {
     { slug: "payap", thai: "พายัพ", match: ["พายัพ"] },
 
     // โซนรอบนอกที่มีคนค้นใน Google (เปิดไว้รองรับเมื่อมีน้องลงครบ 2+ คน)
-    { slug: "centralfest", deprecated: true, thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"], legacySlugs: ["centralfestival"], deprecated: true },
-    { slug: "airport-cnx", deprecated: true, thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"], deprecated: true },
+    { slug: "centralfest", thai: "เซ็นทรัลเฟส", match: ["เซ็นทรัลเฟส", "เซ็นทรัลเฟสติวัล", "ศาลเด็ก"], legacySlugs: ["centralfestival"], deprecated: true },
+    { slug: "airport-cnx", thai: "สนามบินเชียงใหม่", match: ["สนามบิน", "แอร์พอร์ต", "มหิดล"], legacySlugs: ["cnx-airport"], deprecated: true },
     { slug: "maerim", thai: "แม่ริม", match: ["แม่ริม"], legacySlugs: ["mae-rim"] },
     { slug: "hangdong", thai: "หางดง", match: ["หางดง", "กาดฝรั่ง"], legacySlugs: ["hang-dong"] },
     { slug: "sankamphaeng", thai: "สันกำแพง", match: ["สันกำแพง"] },
@@ -245,11 +272,11 @@ export const MASTER_ZONES = {
     { slug: "patong", thai: "ป่าตอง", match: ["ป่าตอง", "บางลา"] },
     { slug: "rawai", thai: "ราไวย์", match: ["ราไวย์"] },
     { slug: "kamala", thai: "กมลา", match: ["กมลา"] },
-    { slug: "bangtao", deprecated: true, redirectTo: "mueang-phuket", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"], deprecated: true, redirectTo: "mueang-phuket" },
+    { slug: "bangtao", thai: "บางเทา", match: ["บางเทา", "ลากูน่า"], legacySlugs: ["bang-tao"], deprecated: true },
     { slug: "chalong", thai: "ฉลอง", match: ["ฉลอง"] },
     { slug: "karon", thai: "กะรน", match: ["กะรน"] },
     { slug: "kata", thai: "กะตะ", match: ["กะตะ"] },
-    { slug: "kathu", deprecated: true, redirectTo: "mueang-phuket", thai: "กะทู้", match: ["กะทู้"], deprecated: true, redirectTo: "mueang-phuket" },
+    { slug: "kathu", thai: "กะทู้", match: ["กะทู้"], deprecated: true },
 
     // โซนรอง -> รวมเข้าโซนใกล้เคียง
     { slug: "cherngtalay", thai: "เชิงทะเล", match: ["เชิงทะเล"], legacySlugs: ["choeng-thale"], deprecated: true, redirectTo: "mueang-phuket" },
@@ -393,9 +420,9 @@ export const LEGACY_PROFILE_REDIRECTS = {
   "แอมมี่-เชียงใหม่": "/sideline/ammie-127",
   "ammie-chiangmai": "/sideline/ammie-127",
   "น้องammie-ไซด์ไลน์เชียงใหม่": "/sideline/ammie-127",
-  "ข้าวปุ้น-เชียงใหม่": "/sideline/khawpun-126",
-  "พบกับ-ข้าวปุ้น": "/sideline/khawpun-126",
-  "ข้าวปุ้น-รับงานเอง": "/sideline/khawpun-126",
+  "ข้าวปุ้น-เชียงใหม่": "/location/chiangmai",
+  "พบกับ-ข้าวปุ้น": "/location/chiangmai",
+  "ข้าวปุ้น-รับงานเอง": "/location/chiangmai",
   "ใบข้าว-ในลูก": "/sideline/model-48",
   "ใบข้าว-ในเมือง": "/sideline/model-48",
   "โอลีฟ-ตัวเมืองอุดร": "/sideline/model-43",
@@ -681,7 +708,7 @@ export function formatLineUrl(rawInput, fallbackAdminLine = CONFIG.DEFAULT_LINE_
   if (!trimmed || ["-", "null", "undefined", "ไม่ระบุ"].includes(trimmed.toLowerCase())) {
     return safeFallback;
   }
-  if (/ZRDtq11|vos730x|318afxwt|6Lj8m9G|rfVWHHN|c5BT0CA|sq2dBVx|tAvKT9Q|w2bWVLZ|p3e59fAb|w4AyxFu|132eodda|698yacfm|221ktbsk|store\.line\.me/i.test(trimmed)) {
+  if (BLOCKED_LINE_REGEX.test(trimmed)) {
     return safeFallback;
   }
 

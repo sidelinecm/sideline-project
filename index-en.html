@@ -67,8 +67,8 @@
     }
   </style>
 
-  <link rel="modulepreload" href="/main.js?v=v_20270102_01">
-  <link rel="stylesheet" href="/styles.css?v=v_20270102_01">
+  <link rel="modulepreload" href="/main.js?v=v_20261231_clean01">
+  <link rel="stylesheet" href="/styles.css?v=v_20261231_clean01">
 
   <script type="speculationrules">
   {
@@ -602,6 +602,22 @@
             </select>
           </div>
           <div class="search-control">
+            <select id="search-budget" name="budget" class="search-select-field" aria-label="Budget Range">
+              <option value="">💰 All Budgets</option>
+              <option value="low">Up to 1,500 THB</option>
+              <option value="mid">1,600 – 2,500 THB</option>
+              <option value="vip">2,500+ THB (VIP)</option>
+            </select>
+          </div>
+          <div class="search-control">
+            <select id="search-place" name="place" class="search-select-field" aria-label="Location Type & Verification">
+              <option value="">🏠 Location &amp; Verification (All)</option>
+              <option value="verified">✓ Verified / Reviewed Only</option>
+              <option value="incall">🛏️ Private Room (Incall)</option>
+              <option value="outcall">🚗 Hotel / Condo Outcall</option>
+            </select>
+          </div>
+          <div class="search-control">
             <select id="search-availability" name="availability" class="search-select-field" aria-label="Select Availability">
               <option value="">✅ Availability (All)</option>
               <option value="รับงาน">🟢 Available Today</option>
@@ -902,11 +918,9 @@
     }
 
     const hasSSRProfiles = Array.isArray(window.profilesData) && window.profilesData.length > 0;
-    const ssrWasPartial = hasSSRProfiles && window.totalProfilesCount && window.profilesData.length < window.totalProfilesCount;
-
     window.provincesData = ACTIVE_PROVINCES_6.map(p => ({ key: p.key, nameThai: p.nameThai }));
 
-    if (!hasSSRProfiles || ssrWasPartial) {
+    if (!hasSSRProfiles) {
       try {
         const allValid = await fetchAllActiveProfiles();
         if (allValid.length > 0) {
@@ -916,9 +930,6 @@
       } catch (err) {
         console.warn("EN Bootstrap fetch error:", err);
       }
-    } else {
-      window.profilesData = filterValidRows(window.profilesData);
-      window.totalProfilesCount = window.profilesData.length;
     }
 
     function getCountsByProvince() {
@@ -1043,7 +1054,7 @@
       }
     }
 
-    await import("/main.js?v=v_20270102_01");
+    await import("/main.js?v=v_20261231_clean01");
 
     patchEnglishSections();
     const displayAreaEl = document.getElementById("profiles-display-area");
@@ -1063,7 +1074,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20270102_01';
+        const CURRENT_SW_VER = 'v_20261231_clean01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

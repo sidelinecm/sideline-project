@@ -2093,7 +2093,7 @@ body.is-profile-page .floating-app-dock,
     height: 36px !important;
     padding: 0 12px !important;
     border-radius: 100px !important;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    background: linear-gradient(135deg, #0F766E 0%, #047857 100%) !important;
     color: #ffffff !important;
     text-decoration: none !important;
     flex-shrink: 0 !important;
@@ -2696,7 +2696,7 @@ i.fab, i.far, i.fas {
 /* ปุ่ม LINE สีเขียวมรกตอัญมณีแบบพรีเมียม */
 .lightbox-line-cta,
 .fmh-btn-line-cta {
-  background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+  background: linear-gradient(135deg, #0F766E 0%, #047857 100%) !important;
   box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3) !important;
   border: none !important;
 }
@@ -3350,9 +3350,9 @@ body.fmh-app-page.is-profile-page {
 
 /* 2. Header & โลโก้ + แก้ปุ่มค้นหาสี่เหลี่ยมขอบดำ */
 #page-header {
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-bottom: 1px solid #EBE7F8 !important;
   box-shadow: 0 4px 20px rgba(24, 16, 48, 0.04) !important;
   height: 56px !important;
@@ -3617,9 +3617,9 @@ body.fmh-app-page.is-profile-page {
   .floating-app-dock,
   nav.floating-app-dock {
     height: 56px !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: 1px solid #E5E1F5 !important;
     box-shadow: 0 10px 30px rgba(24, 16, 48, 0.14) !important;
     padding: 0 8px 0 10px !important;
@@ -3635,7 +3635,7 @@ body.fmh-app-page.is-profile-page {
   }
 
   nav.floating-app-dock .dock-btn-line {
-    background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+    background: linear-gradient(135deg, #0F766E 0%, #047857 100%) !important;
     height: 40px !important;
     padding: 0 15px !important;
     box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28) !important;
@@ -3842,3 +3842,5 @@ body.is-profile-page .fmh-verification-box {
   -webkit-box-orient: initial !important;
   overflow: visible !important;
 }
+
+.fa-calendar-check { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zM329 305c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-95 95-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L329 305z'/%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zM329 305c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-95 95-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L329 305z'/%3E%3C/svg%3E"); }

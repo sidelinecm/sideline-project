@@ -7,6 +7,9 @@ import {
   buildHtmlHeaders,
   buildApiHeaders,
   PROVINCE_NAME_MAP,
+  PROVINCE_EN_MAP,
+  DISABLED_PROVINCE_KEYS,
+  DISABLED_ZONE_PATHS,
   normalizeProvKey,
   detectAccurateProvince,
   MASTER_ZONES,
@@ -940,8 +943,10 @@ function generateNaturalAlt(cleanName, provinceName, loc) {
   return `น้อง${cleanName}${zoneText}${provSuffix} - FirstModelHub`;
 }
 
-const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชียงใหม่", currentZone = "") => {
-  const cleanName = escapeHTML(normalizeThai((p.name || "ไม่ระบุชื่อ").trim().replace(/^(น้อง\s?)+/gi, "")));
+const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชียงใหม่", currentZone = "", isEn = false) => {
+  const rawNameEnClean = normalizeThai((p.name || "Model").trim().replace(/^(น้อง\s?)+/gi, ""));
+  const cleanName = escapeHTML(rawNameEnClean);
+  const displayCardTitle = isEn ? cleanName : `น้อง${cleanName}`;
 
   const JUNK_LOCS = ["ใกล้เคียง", "พื้นที่ใกล้เคียง", "และใกล้เคียง", "ในพื้นที่ใกล้เคียง"];
   const rawLoc = sanitizeThaiText(p.location || "").replace(/[\r\n\t]+/g, " ").trim();
@@ -970,8 +975,9 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
       : extraList.length > 1
         ? ` (+อีก ${extraList.length} จังหวัด)`
         : "";
-  const baseLoc = currentZone ? currentZone : firstPart || provinceName;
-  const displayLoc = `${baseLoc}${extraProvText}`;
+  const enProvLabel = PROVINCE_EN_MAP[p.provinceKey] || provinceName;
+  const baseLoc = isEn ? (currentZone || enProvLabel) : (currentZone ? currentZone : firstPart || provinceName);
+  const displayLoc = isEn ? baseLoc : `${baseLoc}${extraProvText}`;
   const loc = escapeHTML(displayLoc);
   const locTitle = extraList.length > 0 ? `${baseLoc} (${extraList.join(", ")})` : baseLoc;
   
@@ -980,12 +986,12 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some((s) =>
     (p.availability || "").toLowerCase().includes(s)
   );
-  const availStatus = escapeHTML(p.availability || (isAvail ? "รับงาน" : "สอบถามคิว"));
+  const availStatus = escapeHTML(isEn ? (isAvail ? "Available" : "Inquire") : (p.availability || (isAvail ? "รับงาน" : "สอบถามคิว")));
   const rawAgeDigits =
     p.age && !["-", "0", "ไม่ระบุ"].includes(String(p.age).trim()) ? String(p.age).replace(/\D/g, "") : "";
   const parsedAgeNum = parseInt(rawAgeDigits, 10);
   const cleanAgeDigits = !isNaN(parsedAgeNum) && parsedAgeNum >= 20 && parsedAgeNum <= 65 ? String(parsedAgeNum) : "";
-  const ageStr = cleanAgeDigits ? `${escapeHTML(cleanAgeDigits)} ปี` : "20+ ปี";
+  const ageStr = cleanAgeDigits ? (isEn ? `${escapeHTML(cleanAgeDigits)} yrs` : `${escapeHTML(cleanAgeDigits)} ปี`) : (isEn ? "20+ yrs" : "20+ ปี");
   const statusClass = isAvail ? "status-online" : "status-busy";
   const luxuryPrice = formatLuxuryRate(p.rate);
 
@@ -1010,20 +1016,15 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
     .map((t) => sanitizeThaiText(String(t).replace(/^#+/, "").trim()))
     .filter((t) => t && !t.includes("รับงาน") && !t.includes("ไซด์ไลน์") && t.length <= 16);
 
+  const enTagMap = { "ตรงปก": "Verified", "น่ารัก": "Cute", "ผิวขาว": "Fair", "ตัวเล็ก": "Petite", "ฟิวแฟน": "GFE", "เอาใจเก่ง": "Caring", "คุยสนุก": "Friendly", "สายฝอ": "Exotic", "อวบ": "Curvy", "เอ็นเตอร์เทน": "EN VIP", "ไม่เร่งรีบ": "Relaxed" };
+  const displayTags = isEn ? cleanTags.map((t) => enTagMap[t] || t) : cleanTags;
   const vibeTagsHtml =
-    cleanTags.length > 0
-      ? cleanTags
+    displayTags.length > 0
+      ? displayTags
           .slice(0, 2)
           .map((t) => `<span class="card-vibe-pill">#${escapeHTML(t)}</span>`)
           .join("")
-      : `<span class="card-vibe-pill">#ฟิวแฟน</span>`;
-
-  const isFiwFan =
-    Array.isArray(rawTags) &&
-    rawTags.some((t) => {
-      const cleanTag = String(t).replace(/^#/, "").trim().toLowerCase();
-      return cleanTag === "ฟิวแฟน" || cleanTag === "gfe" || cleanTag.includes("ฟิวแฟน");
-    });
+      : `<span class="card-vibe-pill">${isEn ? "#GFE" : "#ฟิวแฟน"}</span>`;
 
   const isFeaturedModel = p.isfeatured === true || p.is_featured === true;
   const isVerifiedModel = p.verified === true || p.isVerified === true || p.is_verified === true;
@@ -1033,7 +1034,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
 
   let rightBadgeHtml = "";
   if (isFeaturedModel || rawLikes >= 25 || cardRevCount >= 2) {
-    rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> แนะนำ</span>`;
+    rightBadgeHtml = `<span class="badge-hot-tag"><span aria-hidden="true">🔥</span> ${isEn ? "Top" : "แนะนำ"}</span>`;
   }
 
   let socialBadgeOutput = "";
@@ -1042,11 +1043,10 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
   } else if (rawLikes >= 10) {
     socialBadgeOutput = `<span class="social-badge-likes"><i class="fas fa-heart" aria-hidden="true"></i><span>${rawLikes}</span></span>`;
   } else if (isVerifiedModel) {
-    socialBadgeOutput = `<span class="badge-verified-mini">✓ ยืนยัน</span>`;
+    socialBadgeOutput = `<span class="badge-verified-mini">${isEn ? "✓ Verified" : "✓ ยืนยัน"}</span>`;
   }
 
-
-  const altText = generateNaturalAlt(cleanName, provinceName, baseLoc);
+  const altText = isEn ? `${cleanName} - ${enProvLabel} Companion | FirstModelHub` : generateNaturalAlt(cleanName, provinceName, baseLoc);
 
   return `
     <div class="profile-card-new-container">
@@ -1068,7 +1068,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
           </div>
           <div class="badges-right">${rightBadgeHtml}</div>
         </div>
-        <a href="${profileUrl}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"><span data-nosnippet style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">ดูโปรไฟล์น้อง${cleanName}</span></a>
+        <a href="${profileUrl}" class="card-link" aria-label="${isEn ? `View profile of ${cleanName}` : `ดูโปรไฟล์น้อง${cleanName}`}"><span data-nosnippet style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">${isEn ? `View profile of ${cleanName}` : `ดูโปรไฟล์น้อง${cleanName}`}</span></a>
 
         <div class="profile-card-info-content">
           <div class="profile-card-tags-row" data-nosnippet>${vibeTagsHtml}</div>
@@ -1077,7 +1077,7 @@ const renderCardHtml = (p, isPriorityLCP = false, provinceName = "เชีย�
           </div>
 
           <div class="profile-card-title-row">
-            <strong class="profile-card-name">น้อง${cleanName}</strong>
+            <strong class="profile-card-name">${displayCardTitle}</strong>
             <span class="profile-card-age-tag" data-nosnippet>${ageStr}</span>
           </div>
           <div class="profile-card-bottom-row">
@@ -1146,7 +1146,7 @@ export default async (req, context) => {
         korat: "korat", songkhla: "songkhla", phitsanulok: "phitsanulok"
       };
       if (provQueryMap[provQuery]) {
-        return cleanRedirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 308);
+        return cleanRedirect(`${redirectOrigin}/location/${provQueryMap[provQuery]}`, 301);
       }
       const pageParam = url.searchParams.get("page"); 
       if (pageParam !== null && /^0*1$/.test(pageParam.trim())) { 
@@ -1263,7 +1263,9 @@ export default async (req, context) => {
       const dest = normP ? `/location/${encodeURIComponent(normP)}` : `/profiles`;
       return cleanRedirect(`${redirectOrigin}${dest}`, 301);
     }
-    if (decodedPath.startsWith("/location/bangkok") || decodedPath.startsWith("/location/ayutthaya/mueang-ayutthaya") || decodedPath.startsWith("/location/lamphun/mueang-lamphun")) {
+    const chkSegs = decodedPath.split("/").filter(Boolean);
+    const chkProv = chkSegs[0] === "location" && chkSegs[1] ? normalizeProvKey(chkSegs[1]) : "";
+    if ((chkProv && DISABLED_PROVINCE_KEYS.has(chkProv)) || DISABLED_ZONE_PATHS.has(decodedPath)) {
       return cleanRedirect(`${redirectOrigin}/locations`, 301);
     }
 
@@ -1437,8 +1439,9 @@ export default async (req, context) => {
     const pageQuery = cleanPath === "/profiles" ? (url.searchParams.get("page") || "") : "";
     const cacheKey = `GET:${decodedPath}${pageQuery ? `?page=${pageQuery}` : ""}`;
 
+    const todayBkkKey = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
     const cachedPage = PAGE_CACHE.get(cacheKey);
-    const isRamExpired = cachedPage && (Date.now() - (cachedPage.cachedAt || 0) > RAM_CACHE_TTL_MS);
+    const isRamExpired = cachedPage && (Date.now() - (cachedPage.cachedAt || 0) > RAM_CACHE_TTL_MS || cachedPage.dateKey !== todayBkkKey);
     if (!isForceRefresh && cachedPage && !isRamExpired && cachedPage.version === GLOBAL_VERSION) {
       cachedPage.lastAccessed = Date.now();
       PAGE_CACHE.delete(cacheKey);
@@ -1679,24 +1682,28 @@ export default async (req, context) => {
       hotSwiperCardsHtml = hotProfiles
         .map((p, i) => {
           const cleanName = escapeHTML(normalizeThai((p.name || "น้อง").trim().replace(/^(น้อง\s?)+/gi, "")));
-          const pProvName = isNational ? PROVINCE_SEO_DATA[p.provinceKey]?.name || currentProvName : currentProvName;
+          const pProvName = isEnglishHome
+            ? (PROVINCE_EN_MAP[p.provinceKey] || "Thailand")
+            : (isNational ? PROVINCE_SEO_DATA[p.provinceKey]?.name || currentProvName : currentProvName);
           let rawLocText = sanitizeThaiText(p.location || "").replace(/^(โซน|ย่าน)\s*/gi, "").trim();
           if (/^(ในตัวเมือง|ตัวเมือง|ในเมือง)$/.test(rawLocText)) rawLocText = `ในเมือง${pProvName}`;
-          const loc = escapeHTML(rawLocText || pProvName);
+          const loc = escapeHTML(isEnglishHome ? pProvName : (rawLocText || pProvName));
           const slug = encodeURIComponent(getCanonicalProfileSlug(p));
           const img = optimizeImg(getProfileMainImage(p) || "", 300);
-          const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some((s) =>
-            (p.availability || "").toLowerCase().includes(s)
+          const isAvail = !["ติดจอง", "not_available", "ไม่ว่าง", "พัก", "หยุด", "สอบถามคิว", "สอบถาม"].some((st) =>
+            (p.availability || "").toLowerCase().includes(st)
           );
+          const vipTitle = isEnglishHome ? cleanName : `น้อง${cleanName}`;
+          const vipStatusText = isEnglishHome ? (isAvail ? "Available" : "Inquire") : (isAvail ? "รับงาน" : "สอบถาม");
           return `
           <div class="vip-card-item ${i === 0 ? "active-glow" : ""}" data-profile-id="${p.id}" data-profile-slug="${slug}">
-            <span class="vip-status-chip"><span aria-hidden="true">${isAvail ? "🟢" : "🟡"}</span> ${isAvail ? "รับงาน" : "สอบถาม"}</span>
+            <span class="vip-status-chip"><span aria-hidden="true">${isAvail ? "🟢" : "🟡"}</span> ${vipStatusText}</span>
             <span class="hot-rank-badge">#${i + 1} HOT</span>
-         <img src="${img}" alt="น้อง${cleanName} (${escapeHTML(pProvName)})" width="175" height="245" loading="${i < 2 ? "eager" : "lazy"}" fetchpriority="${i === 0 ? "high" : i === 1 ? "auto" : "low"}" decoding="async" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='https://firstmodelhub.com/images/firstmodelhub.webp';">
+         <img src="${img}" alt="${vipTitle} (${escapeHTML(pProvName)})" width="175" height="245" loading="${i < 2 ? "eager" : "lazy"}" fetchpriority="${i === 0 ? "high" : i === 1 ? "auto" : "low"}" decoding="async" onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='https://firstmodelhub.com/images/firstmodelhub.webp';">
             <div class="vip-card-overlay"></div>
-            <a href="/sideline/${slug}" class="card-link" aria-label="ดูโปรไฟล์น้อง${cleanName}"></a>
+            <a href="/sideline/${slug}" class="card-link" aria-label="${isEnglishHome ? `View profile of ${cleanName}` : `ดูโปรไฟล์น้อง${cleanName}`}"></a>
             <div class="vip-card-info">
-              <strong class="vip-name" style="margin: 0; font-size: 14px; font-weight: 900; display: block;">น้อง${cleanName}</strong>
+              <strong class="vip-name" style="margin: 0; font-size: 14px; font-weight: 900; display: block;">${vipTitle}</strong>
               <div class="vip-location">${loc}</div>
             </div>
           </div>
@@ -1730,8 +1737,8 @@ export default async (req, context) => {
       featuredProfiles.forEach((fp) => featuredIdSet.add(String(fp.id)));
       featuredCardsHtml = featuredProfiles
         .map((p) => {
-          const pName = PROVINCE_SEO_DATA[p.provinceKey]?.name || "ทั่วไทย";
-          return renderCardHtml(p, false, pName);
+          const pName = isEnglishHome ? (PROVINCE_EN_MAP[p.provinceKey] || "Thailand") : (PROVINCE_SEO_DATA[p.provinceKey]?.name || "ทั่วไทย");
+          return renderCardHtml(p, false, pName, "", isEnglishHome);
         })
         .join("");
     }
@@ -1812,8 +1819,9 @@ const nationalFeedProfiles = isNational
       const t = new Date(p.updated_at || p.created_at || 0).getTime();
       return t > 0 && t > latest ? t : latest;
     }, 0);
-    const latestActualIso = latestUpdateMillis > 0 ? new Date(latestUpdateMillis).toISOString() : new Date().toISOString();
-    const realProvinceTimeText = latestUpdateMillis > 0 ? getRealTimeAgo(latestUpdateMillis) : "วันนี้";
+    const clampedLatestMillis = latestUpdateMillis > 0 ? Math.min(Date.now(), latestUpdateMillis) : 0;
+    const latestActualIso = clampedLatestMillis > 0 ? new Date(clampedLatestMillis).toISOString() : new Date().toISOString();
+    const realProvinceTimeText = clampedLatestMillis > 0 ? getRealTimeAgo(clampedLatestMillis) : "วันนี้";
     const dailyFreshnessDate = formatActualDateText(new Date().toISOString());
 
     let metaTitle = "";
@@ -1822,7 +1830,7 @@ const nationalFeedProfiles = isNational
 
     if (isEnglishHome) {
       metaTitle = `Verified Companions & Private Dates in Thailand | ${CONFIG.BRAND_NAME}`;
-      ssrH1Html = `<span class="h1-line-1">Verified Companions <span class="t-chunk">Thailand</span></span>`;
+      ssrH1Html = `<span class="h1-line-1">Verified Companions <span class="t-chunk">Thailand</span></span>\n                   <span class="h1-line-2">100% Real Photos • Pay on Arrival, Zero Deposit</span>`;
     } else if (isProfilesDirectory) {
       const pageSuffix = pageNumForProfiles > 1 ? ` (หน้า ${pageNumForProfiles})` : "";
       metaTitle = `รวมโปรไฟล์สาวรับงาน ไซด์ไลน์ อัปเดตล่าสุด${pageSuffix}`;
@@ -1988,19 +1996,22 @@ const nationalFeedProfiles = isNational
       schemaGraph.push({
         "@type": "ItemList",
         "@id": `${canonicalUrl}#itemlist`,
-        "name": isNational
-          ? "รายชื่อสาวรับงานและไซด์ไลน์ทั้งหมดทั่วไทย"
-          : `รายชื่อสาวรับงานและไซด์ไลน์ ${provinceNameThai}${zoneSlug ? ` โซน${zoneSlug}` : ""}`,
+        "name": isEnglishHome
+          ? "Verified Companions Directory in Thailand"
+          : isNational
+            ? "รายชื่อสาวรับงานและไซด์ไลน์ทั้งหมดทั่วไทย"
+            : `รายชื่อสาวรับงานและไซด์ไลน์ ${provinceNameThai}${zoneSlug ? ` โซน${zoneSlug}` : ""}`,
         "numberOfItems": schemaVisibleList.length,
         "itemListElement": schemaVisibleList.map((p, idx) => {
           const pSlug = getCanonicalProfileSlug(p);
           const pImg = optimizeImg(getProfileMainImage(p) || "", 600);
+          const rawItemN = normalizeThai((p.name || "Model").trim().replace(/^(น้อง\s?)+/gi, ""));
           return {
             "@type": "ListItem",
             "position": idx + 1,
             "item": {
               "@type": "Person",
-              "name": `น้อง${normalizeThai((p.name || "สาวสวย").trim().replace(/^(น้อง\s?)+/gi, ""))}`,
+              "name": isEnglishHome ? rawItemN : `น้อง${rawItemN}`,
               "image": pImg,
               "url": `https://firstmodelhub.com/sideline/${encodeURIComponent(pSlug)}`
             }
@@ -2636,6 +2647,7 @@ const nationalFeedProfiles = isNational
           <span>✨ ทั้งหมดใน${escapeHTML(provinceNameThai)}</span>
           <span class="badge-count">${baseProvProfiles.length}</span>
         </a>
+        <button class="filter-pill-tab" type="button" data-tag="__saved__">♥ ที่บันทึกไว้ (<span id="saved-count-pill">0</span>)</button>
       `;
       pills += activeZonesForPills
         .map((z) => {
@@ -2664,7 +2676,7 @@ const nationalFeedProfiles = isNational
         .join("\n      ");
 
       finalHtml = finalHtml.replace(
-        /(<button class="filter-pill-tab active"[^>]*>[\s\S]*?<\/button>)[\s\S]*?(<button class="filter-pill-tab"[^>]*data-tag="ฟิวแฟน")/i,
+        /(<button class="filter-pill-tab"[^>]*data-tag="__saved__"[^>]*>[\s\S]*?<\/button>)[\s\S]*?(<button class="filter-pill-tab"[^>]*data-tag="ฟิวแฟน")/i,
         `$1\n      ${liveProvLinks}\n      $2`
       );
     }
@@ -2682,10 +2694,12 @@ const nationalFeedProfiles = isNational
         ? `<p class="hero-subtitle-p">รวม ${totalCount} โปรไฟล์สาวรับงาน ไซด์ไลน์ฟิวแฟนที่สแตนด์บายใน${escapeHTML(zoneHeroPhrase)}${escapeHTML(zoneHeroProvSuffix)} รูปจริงตรงปก 100% เช็กเรทและคิวว่างจ่ายหน้างาน ไม่มีมัดจำ</p>`
         : `<p class="hero-subtitle-p">รวม ${totalCount} โปรไฟล์ใน${escapeHTML(provinceNameThai)} เลือกกรองตามโซนที่สะดวก พร้อมรายละเอียดชัดเจนและชำระเงินหน้างานเมื่อพบตัวจริง</p>`;
 
-    finalHtml = finalHtml.replace(
-      /<div class="hero-description-inset">[\s\S]*?<\/div>/i,
-      `<div class="hero-description-inset">${dynamicHeroDesc}</div>`
-    );
+    if (!isEnglishHome) {
+      finalHtml = finalHtml.replace(
+        /<div class="hero-description-inset">[\s\S]*?<\/div>/i,
+        `<div class="hero-description-inset">${dynamicHeroDesc}</div>`
+      );
+    }
     if (isNational) {
       finalHtml = finalHtml.replace(/<section id="map-section"[\s\S]*?<\/section>/i, "");
     }
@@ -2797,14 +2811,16 @@ const nationalFeedProfiles = isNational
         /<div id="vip-swiper-container"[^>]*>[\s\S]*?<\/div>/i,
         () => `<div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ">${hotSwiperCardsHtml}</div>`
       );
-      const hotTitle = "แนะนำยอดนิยม";
-      const hotPill = isNational ? "ฟิวแฟน" : zoneSlug ? `${escapeHTML(zoneSlug)}` : `${escapeHTML(provinceNameThai)}`;
+      if (!isEnglishHome) {
+        const hotTitle = "แนะนำยอดนิยม";
+        const hotPill = isNational ? "ฟิวแฟน" : zoneSlug ? `${escapeHTML(zoneSlug)}` : `${escapeHTML(provinceNameThai)}`;
 
-      finalHtml = finalHtml.replace(
-        /<h2 id="hot-profiles-heading"[^>]*>[\s\S]*?<\/h2>/i,
-        `<h2 id="hot-profiles-heading" class="hot-main-title">${hotTitle}</h2>`
-      );
-      finalHtml = finalHtml.replace(/<span class="hot-monthly-pill">[\s\S]*?<\/span>/i, `<span class="hot-monthly-pill">${hotPill}</span>`);
+        finalHtml = finalHtml.replace(
+          /<h2 id="hot-profiles-heading"[^>]*>[\s\S]*?<\/h2>/i,
+          `<h2 id="hot-profiles-heading" class="hot-main-title">${hotTitle}</h2>`
+        );
+        finalHtml = finalHtml.replace(/<span class="hot-monthly-pill">[\s\S]*?<\/span>/i, `<span class="hot-monthly-pill">${hotPill}</span>`);
+      }
     } else {
       finalHtml = finalHtml.replace(/<section id="hot-profiles-section"[\s\S]*?<\/section>/i, "");
     }
@@ -2881,42 +2897,45 @@ const nationalFeedProfiles = isNational
     if (isNational) {
       const feedCardsHtml = actualVisibleProfiles
         .map((p, i) => {
-          const pName = PROVINCE_SEO_DATA[p.provinceKey]?.name || "ทั่วไทย";
-          return renderCardHtml(p, !hotSwiperCardsHtml && !featuredCardsHtml && i === 0, pName);
+          const pName = isEnglishHome ? (PROVINCE_EN_MAP[p.provinceKey] || "Thailand") : (PROVINCE_SEO_DATA[p.provinceKey]?.name || "ทั่วไทย");
+          return renderCardHtml(p, !hotSwiperCardsHtml && !featuredCardsHtml && i === 0, pName, "", isEnglishHome);
         })
         .join("");
 
       const popularProvinces = [
-        { key: "chiangmai", name: "เชียงใหม่", tag: "ภาคเหนือ" },
-        { key: "khon-kaen", name: "ขอนแก่น", tag: "ภาคอีสาน" },
-        { key: "phuket", name: "ภูเก็ต", tag: "ภาคใต้" },
-        { key: "udonthani", name: "อุดรธานี", tag: "ภาคอีสาน" },
-        { key: "chiangrai", name: "เชียงราย", tag: "ภาคเหนือ" },
-        { key: "lampang", name: "ลำปาง", tag: "ภาคเหนือ" },
-        { key: "bangkok", name: "กรุงเทพฯ", tag: "ภาคกลาง" },
-        { key: "chonburi", name: "ชลบุรี-พัทยา", tag: "ภาคตะวันออก" },
-        { key: "korat", name: "นครราชสีมา", tag: "ภาคอีสาน" },
-        { key: "songkhla", name: "สงขลา-หาดใหญ่", tag: "ภาคใต้" },
-        { key: "suratthani", name: "สุราษฎร์-สมุย", tag: "ภาคใต้" },
-        { key: "ayutthaya", name: "อยุธยา", tag: "ภาคกลาง" },
-        { key: "lamphun", name: "ลำพูน", tag: "ภาคเหนือ" },
-        { key: "phitsanulok", name: "พิษณุโลก", tag: "ภาคเหนือ" }
+        { key: "chiangmai", name: "เชียงใหม่", nameEn: "Chiang Mai", tag: "ภาคเหนือ", tagEn: "Northern" },
+        { key: "khon-kaen", name: "ขอนแก่น", nameEn: "Khon Kaen", tag: "ภาคอีสาน", tagEn: "Northeastern" },
+        { key: "phuket", name: "ภูเก็ต", nameEn: "Phuket", tag: "ภาคใต้", tagEn: "Southern" },
+        { key: "udonthani", name: "อุดรธานี", nameEn: "Udon Thani", tag: "ภาคอีสาน", tagEn: "Northeastern" },
+        { key: "chiangrai", name: "เชียงราย", nameEn: "Chiang Rai", tag: "ภาคเหนือ", tagEn: "Northern" },
+        { key: "lampang", name: "ลำปาง", nameEn: "Lampang", tag: "ภาคเหนือ", tagEn: "Northern" },
+        { key: "bangkok", name: "กรุงเทพฯ", nameEn: "Bangkok", tag: "ภาคกลาง", tagEn: "Central" },
+        { key: "chonburi", name: "ชลบุรี-พัทยา", nameEn: "Chonburi / Pattaya", tag: "ภาคตะวันออก", tagEn: "Eastern" },
+        { key: "korat", name: "นครราชสีมา", nameEn: "Korat", tag: "ภาคอีสาน", tagEn: "Northeastern" },
+        { key: "songkhla", name: "สงขลา-หาดใหญ่", nameEn: "Hat Yai", tag: "ภาคใต้", tagEn: "Southern" },
+        { key: "suratthani", name: "สุราษฎร์-สมุย", nameEn: "Surat Thani / Samui", tag: "ภาคใต้", tagEn: "Southern" },
+        { key: "ayutthaya", name: "อยุธยา", nameEn: "Ayutthaya", tag: "ภาคกลาง", tagEn: "Central" },
+        { key: "lamphun", name: "ลำพูน", nameEn: "Lamphun", tag: "ภาคเหนือ", tagEn: "Northern" },
+        { key: "phitsanulok", name: "พิษณุโลก", nameEn: "Phitsanulok", tag: "ภาคเหนือ", tagEn: "Northern" }
       ];
 
       const cityHubCardsHtml = popularProvinces
-        .filter((cp) => (provinceCounts[cp.key] || 0) > 0)
+        .filter((cp) => (provinceCounts[cp.key] || 0) > 0 && !DISABLED_PROVINCE_KEYS.has(cp.key))
         .map((cp) => {
           const count = provinceCounts[cp.key] || 0;
+          const cpLabel = isEnglishHome ? cp.nameEn : cp.name;
+          const cpRegion = isEnglishHome ? cp.tagEn : cp.tag;
+          const cpUnit = isEnglishHome ? String(count) : `${count} คน`;
           return `
-            <a href="/location/${cp.key}" class="city-hub-card interactive-card" style="background: #FFFFFF !important; border: 1.5px solid rgba(124, 58, 237, 0.15) !important; border-radius: 16px; padding: 12px 14px; text-decoration: none; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s;">
+            <a href="/location/${cp.key}" class="city-hub-card" style="background: #FFFFFF !important; border: 1.5px solid rgba(124, 58, 237, 0.15) !important; border-radius: 16px; padding: 12px 14px; text-decoration: none; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s;">
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 18px;">📍</span>
                 <div>
-                  <strong style="color: #140F22 !important; font-size: 12.5px; font-weight: 800; display: block;">${escapeHTML(cp.name)}</strong>
-                  <span style="color: #64748B !important; font-size: 10.5px; font-weight: 600;">${cp.tag}</span>
+                  <strong style="color: #140F22 !important; font-size: 12.5px; font-weight: 800; display: block;">${escapeHTML(cpLabel)}</strong>
+                  <span style="color: #64748B !important; font-size: 10.5px; font-weight: 600;">${cpRegion}</span>
                 </div>
               </div>
-              <span style="background: rgba(124, 58, 237, 0.1); color: #7C3AED; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">${count} คน</span>
+              <span style="background: rgba(124, 58, 237, 0.1); color: #7C3AED; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">${cpUnit}</span>
             </a>
           `;
         })
@@ -2933,7 +2952,7 @@ const nationalFeedProfiles = isNational
           </div>`
         : `<div style="text-align: center; margin-top: 20px;">
             <a href="/profiles" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 11px 24px; border-radius: 100px; text-decoration: none; box-shadow: 0 6px 20px rgba(124, 58, 237, 0.25);">
-              <span>ดูโปรไฟล์สาวๆ ทั้งหมด (${totalCount} คน)</span>
+              <span>${isEnglishHome ? `View All Verified Models (${totalCount})` : `ดูโปรไฟล์สาวๆ ทั้งหมด (${totalCount} คน)`}</span>
               <span>&rarr;</span>
             </a>
           </div>`;
@@ -2945,10 +2964,10 @@ const nationalFeedProfiles = isNational
         <section class="national-city-hubs-section" style="margin-top: 20px; margin-bottom: 26px;">
           <div class="featured-header-clean-row" style="margin-bottom: 12px;">
             <div class="featured-title-flex">
-              <span class="section-tag-mini"><i class="fas fa-map-marked-alt"></i> พื้นที่หลัก</span>
-              <h2 class="clean-section-h2" style="font-size: 16px; margin: 0;">เลือกพื้นที่บริการ <span class="province-name-highlight">ครอบคลุมทั่วไทย</span></h2>
+              <span class="section-tag-mini"><i class="fas fa-map-marked-alt"></i> ${isEnglishHome ? "Active Cities" : "พื้นที่หลัก"}</span>
+              <h2 class="clean-section-h2" style="font-size: 16px; margin: 0;">${isEnglishHome ? `Select Service Location <span class="province-name-highlight">${activeProvincesCount} Active Provinces</span>` : `เลือกพื้นที่บริการ <span class="province-name-highlight">ครอบคลุมทั่วไทย</span>`}</h2>
             </div>
-            <a href="/locations" style="color: #7C3AED; font-size: 11.5px; font-weight: 800; text-decoration: none;">ดูทั้งหมด &rarr;</a>
+            <a href="/locations" style="color: #7C3AED; font-size: 11.5px; font-weight: 800; text-decoration: none;">${isEnglishHome ? "View All" : "ดูทั้งหมด"} &rarr;</a>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px;">
             ${cityHubCardsHtml}
@@ -2958,16 +2977,16 @@ const nationalFeedProfiles = isNational
         }
 
         <section class="section-content-wrapper" style="margin-top: 10px;">
-          ${!isProfilesDirectory ? freshnessBoxAboveFold : ""}
+          ${!isProfilesDirectory && !isEnglishHome ? freshnessBoxAboveFold : ""}
           <div class="province-header-row">
             <h2 class="province-clean-title">
               <span class="province-pin-icon"><i class="fas fa-heart" style="color: #E11D48;"></i></span>
-              <span class="province-prefix">สาวรับงาน &amp; ไซด์ไลน์</span>
-              <span class="province-name-highlight">${isProfilesDirectory ? `ทั้งหมด (หน้า ${pageNumForProfiles}/${dirTotalPages})` : "สไตล์ฟิวแฟน ยอดนิยมทั่วไทย"}</span>
+              <span class="province-prefix">${isEnglishHome ? "Verified Companions" : "สาวรับงาน &amp; ไซด์ไลน์"}</span>
+              <span class="province-name-highlight">${isProfilesDirectory ? `ทั้งหมด (หน้า ${pageNumForProfiles}/${dirTotalPages})` : (isEnglishHome ? "GFE Style Across Thailand" : "สไตล์ฟิวแฟน ยอดนิยมทั่วไทย")}</span>
             </h2>
             <span class="province-count-pill">
               <span class="pulse-dot-el"></span>
-              <span>ทั้งหมดทั่วไทย (${totalCount} โปรไฟล์)</span>
+              <span>${isEnglishHome ? `${totalCount} Profiles` : `ทั้งหมดทั่วไทย (${totalCount} โปรไฟล์)`}</span>
             </span>
           </div>
           <div class="profile-grid profiles-grid-row">
@@ -3061,34 +3080,36 @@ const nationalFeedProfiles = isNational
       }
     } catch (_) {}
 
-    if (recentReviewsHtml) {
-      finalHtml = finalHtml.replace(
-        /<div id="seo-drawer-wrapper"/i,
-        `${recentReviewsHtml}\n        <div id="seo-drawer-wrapper"`
-      );
-    }
+    if (!isEnglishHome) {
+      if (recentReviewsHtml) {
+        finalHtml = finalHtml.replace(
+          /<div id="seo-drawer-wrapper"/i,
+          `${recentReviewsHtml}\n        <div id="seo-drawer-wrapper"`
+        );
+      }
 
-    finalHtml = finalHtml.replace(
-      /<div id="seo-drawer-wrapper"[\s\S]*?(?=<div\s+id=["']faq-wrapper-block["'])/i,
-      () => `<div id="seo-drawer-wrapper" class="seo-drawer-wrapper" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
-          <div class="seo-content-inner">
-              ${linkedIntro}
-          </div>
-       </div>\n\n        `
-    );
-
-    if (faqsHtml) {
       finalHtml = finalHtml.replace(
-        /<!--SSR:FAQ_START-->[\s\S]*?<!--SSR:FAQ_END-->/i,
-        () => `<div id="faq-container-list" class="faq-list-wrapper">${faqsHtml}</div>`
+        /<div id="seo-drawer-wrapper"[\s\S]*?(?=<div\s+id=["']faq-wrapper-block["'])/i,
+        () => `<div id="seo-drawer-wrapper" class="seo-drawer-wrapper" style="margin-top: 24px; margin-bottom: 24px; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 20px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);">
+            <div class="seo-content-inner">
+                ${linkedIntro}
+            </div>
+         </div>\n\n        `
       );
-    }
 
-    if (popularLocationsFooter) {
-      finalHtml = finalHtml.replace(
-        /<div class="footer-locations-block">[\s\S]*?<\/div>\s*(?=<div class="footer-bottom-bar">)/i,
-        () => `<div class="footer-locations-block">${popularLocationsFooter}</div>`
-      );
+      if (faqsHtml) {
+        finalHtml = finalHtml.replace(
+          /<!--SSR:FAQ_START-->[\s\S]*?<!--SSR:FAQ_END-->/i,
+          () => `<div id="faq-container-list" class="faq-list-wrapper">${faqsHtml}</div>`
+        );
+      }
+
+      if (popularLocationsFooter) {
+        finalHtml = finalHtml.replace(
+          /<div class="footer-locations-block">[\s\S]*?<\/div>\s*(?=<div class="footer-bottom-bar">)/i,
+          () => `<div class="footer-locations-block">${popularLocationsFooter}</div>`
+        );
+      }
     }
 
     const forceAdjucgga = (urlStr) => {
@@ -3310,9 +3331,11 @@ const nationalFeedProfiles = isNational
             .map((k) => ({ key: k, nameThai: PROVINCE_NAME_MAP[k] }));
 
     const provinceOptionsHtml = [
-      `<option value="">🗺️ เลือกจังหวัด (ทั้งหมด)</option>`,
+      `<option value="">${isEnglishHome ? "🗺️ Select Province (All)" : "🗺️ เลือกจังหวัด (ทั้งหมด)"}</option>`,
       ...selectProvItems.map((p) => {
-        const label = normalizeThai(p.nameThai || PROVINCE_NAME_MAP[p.key] || p.key);
+        const label = isEnglishHome
+          ? (PROVINCE_EN_MAP[p.key] || p.key)
+          : normalizeThai(p.nameThai || PROVINCE_NAME_MAP[p.key] || p.key);
         const isSel = !isNational && p.key === provinceSlug ? " selected" : "";
         return `<option value="${escapeHTML(p.key)}"${isSel}>📍 ${escapeHTML(label)}</option>`;
       })
@@ -3344,7 +3367,7 @@ const nationalFeedProfiles = isNational
 
 
     if (allowEdgeCache) {
-      setSafePageCache(cacheKey, { html: finalHtml, headers: responseHeaders, version: GLOBAL_VERSION });
+      setSafePageCache(cacheKey, { html: finalHtml, headers: responseHeaders, version: GLOBAL_VERSION, dateKey: todayBkkKey });
     }
     return new Response(method === "HEAD" ? null : finalHtml, { headers: responseHeaders });
   } catch (err) {

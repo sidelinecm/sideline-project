@@ -3,3 +3,8 @@ node_modules
 
 # ไม่ต้องอัปโหลดโฟลเดอร์ที่ Build เสร็จแล้ว
 dist
+*.bak
+*.py
+*.cjs
+audit-*.txt
+.DS_Store
