@@ -3844,3 +3844,62 @@ body.is-profile-page .fmh-verification-box {
 }
 
 .fa-calendar-check { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zM329 305c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-95 95-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L329 305z'/%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zM329 305c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-95 95-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L329 305z'/%3E%3C/svg%3E"); }
+
+/* === FMH TRUE LINE GREEN & COMPACT CTA START === */
+.lightbox-line-cta,
+.fmh-btn-line-cta,
+.btn-concierge-line,
+.sidebar-line-btn,
+nav.floating-app-dock .dock-btn-line {
+  background: linear-gradient(135deg, #06C755 0%, #05B04B 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28) !important;
+}
+
+.lightbox-line-cta,
+.fmh-btn-line-cta {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: 245px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  margin: 0 !important;
+}
+
+.btn-concierge-line {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 36px !important;
+  padding: 0 15px !important;
+  font-size: 12px !important;
+  margin: 0 !important;
+}
+
+.sidebar-line-btn {
+  width: fit-content !important;
+  height: 38px !important;
+  padding: 0 18px !important;
+  font-size: 12.5px !important;
+}
+
+@media (max-width: 768px) {
+  nav.floating-app-dock .dock-btn-line {
+    height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
+  }
+}
+
+#line-btn-sticky-wrapper {
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 12px)) !important;
+}
+
+.fmh-btn-share-icon,
+#line-btn-sticky-wrapper .fmh-save-btn,
+.is-profile-page .fmh-save-btn {
+  width: 38px !important;
+  height: 38px !important;
+}
+/* === FMH TRUE LINE GREEN & COMPACT CTA END === */

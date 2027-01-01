@@ -2556,19 +2556,19 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
       const lineWrapper = document.getElementById("line-btn-sticky-wrapper");
       if (lineWrapper) {
-        const lineBtnText = isEn ? `Book ${displayName}` : `ทัก LINE จองคิวน้อง${cleanName}`;
+        const lineBtnText = isEn ? `Chat ${displayName}` : `ทัก LINE น้อง${cleanName}`;
         const safeLineHref = escapeHTML(lineUrl);
         lineWrapper.innerHTML = `
-          <div style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 0;">
-            <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" class="lightbox-line-cta" onclick="window.trackLineClick('${escapeHTML(String(profile.id))}')" style="flex: 1; background: linear-gradient(135deg, #0F766E 0%, #047857 100%); color: #ffffff !important; font-weight: 800; font-size: 14px; padding: 12px 18px; border-radius: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; box-shadow: 0 4px 16px rgba(15, 118, 110, 0.32); transition: transform 0.2s ease; white-space: nowrap; overflow: hidden;">
-                <i class="fab fa-line" style="font-size: 20px; flex-shrink: 0;"></i>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 2px 0;">
+            <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" class="lightbox-line-cta" onclick="window.trackLineClick('${escapeHTML(String(profile.id))}')" style="flex: 0 1 auto; height: 40px; padding: 0 16px; background: linear-gradient(135deg, #06C755 0%, #05B04B 100%); color: #ffffff !important; font-weight: 800; font-size: 13px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none !important; box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28); white-space: nowrap; max-width: 245px; overflow: hidden;">
+                <i class="fab fa-line" style="font-size: 17px; flex-shrink: 0;"></i>
                 <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHTML(lineBtnText)}</span>
-                <span style="font-size: 11px; background: rgba(0, 0, 0, 0.2); padding: 2px 8px; border-radius: 20px; font-weight: 700; flex-shrink: 0; letter-spacing: 0.2px;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
+                <span style="font-size: 10px; background: rgba(0, 0, 0, 0.14); padding: 2px 7px; border-radius: 20px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
             </a>
-            <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 46px; height: 46px; border-radius: 50%; background: #F3F0F9; border: none; color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);">
-                <i class="fas fa-share-alt" style="font-size: 16px;"></i>
+            <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 38px; height: 38px; border-radius: 50%; background: #F3F0F9; border: 1px solid rgba(124, 58, 237, 0.14); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+                <i class="fas fa-share-alt" style="font-size: 14px;"></i>
             </button>
-            <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด" style="width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">♥</button>
+            <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด" style="width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">♥</button>
           </div>
         `;
       }

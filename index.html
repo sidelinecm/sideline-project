@@ -89,8 +89,8 @@
       background: rgba(15, 10, 28, 0.72) !important;
     }
   </style>
-  <link rel="modulepreload" href="/main.js?v=v_20261231_clean01">
-  <link rel="stylesheet" href="/styles.css?v=v_20261231_clean01">
+  <link rel="modulepreload" href="/main.js?v=v_20270102_01">
+  <link rel="stylesheet" href="/styles.css?v=v_20270102_01">
 
   <script type="speculationrules">
   {
@@ -461,12 +461,12 @@
             </span>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;">
-            <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="btn-concierge-line" style="display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0F766E 0%, #047857 100%); color: #FFFFFF; font-size: 12.5px; font-weight: 800; padding: 9px 14px; border-radius: 100px; text-decoration: none; box-shadow: 0 2px 10px rgba(4, 120, 87, 0.2);">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <a href="https://line.me/ti/p/u8Bz9HsaY8" target="_blank" rel="noopener nofollow" class="btn-concierge-line" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #06C755 0%, #05B04B 100%); color: #FFFFFF; font-size: 12px; font-weight: 800; height: 36px; padding: 0 15px; border-radius: 100px; text-decoration: none; box-shadow: 0 3px 10px rgba(6, 199, 85, 0.24); margin: 0;">
               <i class="fab fa-line" style="font-size: 16px;"></i>
               <span>ติดต่อสอบถามแอดมิน (ฟรี)</span>
             </a>
-            <button type="button" onclick="window.openComplaintModal && window.openComplaintModal()" style="background: none; border: 1px solid #CBD5E1; color: #64748B; font-size: 11px; font-weight: 700; padding: 8px 12px; border-radius: 100px; cursor: pointer; white-space: nowrap;">
+            <button type="button" onclick="window.openComplaintModal && window.openComplaintModal()" style="background: none; border: 1px solid #CBD5E1; color: #64748B; font-size: 11px; font-weight: 700; height: 34px; padding: 0 12px; border-radius: 100px; cursor: pointer; white-space: nowrap;">
               แจ้งปัญหา
             </button>
           </div>
@@ -852,11 +852,11 @@
   </div>
 
   <script id="ssr-profiles-data"> window.profilesData = null;</script>
-  <script type="module" src="/main.js?v=v_20261231_clean01"></script>
+  <script type="module" src="/main.js?v=v_20270102_01"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_20261231_clean01';
+        const CURRENT_SW_VER = 'v_20270102_01';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

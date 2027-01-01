@@ -1856,20 +1856,19 @@ if (!sourcePath) {
     <script type="module" src="/main.js?v=${ASSET_VERSION}"></script>
 
     <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
-      <div style="display: flex; align-items: center; gap: 8px;">
-               <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0F766E 0%, #047857 100%); color: #FFFFFF; font-size: 13px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.28);" onclick="window.__fmhTrackLine('${profile.id}')">
-          <i class="fab fa-line" style="font-size: 18px;"></i>
-          <span>ทักแชต${escapeHTML(displayName)}</span>
-          <span style="font-size: 10px; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 100px; font-weight: 600;">จ่ายหน้างาน</span>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 7px;">
+        <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 0 1 auto; height: 40px; padding: 0 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #06C755 0%, #05B04B 100%); color: #FFFFFF; font-size: 12.5px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28); white-space: nowrap; max-width: 215px; overflow: hidden;" onclick="window.__fmhTrackLine('${profile.id}')">
+          <i class="fab fa-line" style="font-size: 17px; flex-shrink: 0;"></i>
+          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">ทัก LINE ${escapeHTML(displayName)}</span>
+          <span style="font-size: 9.5px; background: rgba(0,0,0,0.14); padding: 2px 6px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">จ่ายหน้างาน</span>
         </a>
-        <button type="button" data-line-raw="${escapeHTML(safeLineCopyTarget)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 44px; padding: 0 14px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(5, 150, 105, 0.3); color: #0F766E; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+        <button type="button" data-line-raw="${escapeHTML(safeLineCopyTarget)}" onclick="window.__fmhCopyLineId(this, '${profile.id}')" style="height: 38px; padding: 0 11px; border-radius: 100px; background: #ECFDF5; border: 1px solid rgba(6, 199, 85, 0.35); color: #059669; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
           📋 คัดลอก ID
         </button>
-        <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 44px; height: 44px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
-          <i class="fas fa-share-alt" style="font-size: 15px;"></i>
+        <button type="button" class="fmh-btn-share-icon" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalUrl)}" aria-label="แชร์โปรไฟล์" style="width: 38px; height: 38px; border-radius: 50%; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.2); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+          <i class="fas fa-share-alt" style="font-size: 14px;"></i>
         </button>
-        <button type="button" class="fmh-save-btn" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
-
+        <button type="button" class="fmh-save-btn" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด" style="width: 38px; height: 38px;">♥</button>
       </div>
 ${
   lineId.replace(/\/+$/, "") !== liveAdminLine.replace(/\/+$/, "")
