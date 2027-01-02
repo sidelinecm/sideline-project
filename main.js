@@ -2925,14 +2925,20 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
             descContent.style.cssText = "margin: 0;";
             if (descContainer) descContainer.style.display = "block";
           }
-          setTimeout(() => {
-            if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSessionId) return;
+          // ⚡ แยกงานส่วนล่าง (Related & Reviews) ออกไปให้อยู่หลัง Main Thread ว่าง เพื่อลด INP / Presentation Delay ให้ต่ำกว่า 100ms
+          const currentSidForAsync = currentSessionId;
+          const runAsyncSecondaryTasks = () => {
+            if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== currentSidForAsync) return;
             runDeferredStep2();
-
             if (typeof window.loadReviewsForLightbox === "function") {
               window.loadReviewsForLightbox(profile.id, displayName);
             }
-          }, 24);
+          };
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(runAsyncSecondaryTasks, { timeout: 350 });
+          } else {
+            setTimeout(runAsyncSecondaryTasks, 150);
+          }
     }, 85);
   };
     
