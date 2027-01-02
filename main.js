@@ -2576,8 +2576,12 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         ["-", "null", "undefined", "ไม่ระบุ"].includes(rawLine.toLowerCase()) ||
         /ZRDtq11|vos730x|318afxwt|6Lj8m9G|rfVWHHN|c5BT0CA|sq2dBVx|tAvKT9Q|w2bWVLZ|p3e59fAb|w4AyxFu|132eodda|698yacfm|221ktbsk|store\.line\.me/i.test(rawLine);
 
-      let lineUrl = "https://line.me/ti/p/u8Bz9HsaY8";
-      if (!isInvalidLine) {
+      const pidNum = Number(profile.id);
+      const isLiveHost = !["localhost", "127.0.0.1"].includes(window.location.hostname);
+      let lineUrl = (isLiveHost && Number.isInteger(pidNum) && pidNum > 0)
+        ? `/go/line?id=${encodeURIComponent(pidNum)}`
+        : "https://line.me/ti/p/u8Bz9HsaY8";
+      if (lineUrl.startsWith("https://") && !isInvalidLine) {
         if (/^(?:https?:\/\/|\/?go\/line)/i.test(rawLine)) lineUrl = rawLine.startsWith("go/") ? "/" + rawLine : rawLine;
         else if (rawLine.startsWith("@")) lineUrl = `https://page.line.me/${rawLine.replace(/^@+/, "")}`;
         else {
@@ -5313,4 +5317,25 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
       }
     }
   };
+})();
+
+;(function () {
+  if (window.__fmhGuardActive) return;
+  window.__fmhGuardActive = true;
+  const isFormEl = (el) => Boolean(el && el.closest && el.closest("input, textarea, select, [contenteditable='true']"));
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.tagName === "IMG") { e.preventDefault(); return; }
+    if (!isFormEl(e.target)) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target && e.target.tagName === "IMG") e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("keydown", (e) => {
+    const k = (e.key || "").toUpperCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (k === "F12") { e.preventDefault(); return false; }
+    if (ctrl && e.shiftKey && ["I", "J", "C", "K"].includes(k)) { e.preventDefault(); return false; }
+    if (ctrl && ["U", "S"].includes(k)) { e.preventDefault(); return false; }
+    if (ctrl && e.altKey && ["I", "J", "C", "U"].includes(k)) { e.preventDefault(); return false; }
+  }, { passive: false });
 })();

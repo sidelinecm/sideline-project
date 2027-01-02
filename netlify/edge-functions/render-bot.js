@@ -28,7 +28,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_luxe_2027_pro8";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_luxe_2027_pro9";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -1816,6 +1816,26 @@ if (!sourcePath) {
     </div>
 
 <script>
+      ;(function () {
+  if (window.__fmhGuardActive) return;
+  window.__fmhGuardActive = true;
+  const isFormEl = (el) => Boolean(el && el.closest && el.closest("input, textarea, select, [contenteditable='true']"));
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.tagName === "IMG") { e.preventDefault(); return; }
+    if (!isFormEl(e.target)) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target && e.target.tagName === "IMG") e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("keydown", (e) => {
+    const k = (e.key || "").toUpperCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (k === "F12") { e.preventDefault(); return false; }
+    if (ctrl && e.shiftKey && ["I", "J", "C", "K"].includes(k)) { e.preventDefault(); return false; }
+    if (ctrl && ["U", "S"].includes(k)) { e.preventDefault(); return false; }
+    if (ctrl && e.altKey && ["I", "J", "C", "U"].includes(k)) { e.preventDefault(); return false; }
+  }, { passive: false });
+})();
       window.__fmhTrackLine = function(pid) {
         if (typeof window.trackLineClick === "function") {
           window.trackLineClick(pid);

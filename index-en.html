@@ -43,7 +43,7 @@
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   
-  <!-- Network Preconnect & Font Preload -->
+  
   <link rel="preconnect" href="https://res.cloudinary.com">
   <link rel="dns-prefetch" href="https://res.cloudinary.com">
   
@@ -67,8 +67,8 @@
     }
   </style>
 
-  <link rel="modulepreload" href="/main.js?v=v_luxe_2027_pro8">
-  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro8">
+  <link rel="modulepreload" href="/main.js?v=v_luxe_2027_pro9">
+  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro9">
 
   <script type="speculationrules">
   {
@@ -200,7 +200,7 @@
 </head>
 <body class="fmh-app-page">
 
-  <!-- Mobile Floating Bottom Dock (Matches styles.css?v=v_luxe_2027_pro8) -->
+  
   <nav class="floating-app-dock" aria-label="Mobile Navigation Dock">
     <a href="/index-en" class="dock-item active" id="dock-item-home">
       <div class="dock-icon-box">
@@ -315,7 +315,7 @@
       </nav>
     </div>
 
-    <!-- Hero Section -->
+    
     <section id="hero-section" class="hero-section fmh-hero-surface celestial-hero-box" aria-label="FirstModelHub Thailand Companion Directory">
       <div class="kiss-master-brand-wrapper">
         <div class="kiss-laser-badge" role="status" aria-label="FirstModelHub Verified">
@@ -369,7 +369,7 @@
       <div id="vip-swiper-container" class="vip-swiper-wrapper" role="region" aria-label="Trending Recommended Models"></div>
     </section>
 
-    <!-- Quick Filter Pills (Strictly the 6 Active Provinces + Functional Style Tags) -->
+    
     <div class="filter-pills-scroll-row" id="quick-filter-pills">
       <button class="filter-pill-tab active" type="button" data-tag="all">✨ All 6 Provinces</button>
       <a href="/location/chiangmai" class="filter-pill-tab" style="text-decoration: none;" title="Chiang Mai Companions">📍 Chiang Mai</a>
@@ -402,7 +402,7 @@
     <div id="no-results-message" class="hidden" style="display: none;"></div>
     <div id="fetch-error-message" class="hidden" style="display: none;"></div>
 
-    <!-- Concierge, Trust & Safety Section -->
+    
     <section class="concierge-luxury-section" aria-label="Safety protocol and booking guide">
       <div class="luxury-bento-wrapper">
         <div class="bento-header-center">
@@ -532,7 +532,7 @@
           </div>
         </div>
 
-        <!-- Trust & Safety Reporting Center -->
+        
         <div class="live-concierge-bar" style="background: linear-gradient(145deg, #FFFFFF 0%, #FBF9FF 100%); border: 1.5px solid rgba(124, 58, 237, 0.2); border-radius: 18px; padding: 16px; margin: 20px 0; text-align: left;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -568,7 +568,7 @@
     </section>
   </main>
 
-  <!-- Search Bottom Sheet Drawer -->
+  
   <div id="search-drawer-overlay" class="drawer-backdrop"></div>
   <div id="search-bottom-sheet" class="search-bottom-sheet" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Search and Filter Options">
     <div class="sheet-drag-handle"></div>
@@ -653,7 +653,7 @@
     </div>
   </div>
 
-  <!-- Editorial Digest -->
+  
   <section class="editorial-digest-section" aria-label="Editorial and Safety Guides">
     <div class="editorial-digest-card">
       <div class="digest-header-row">
@@ -680,7 +680,7 @@
     </div>
   </section>
 
-  <!-- Footer (Strictly 6 Active Provinces) -->
+  
   <footer role="contentinfo" class="fmh-footer">
     <div class="container">
       <div class="footer-top-grid">
@@ -754,7 +754,7 @@
     </div>
   </footer>
 
-  <!-- Lightbox Modal (Synced 100% with index.html & main.js?v=v_luxe_2027_pro8) -->
+  
   <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-profile-name-main" style="display: none; pointer-events: none;" aria-hidden="true" inert data-nosnippet>
     <div id="lightbox-content-wrapper-el">
       <header class="lightbox-top-header" id="lightboxTopHeader">
@@ -1076,7 +1076,7 @@
       }
     }
 
-    await import("/main.js?v=v_luxe_2027_pro8");
+    await import("/main.js?v=v_luxe_2027_pro9");
 
     patchEnglishSections();
     const displayAreaEl = document.getElementById("profiles-display-area");
@@ -1096,7 +1096,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        const CURRENT_SW_VER = 'v_luxe_2027_pro8';
+        const CURRENT_SW_VER = 'v_luxe_2027_pro9';
         navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
           .then(function(reg) {
             reg.onupdatefound = function() {

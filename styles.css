@@ -5459,4 +5459,21 @@ body.fmh-app-page.is-profile-page {
   overflow: hidden !important;
 }
 
+
+/* ป้องกันการกดค้างเซฟรูปหรือลากรูปโปรไฟล์ */
+img#lightboxHeroImage,
+.lightbox-related-item img,
+.lightbox-thumb-item img,
+.profile-card-new img,
+.vip-card-item img,
+.story-ring-glow img,
+.is-profile-page .hero-img,
+.is-profile-page .fmh-profile-hero img {
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+  -webkit-touch-callout: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
 /* === FMH PROFILE PAGE DIGITAL GRADIENT V8 END === */
