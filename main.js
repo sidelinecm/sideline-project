@@ -1541,15 +1541,15 @@ async function renderDisplayArea(profiles, isFilteredOrLocationView, totalCountO
       .filter(cp => (provCounts[cp.key] || 0) > 0)
       .map(cp => {
         const countBadge = hasFullCount
-          ? `<span style="background: rgba(124, 58, 237, 0.1); color: #7C3AED; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 100px;">${provCounts[cp.key]} คน</span>`
-          : `<span style="color: #7C3AED; font-size: 11px; font-weight: 800;">&rarr;</span>`;
+          ? `<span class="city-count-pill">${provCounts[cp.key]} คน</span>`
+          : `<span style="color: #6D28D9; font-size: 12px; font-weight: 800;">&rarr;</span>`;
         return `
-          <a href="/location/${cp.key}" class="city-hub-card" style="background: #FFFFFF !important; border: 1.5px solid rgba(124, 58, 237, 0.15) !important; border-radius: 16px; padding: 12px 14px; text-decoration: none; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 18px;">📍</span>
+          <a href="/location/${cp.key}" class="city-hub-card">
+            <div style="display: flex; align-items: center; gap: 9px;">
+              <span class="city-pin-3d" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
               <div>
-                <strong style="color: #140F22 !important; font-size: 12.5px; font-weight: 800; display: block;">${cp.name}</strong>
-                <span style="color: #64748B !important; font-size: 10.5px; font-weight: 600;">${cp.tag}</span>
+                <strong class="city-hub-name">${cp.name}</strong>
+                <span class="city-hub-tag">${cp.tag}</span>
               </div>
             </div>
             ${countBadge}
@@ -2295,28 +2295,28 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
   const safetyText = "การันตีความปลอดภัย: ชำระเงินโดยตรงเมื่อพบหน้ากันเท่านั้น ไม่มีการโอนมัดจำล่วงหน้าทุกกรณี";
 
   return `
-    <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
-      <div style="display: flex; align-items: flex-start; gap: 8px; background: #F8F6FC; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;">
-        <span style="font-size: 16px; line-height: 1;">💬</span>
-        <p style="font-size: 12.5px; color: #334155; line-height: 1.6; margin: 0; font-style: italic;">"${escapeHTML(speechText)}"</p>
+    <div class="luxe-persona-card">
+      <div class="luxe-persona-header">
+        <span><svg viewBox="0 0 20 20" width="15" height="15" fill="none" style="vertical-align:-2.5px;margin-right:4px;flex-shrink:0;"><path d="M10 1.5L12.1 7.9L18.5 10L12.1 12.1L10 18.5L7.9 12.1L1.5 10L7.9 7.9L10 1.5Z" fill="#7C3AED"/><circle cx="15.8" cy="4.2" r="1.3" fill="#EC4899"/></svg> ข้อมูลบริการ &amp; สไตล์น้อง</span>
+        ${wh ? `<span class="luxe-workhours-pill">🕒 ${wh}</span>` : ""}
       </div>
-      
-      <div style="font-size: 12.5px; color: #475569; line-height: 1.65; margin-bottom: 10px;">
-        <p style="margin: 0 0 6px 0;">${introText}</p>
+      <div class="luxe-persona-quote">
+        <span class="quote-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V9a2 2 0 0 0-2-2zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V9a2 2 0 0 0-2-2z"/></svg></span>
+        <p>"${escapeHTML(speechText)}"</p>
       </div>
-
-      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569; border-top: 1px dashed rgba(124, 58, 237, 0.15); padding-top: 10px;">
-        <div style="display: flex; align-items: flex-start; gap: 8px;">
-          <i class="fas fa-heart" style="color: #E11D48; width: 14px; text-align: center; margin-top: 3px;"></i>
-          <span><strong>สไตล์:</strong> ${styleText}</span>
+      ${customBio ? `<p class="luxe-custom-bio">${escapeHTML(customBio)}</p>` : ""}
+      <div class="luxe-persona-rows">
+        <div class="luxe-persona-row">
+          <span class="row-ico is-rose"><i class="fas fa-heart"></i></span>
+          <div class="row-body"><strong>สไตล์ดูแล</strong><span>${styleText}${skin ? ` • ${skin}` : ""}</span></div>
         </div>
-        <div style="display: flex; align-items: flex-start; gap: 8px;">
-          <i class="fas fa-map-marker-alt" style="color: #7C3AED; width: 14px; text-align: center; margin-top: 3px;"></i>
-          <span><strong>พิกัด:</strong> ${locationText}</span>
+        <div class="luxe-persona-row">
+          <span class="row-ico is-violet"><i class="fas fa-map-marker-alt"></i></span>
+          <div class="row-body"><strong>พิกัด &amp; สถานที่</strong><span>${locationText}</span></div>
         </div>
-        <div style="display: flex; align-items: flex-start; gap: 8px;">
-          <i class="fas fa-shield-alt" style="color: #059669; width: 14px; text-align: center; margin-top: 3px;"></i>
-          <span><strong>ข้อปฏิบัติ:</strong> ${safetyText}</span>
+        <div class="luxe-persona-row">
+          <span class="row-ico is-emerald"><i class="fas fa-shield-alt"></i></span>
+          <div class="row-body"><strong>เงื่อนไขนัดพบ</strong><span>${safetyText}</span></div>
         </div>
       </div>
     </div>
@@ -2389,11 +2389,23 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
     const statusColor = isAvail ? "#0F766E" : "#E11D48";
 
     // ⚡ 4. หยอดข้อมูลส่วนหัวและสถานะ
+    if (contentWrapperEl) contentWrapperEl.classList.remove("is-scrolled");
+    if (scrollBodyEl) {
+      scrollBodyEl.scrollTop = 0;
+      if (!scrollBodyEl.dataset.luxeScrollBound) {
+        scrollBodyEl.dataset.luxeScrollBound = "1";
+        scrollBodyEl.addEventListener("scroll", () => {
+          const cw = document.getElementById("lightbox-content-wrapper-el");
+          if (cw) cw.classList.toggle("is-scrolled", scrollBodyEl.scrollTop > 180);
+        }, { passive: true });
+      }
+    }
+
     const nameMainEl = document.getElementById("lightbox-profile-name-main");
     if (nameMainEl) {
       nameMainEl.innerHTML = `
-        <span style="font-size: clamp(20px, 5vw, 24px) !important; font-weight: 900 !important; background: linear-gradient(135deg, #140F22 0%, #E11D48 100%) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important;">${escapeHTML(displayName)}</span>
-        ${profile.isVerified ? '<span class="fmh-verified-chip" style="margin-left: 6px; vertical-align: middle;"><i class="fas fa-check-circle"></i> ยืนยัน</span>' : ""}
+        <span class="lightbox-name-gradient">${escapeHTML(displayName)}</span>
+        ${profile.isVerified ? '<span class="fmh-verified-chip"><i class="fas fa-check-circle"></i> ยืนยัน</span>' : ""}
       `;
     }
 
@@ -2419,9 +2431,9 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       availBadgeWrapper.innerHTML = `
         <div style="display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px;">
           ${topRatingChip}
-          <span style="background: #F0ECF8; border: 1px solid rgba(0,0,0,0.06); padding: 4px 12px; border-radius: 100px; display: inline-flex; align-items: center; gap: 6px;">
-              <span style="width: 6px; height: 6px; border-radius: 50%; background: ${statusColor};"></span>
-              <span style="color: ${statusColor}; font-size: 11px; font-weight: 800;">${escapeHTML(availStatus)}</span>
+          <span class="lightbox-status-pill ${isAvail ? "is-available" : "is-busy"}">
+              <span class="status-dot"></span>
+              <span>${escapeHTML(availStatus)}</span>
           </span>
         </div>
       `;
@@ -2508,18 +2520,23 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
       if (!isLightboxCurrentlyOpen || window.__lightboxSessionId !== __stage1Sid) return;
       const detailsCompactEl = document.getElementById("lightboxDetailsCompact");
       if (detailsCompactEl) {
+        const specCells = [
+          safeAge ? `<div class="luxe-spec-cell"><span class="spec-lbl">${isEn ? "Age" : "อายุ"}</span><strong class="spec-val">${escapeHTML(safeAge)}</strong></div>` : "",
+          safeStats ? `<div class="luxe-spec-cell"><span class="spec-lbl">${isEn ? "Stats" : "สัดส่วน"}</span><strong class="spec-val">${escapeHTML(safeStats)}</strong></div>` : "",
+          safeHeight ? `<div class="luxe-spec-cell"><span class="spec-lbl">${isEn ? "Height" : "ส่วนสูง"}</span><strong class="spec-val">${escapeHTML(safeHeight)}</strong></div>` : ""
+        ].filter(Boolean);
+        const locMain = primaryZone || pLocation;
+        const showProvSub = pProvText && locMain && !String(locMain).includes(pProvText);
+        const locPillHtml = `<span class="luxe-loc-badge"><i class="fas fa-map-marker-alt"></i> ${escapeHTML(locMain)}${showProvSub ? ` · ${escapeHTML(pProvText)}` : ""}</span>`;
+        const tagsTarget = document.getElementById("lightboxTags");
+        if (tagsTarget) {
+          const existingTags = Array.from(tagsTarget.querySelectorAll(".lightbox-tag-pill")).map(el => el.outerHTML).join("");
+          tagsTarget.innerHTML = locPillHtml + existingTags;
+          tagsTarget.style.display = "flex";
+        }
         detailsCompactEl.innerHTML = `
-          ${statTiles.length > 0 ? `<div style="display: grid; grid-template-columns: repeat(${statTiles.length}, 1fr); gap: 8px; margin-bottom: 10px;">${statTiles.join("")}</div>` : ""}
-          <div style="background: #F0ECF8; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 8px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-tag" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Rate" : "ค่าขนม"}</span>
-                  <span style="color: #0F766E; font-weight: 900; font-size: 15px;">${escapeHTML(displayPrice)}</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(0,0,0,0.08); padding-top: 6px;">
-                  <span style="color: #4A4458; font-size: 12px; font-weight: 700;"><i class="fas fa-map-marker-alt" style="color:#7C3AED; margin-right:4px;"></i> ${isEn ? "Location" : "พิกัดงาน"}</span>
-                  <span style="color: #140F22; font-weight: 800; font-size: 12.5px;">${escapeHTML(pLocation)}</span>
-              </div>
-          </div>
+          ${specCells.length > 0 ? `<div class="luxe-specs-grid" style="grid-template-columns: repeat(${specCells.length}, minmax(0, 1fr));">${specCells.join("")}</div>` : ""}
+          ${!tagsTarget ? `<div class="luxe-location-row">${locPillHtml}</div>` : ""}
         `;
       }
 
@@ -2530,20 +2547,27 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         const rate2Hrs = Math.round((rateNum * 1.8) / 100) * 100;
         const rateOvernight = Math.round((rateNum * 4.5) / 500) * 500;
         ratesGrid.innerHTML = `
-          <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-            <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "1 Hr." : "1 ชม."}</div>
-            <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateNum.toLocaleString()}.-</strong>
+          <div class="rate-tier-card is-featured">
+            <span class="time-lbl">${isEn ? "1 Hr." : "1 ชม."}</span>
+            <span class="time-sub">${isEn ? "Standard" : "มาตรฐาน"}</span>
+            <strong>${rateNum.toLocaleString()}.-</strong>
           </div>
-         <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-            <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "2 Hrs." : "2 ชม."} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(Est.)" : "(ประมาณการ)"}</span></div>
-            <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rate2Hrs.toLocaleString()}.-</strong>
+          <div class="rate-tier-card">
+            <span class="time-lbl">${isEn ? "2 Hrs." : "2 ชม."}</span>
+            <span class="time-sub">${isEn ? "Chill" : "ชิลล์"}</span>
+            <strong>${rate2Hrs.toLocaleString()}.-</strong>
           </div>
-          <div style="background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.1); padding: 8px 4px; border-radius: 12px;">
-            <div style="color: #64748B; font-size: 11px; font-weight: 800;">${isEn ? "Overnight" : "ค้างคืน"} <span style="font-size: 9px; color:#6D28D9;">${isEn ? "(From)" : "(เริ่มต้น)"}</span></div>
-            <strong style="color: #059669; font-size: 14.5px; font-weight: 900;">${rateOvernight.toLocaleString()}.-</strong>
+          <div class="rate-tier-card is-overnight">
+            <span class="time-lbl">${isEn ? "Overnight" : "ค้างคืน"}</span>
+            <span class="time-sub">${isEn ? "Full Night" : "เหมาคืน"}</span>
+            <strong>${rateOvernight.toLocaleString()}.-</strong>
           </div>
         `;
-        }
+      }
+      const miniTitleEl = document.getElementById("lightboxTopMiniTitle");
+      if (miniTitleEl) {
+        miniTitleEl.innerHTML = `<span class="mini-name">${escapeHTML(displayName)}</span><span class="mini-price">${rateNum.toLocaleString()}.-</span>`;
+      }
 
 
       const rawLine = String(profile.line_id || profile.lineId || profile.line || "").trim();
@@ -2567,16 +2591,16 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
         const lineBtnText = isEn ? `Chat ${displayName}` : `ทัก LINE น้อง${cleanName}`;
         const safeLineHref = escapeHTML(lineUrl);
         lineWrapper.innerHTML = `
-          <div style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 2px 0;">
-            <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" class="lightbox-line-cta" onclick="window.trackLineClick('${escapeHTML(String(profile.id))}')" style="flex: 0 1 auto; height: 40px; padding: 0 16px; background: linear-gradient(135deg, #06C755 0%, #05B04B 100%); color: #ffffff !important; font-weight: 800; font-size: 13px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none !important; box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28); white-space: nowrap; max-width: 245px; overflow: hidden;">
-                <i class="fab fa-line" style="font-size: 17px; flex-shrink: 0;"></i>
+          <div class="lightbox-sticky-cta-row">
+            <a href="${safeLineHref}" target="_blank" rel="noopener nofollow" class="lightbox-line-cta" onclick="window.trackLineClick('${escapeHTML(String(profile.id))}')">
+                <i class="fab fa-line" style="font-size: 18px; flex-shrink: 0;"></i>
                 <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHTML(lineBtnText)}</span>
-                <span style="font-size: 10px; background: rgba(0, 0, 0, 0.14); padding: 2px 7px; border-radius: 20px; font-weight: 700; flex-shrink: 0;">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
+                <span class="cta-pay-pill">${isEn ? "Pay on Arrival" : "จ่ายหน้างาน"}</span>
             </a>
-            <button type="button" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์" style="width: 38px; height: 38px; border-radius: 50%; background: #F3F0F9; border: 1px solid rgba(124, 58, 237, 0.14); color: #7C3AED; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+            <button type="button" class="lightbox-icon-circle-btn" data-action="share-profile" data-profile-name="${escapeHTML(displayName)}" data-profile-url="${escapeHTML(canonicalProfileUrl)}" aria-label="แชร์โปรไฟล์">
                 <i class="fas fa-share-alt" style="font-size: 14px;"></i>
             </button>
-            <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด" style="width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">♥</button>
+            <button type="button" class="fmh-save-btn ${(window.isProfileSaved && window.isProfileSaved(profile.id)) ? "is-saved" : ""}" data-action="toggle-save" data-profile-id="${profile.id}" aria-label="บันทึกรายการโปรด">♥</button>
           </div>
         `;
       }
@@ -2893,7 +2917,7 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
           const descContent = document.getElementById("lightboxDescriptionContent");
           if (descContent && typeof generateModalPersonaBox === "function") {
             descContent.innerHTML = generateModalPersonaBox(profile, displayName, pProvText, primaryZone);
-            descContent.style.cssText = "margin: 10px 0;";
+            descContent.style.cssText = "margin: 0;";
             if (descContainer) descContainer.style.display = "block";
           }
           setTimeout(() => {
@@ -4993,19 +5017,25 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
     }
 
     const esc = (s) => String(s || "").replace(/[&<>'"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[m]));
+    const isEnRev = document.documentElement.lang === "en" || window.location.pathname.includes("-en");
+    const reviewSubHtml = totalCount === 0
+      ? `<div style="font-size: 11px; color: #64748B; margin-top: 2px;">${isEnRev ? "No reviews yet • Verified after meeting" : "ยังไม่มีรีวิว • รีวิวหลังพบตัวจริงได้เลย"}</div>`
+      : `<div style="font-size: 11px; color: #64748B; margin-top: 2px;">${isEnRev ? "Average" : "คะแนนเฉลี่ย"} <strong style="color: #6D28D9; font-size: 13px;">${avgScore}</strong> / 5.0 (${totalCount} ${isEnRev ? "reviews" : "รีวิว"})</div>`;
+
+    const cleanTargetName = esc(String(profileName || "").replace(/^น้อง/, ""));
     const reviewsListHtml = totalCount === 0
-      ? `<div style="text-align: center; padding: 16px 10px; color: #64748B; font-size: 12px;">ยังไม่มีรีวิวสำหรับน้องคนนี้ เป็นคนแรกที่ให้คะแนนรีวิวน้องเลยนะคะ ✨</div>`
+      ? `<div style="text-align: center; padding: 10px 12px; background: #FAF8FE; border-radius: 12px; color: #64748B; font-size: 11.5px;">${isEnRev ? `Be the first to share a verified review for ${cleanTargetName} ✨` : `เป็นคนแรกที่รีวิวความตรงปกให้น้อง${cleanTargetName}ได้เลยนะคะ ✨`}</div>`
       : renderReviewCardsHtml(reviews.slice(0, 5));
 
     container.innerHTML = `
-      <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 10px;">
+      <div class="lightbox-review-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
           <div>
-            <div style="font-size: 13.5px; font-weight: 900; color: #140F22;">⭐ คะแนนรีวิวจากผู้ใช้จริง</div>
-            <div style="font-size: 11px; color: #64748B;">คะแนนเฉลี่ย <strong style="color: #7C3AED; font-size: 13px;">${avgScore}</strong> / 5.0 (${totalCount} รีวิว)</div>
+            <div style="font-size: 13px; font-weight: 900; color: #18122B; display:flex; align-items:center; gap:6px;"><i class="fas fa-star" style="color:#F59E0B;"></i> ${isEnRev ? "Verified Reviews" : "รีวิวจากผู้ใช้จริง"}</div>
+            ${reviewSubHtml}
           </div>
-          <button type="button" data-action="open-review-modal" data-profile-id="${esc(profileId)}" data-profile-name="${esc(profileName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
-            ✍️ เขียนรีวิว
+          <button type="button" class="lightbox-write-review-btn" data-action="open-review-modal" data-profile-id="${esc(profileId)}" data-profile-name="${esc(profileName)}">
+            <i class="fas fa-star" style="font-size:10px;margin-right:4px;"></i>${isEnRev ? "Write Review" : "เขียนรีวิว"}
           </button>
         </div>
         ${reviewsListHtml}
@@ -5018,7 +5048,7 @@ window.loadReviewsForLightbox = async function(profileId, profileName) {
       <div style="background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; margin: 12px 0;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
           <div style="font-size: 13.5px; font-weight: 900; color: #140F22;">⭐ คะแนนรีวิวจากผู้ใช้จริง</div>
-          <button type="button" data-action="open-review-modal" data-profile-id="${esc(profileId)}" data-profile-name="${esc(profileName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer;">✍️ เขียนรีวิว</button>
+          <button type="button" data-action="open-review-modal" data-profile-id="${esc(profileId)}" data-profile-name="${esc(profileName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer;"><i class="fas fa-star" style="font-size:10px;margin-right:4px;"></i>เขียนรีวิว</button>
         </div>
         <div style="text-align: center; padding: 10px; color: #64748B; font-size: 12px;">ร่วมแบ่งปันประสบการณ์นัดพบเป็นคนแรกได้เลยค่ะ ✨</div>
       </div>`;

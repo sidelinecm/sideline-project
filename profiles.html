@@ -55,8 +55,8 @@
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
 
   <!-- CSS & Module Preload -->
-  <link rel="stylesheet" href="/styles.css?v=v_20270102_03">
-  <link rel="modulepreload" href="/main.js?v=v_20270102_03">
+  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro7">
+  <link rel="modulepreload" href="/main.js?v=v_luxe_2027_pro7">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json" id="dynamic-schema">
@@ -178,18 +178,25 @@
 <!-- 🧭 HEADER (โลโก้ Luxe Star Crest สวยหรูตรงตามหน้าแรก) -->
 <header id="page-header" role="banner">
   <a href="/" class="brand-luxe-logo" id="header-brand-logo" aria-label="FirstModelHub หน้าแรก">
-    <span class="luxe-star-crest" aria-hidden="true" style="cursor: pointer; user-select: none; touch-action: manipulation;">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-        <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#fmh-gold-grad)"></path>
-        <defs>
-          <linearGradient id="fmh-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFF0B3"></stop>
-            <stop offset="50%" stop-color="#F59E0B"></stop>
-            <stop offset="100%" stop-color="#D97706"></stop>
-          </linearGradient>
-        </defs>
-      </svg>
-    </span>
+    <span class="luxe-star-crest" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+          <defs>
+            <linearGradient id="fmh-crest-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3B0764"></stop>
+              <stop offset="55%" stop-color="#7C3AED"></stop>
+              <stop offset="100%" stop-color="#E11D48"></stop>
+            </linearGradient>
+            <linearGradient id="fmh-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FEF9C3"></stop>
+              <stop offset="45%" stop-color="#FBBF24"></stop>
+              <stop offset="100%" stop-color="#D97706"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="url(#fmh-crest-bg)" stroke="url(#fmh-gold-grad)" stroke-width="1.25"></rect>
+          <path d="M14 5.2L15.9 11.4L22.2 13.3L15.9 15.2L14 21.4L12.1 15.2L5.8 13.3L12.1 11.4L14 5.2Z" fill="url(#fmh-gold-grad)"></path>
+          <circle cx="20.4" cy="7.6" r="1.15" fill="#FEF9C3"></circle>
+        </svg>
+      </span>
     <span class="luxe-brand-text"><span class="txt-first">First</span><span class="txt-model">Model</span></span>
     <span class="luxe-hub-badge">HUB</span>
   </a>
@@ -302,7 +309,7 @@
     <div id="vip-swiper-container" class="vip-swiper-wrapper" aria-label="สไลด์รายชื่อน้องๆ HOT แนะนำ"></div>
   </section>
 
-  <!-- 🏷️ FILTER PILL TABS (เชื่อมต่อกับ main.js อัตโนมัติ) -->
+  <!-- 🏷️ FILTER PILL TABS (เชื่อมต่อกับ main.js?v=v_luxe_2027_pro7 อัตโนมัติ) -->
   <div class="filter-pills-scroll-row" id="quick-filter-pills" style="margin-top: 14px;">
     <button class="filter-pill-tab active" type="button" data-tag="all">✨ ทั้งหมด</button>
     <button class="filter-pill-tab" type="button" data-tag="ฟิวแฟน">☕ เพื่อนเที่ยว (GFE)</button>
@@ -469,25 +476,40 @@
 <!-- 🟢 LIGHTBOX MODAL (หน้าต่างดูรายละเอียดโปรไฟล์ฉบับเต็ม) -->
 <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-profile-name-main" style="display: none;" aria-hidden="true">
   <div id="lightbox-content-wrapper-el">
-    <div class="sheet-drag-pill-bar" id="lightbox-drag-bar" aria-hidden="true"></div>
-    <div class="lightbox-top-brand" style="position: absolute !important; top: 12px !important; left: 12px !important; right: auto !important; width: fit-content !important; max-width: fit-content !important; z-index: 60 !important; background: transparent !important; padding: 0 !important; margin: 0 !important;">
-      <span class="brand-luxe-logo is-compact" style="display: inline-flex !important; align-items: center !important; gap: 6px !important; padding: 5px 12px 5px 8px !important; border-radius: 100px !important; background: rgba(18, 12, 34, 0.65) !important; backdrop-filter: blur(12px) saturate(180%) !important; -webkit-backdrop-filter: blur(12px) saturate(180%) !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;">
-        <span class="luxe-star-crest" aria-hidden="true" style="display: flex; align-items: center; filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7));">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none">
-            <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#fmh-gold-grad)"></path>
-          </svg>
-        </span>
-        <span class="luxe-brand-text" style="font-size: 11.5px !important; font-weight: 900 !important; display: inline-flex !important; gap: 2px !important; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
-          <span style="color: #FFFFFF !important; letter-spacing: -0.2px;">First</span>
-          <span style="color: #FB7185 !important; letter-spacing: -0.2px;">Model</span>
-        </span>
-        <span class="luxe-hub-badge" style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%) !important; color: #FFFFFF !important; font-size: 8.5px !important; font-weight: 900 !important; padding: 1.5px 5px !important; border-radius: 4px !important; letter-spacing: 0.5px; box-shadow: 0 1px 4px rgba(124, 58, 237, 0.4);">HUB</span>
-      </span>
-    </div>
-
-    <button id="closeLightboxBtn" type="button" class="lightbox-close-circle-btn" aria-label="ปิดหน้าต่างโปรไฟล์">
-      <i class="fas fa-times" aria-hidden="true"></i>
-    </button>
+    <header class="lightbox-top-header" id="lightboxTopHeader">
+        <div class="sheet-drag-pill-bar" id="lightbox-drag-bar" aria-hidden="true"></div>
+        <div class="lightbox-top-header-row">
+          <div class="lightbox-top-brand">
+            <span class="brand-luxe-logo is-compact is-lightbox-logo">
+              <span class="luxe-star-crest" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+                  <defs>
+                    <linearGradient id="fmh-crest-bg-lb" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#3B0764"></stop>
+                      <stop offset="55%" stop-color="#7C3AED"></stop>
+                      <stop offset="100%" stop-color="#E11D48"></stop>
+                    </linearGradient>
+                    <linearGradient id="fmh-gold-grad-lb" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FEF9C3"></stop>
+                      <stop offset="45%" stop-color="#FBBF24"></stop>
+                      <stop offset="100%" stop-color="#D97706"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="url(#fmh-crest-bg-lb)" stroke="url(#fmh-gold-grad-lb)" stroke-width="1.25"></rect>
+                  <path d="M14 5.2L15.9 11.4L22.2 13.3L15.9 15.2L14 21.4L12.1 15.2L5.8 13.3L12.1 11.4L14 5.2Z" fill="url(#fmh-gold-grad-lb)"></path>
+                  <circle cx="20.4" cy="7.6" r="1.15" fill="#FEF9C3"></circle>
+                </svg>
+              </span>
+              <span class="luxe-brand-text"><span class="txt-first">First</span><span class="txt-model">Model</span></span>
+              <span class="luxe-hub-badge">HUB</span>
+            </span>
+          </div>
+          <div id="lightboxTopMiniTitle" class="lightbox-top-mini-title" aria-hidden="true"></div>
+          <button id="closeLightboxBtn" type="button" class="lightbox-close-circle-btn" aria-label="ปิดหน้าต่างโปรไฟล์">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
     
     <div class="lightbox-scroll-body" id="lightboxScrollBody" style="-webkit-overflow-scrolling: touch;">
       <div class="lightbox-grid-layout">
@@ -499,21 +521,20 @@
         </div>
         
         <div class="lightbox-details">
-          <header style="display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-              <h3 id="lightbox-profile-name-main" style="font-size: 22px; font-weight: 900; margin: 0; line-height: 1.2;">
-                <span style="color:#7C3AED;">FirstModelHub</span>
-              </h3>
-              <div id="lightbox-availability-badge-wrapper"></div>
+            <div class="lightbox-hero-title-card">
+              <header class="lightbox-title-header">
+                <div class="lightbox-title-row">
+                  <div id="lightbox-profile-name-main">
+                    <span>FirstModelHub</span>
+                  </div>
+                  <div id="lightbox-availability-badge-wrapper"></div>
+                </div>
+              </header>
+
+              <div id="lightboxQuote" class="lightbox-quote-card" style="display: none;"></div>
+              <div id="lightboxDetailsCompact"></div>
+              <div id="lightboxTags" class="lightbox-tags-row"></div>
             </div>
-          </header>
-
-          <div id="lightboxQuote" class="lightbox-quote-card" style="display: none;"></div>
-          <div id="lightboxTags" class="lightbox-tags-row"></div>
-
-          <div style="border-top: 1px solid rgba(0,0,0,0.06); padding-top: 10px; margin-top: 4px;">
-            <div id="lightboxDetailsCompact"></div>
-          </div>
 
           <section id="lightboxRatesSection" style="margin-top: 10px; background: #FFFFFF; border-radius: 16px; padding: 12px 14px; border: 1.5px solid rgba(124, 58, 237, 0.18); box-shadow: 0 4px 15px rgba(124, 58, 237, 0.05);">
             <h4 style="color: #7C3AED; text-align: center; font-weight: 900; font-size: 13px; margin: 0 0 8px 0; letter-spacing: 0.5px;">💰 อัตราค่าบริการเพื่อนเที่ยวฟิวแฟน (จ่ายหน้างาน)</h4>
@@ -522,7 +543,7 @@
 
           <div id="line-btn-sticky-wrapper" style="margin-top: 10px; width: 100%;"></div>
 
-          <div id="lightboxDescriptionContainer" style="display: none; border-top: 1px solid rgba(0,0,0,0.06); padding-top: 10px; margin-top: 10px;">
+          <div id="lightboxDescriptionContainer" style="display: none;">
             <div id="lightboxDescriptionContent" style="font-size: 12px; color: var(--text-sub); line-height: 1.6; white-space: pre-wrap;"></div>
           </div>
 
@@ -643,7 +664,7 @@
   window.profilesData = null;
 </script>
 
-<script type="module" src="/main.js?v=v_20270102_03"></script>
+<script type="module" src="/main.js?v=v_luxe_2027_pro7"></script>
 
 <script>
   if ('serviceWorker' in navigator) {
