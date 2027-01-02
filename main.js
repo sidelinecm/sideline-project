@@ -2350,13 +2350,6 @@ function generateModalPersonaBox(profile, displayName, provName, zoneName) {
 
   window.openLightboxModal = function (profile) {
     if (!profile) return;
-    // ⚡ บังคับให้เบราว์เซอร์วาดโครงสร้าง Modal ทันทีในเฟรมปัจจุบัน (ลด Presentation Delay)
-    const lightboxEl = document.getElementById("lightbox");
-    if (lightboxEl) {
-      lightboxEl.style.display = "flex";
-      lightboxEl.style.visibility = "visible";
-      lightboxEl.style.opacity = "1";
-    }
     if (!profile) return;
     const lightboxEl = document.getElementById("lightbox");
     const contentWrapperEl = document.getElementById("lightbox-content-wrapper-el");
