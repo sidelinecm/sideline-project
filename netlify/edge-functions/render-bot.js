@@ -28,7 +28,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_luxe_2027_pro7";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_luxe_2027_pro8";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -1518,15 +1518,22 @@ export default async (req, context) => {
           <div class="header-logo-container" style="flex-shrink: 0;">
             <a href="/" class="brand-luxe-logo" aria-label="FirstModelHub หน้าแรก">
                 <span class="luxe-star-crest" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-                    <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#fmh-gold-grad)"></path>
+                  <svg viewBox="0 0 28 28" width="25" height="25" fill="none">
                     <defs>
+                      <linearGradient id="fmh-crest-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#3B0764"></stop>
+                        <stop offset="55%" stop-color="#7C3AED"></stop>
+                        <stop offset="100%" stop-color="#E11D48"></stop>
+                      </linearGradient>
                       <linearGradient id="fmh-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#FFF0B3"></stop>
-                        <stop offset="50%" stop-color="#F59E0B"></stop>
+                        <stop offset="0%" stop-color="#FEF9C3"></stop>
+                        <stop offset="45%" stop-color="#FBBF24"></stop>
                         <stop offset="100%" stop-color="#D97706"></stop>
                       </linearGradient>
                     </defs>
+                    <rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="url(#fmh-crest-bg)" stroke="url(#fmh-gold-grad)" stroke-width="1.25"></rect>
+                    <path d="M14 5.2L15.9 11.4L22.2 13.3L15.9 15.2L14 21.4L12.1 15.2L5.8 13.3L12.1 11.4L14 5.2Z" fill="url(#fmh-gold-grad)"></path>
+                    <circle cx="20.4" cy="7.6" r="1.15" fill="#FEF9C3"></circle>
                   </svg>
                 </span>
                 <span class="luxe-brand-text">
@@ -1659,12 +1666,11 @@ if (!sourcePath) {
                           ? `<a href="#profile-reviews-section" id="fmh-top-rating-chip" onclick="event.preventDefault(); document.getElementById('profile-reviews-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFBEB; border: 1px solid rgba(245, 158, 11, 0.45); color: #92400E; padding: 4px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer;"><span style="color: #D97706;">★</span><span>${ssrReviewAvg} (${ssrReviewCount} รีวิว)</span></a>`
                           : ""
                       }
-                      <div style="display: inline-flex; align-items: center; gap: 5px; background: #F8F6FC; border: 1px solid rgba(124, 58, 237, 0.15); padding: 4px 12px; border-radius: 100px;">
-                          <span style="width: 7px; height: 7px; border-radius: 50%; background: ${statusDotColor};"></span>
-                          <span style="color: #140F22; font-size: 11.5px; font-weight: 800;">${escapeHTML(realStatusText)}</span>
-                          <span style="color: #64748B; font-size: 10px;">•</span>
-                          <time class="fmh-relative-time" datetime="${isoUpdatedTime}" style="color: #475569; font-size: 11.5px; font-weight: 600;">${realTimeText}</time>
-                      </div>
+                      <span class="lightbox-status-pill ${isOnlineNow ? "is-available" : "is-busy"}">
+                          <span class="status-dot"></span>
+                          <span>${escapeHTML(realStatusText)}</span>
+                      </span>
+                      <time class="fmh-relative-time fmh-time-chip" datetime="${isoUpdatedTime}">${realTimeText}</time>
                   </div>
               </header>
 
@@ -1729,7 +1735,7 @@ if (!sourcePath) {
                 <section id="profile-reviews-section" data-profile-id="${profile.id}" style="margin-top: 1.25rem; margin-bottom: 1.25rem; background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.15); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);">
                   <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed rgba(124, 58, 237, 0.15); padding-bottom: 10px; margin-bottom: 12px;">
                     <div>
-                      <h2 style="font-size: 13.5px; font-weight: 900; color: #140F22; margin: 0;">⭐ รีวิวจากผู้ใช้บริการจริง</h2>
+                      <h2 style="font-size: 13.5px; font-weight: 900; color: #18122B; margin: 0; display:flex; align-items:center; gap:6px;"><i class="fas fa-star" style="color:#F59E0B;"></i> รีวิวจากผู้ใช้บริการจริง</h2>
                       <div id="reviewsSummaryText">
                         ${
                           ssrReviewCount > 0
@@ -1742,8 +1748,8 @@ if (!sourcePath) {
                         }
                       </div>
                     </div>
-                    <button type="button" data-action="open-review-modal" data-profile-id="${profile.id}" data-profile-name="${escapeHTML(displayName)}" style="background: linear-gradient(135deg, #7C3AED 0%, #E11D48 100%); color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.3);">
-                      ✍️ เขียนรีวิว
+                    <button type="button" class="lightbox-write-review-btn" data-action="open-review-modal" data-profile-id="${profile.id}" data-profile-name="${escapeHTML(displayName)}">
+                      <i class="fas fa-star" style="font-size:10px;margin-right:4px;"></i>เขียนรีวิว
                     </button>
                   </div>
                   <div id="reviewsListContainer">
@@ -1883,9 +1889,9 @@ if (!sourcePath) {
 
     <script type="module" src="/main.js?v=${ASSET_VERSION}"></script>
 
-    <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)) 14px; border-top: 1px solid rgba(124, 58, 237, 0.15); display: flex; flex-direction: column; gap: 6px; z-index: 999; box-sizing: border-box; box-shadow: 0 -4px 20px rgba(0,0,0,0.06);">
+    <div class="fmh-profile-sticky-bar">
       <div style="display: flex; align-items: center; justify-content: center; gap: 7px;">
-        <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta" style="flex: 0 1 auto; height: 40px; padding: 0 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #06C755 0%, #05B04B 100%); color: #FFFFFF; font-size: 12.5px; font-weight: 800; border-radius: 100px; text-decoration: none; box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28); white-space: nowrap; max-width: 215px; overflow: hidden;" onclick="window.__fmhTrackLine('${profile.id}')">
+        <a href="/go/line?id=${profile.id}" target="_blank" rel="noopener nofollow" class="fmh-btn-line-cta"  onclick="window.__fmhTrackLine('${profile.id}')">
           <i class="fab fa-line" style="font-size: 17px; flex-shrink: 0;"></i>
           <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">ทัก LINE ${escapeHTML(displayName)}</span>
           <span style="font-size: 9.5px; background: rgba(0,0,0,0.14); padding: 2px 6px; border-radius: 100px; font-weight: 700; flex-shrink: 0;">จ่ายหน้างาน</span>
