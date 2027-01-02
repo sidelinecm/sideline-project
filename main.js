@@ -1,3 +1,4 @@
+/* FirstModelHub Core JS Bundle (v_luxe_2027_pro10) */
 function parseRateToNumber(rate) {
   if (!rate) return 1500;
   const str = String(rate).trim().toLowerCase();
@@ -3840,30 +3841,25 @@ document.querySelectorAll(".filter-pill-tab").forEach(pill => {
 
           if (profileId || profileSlug) {
             e.preventDefault();
-            requestAnimationFrame(() => {
-              setTimeout(() => {
-                const searchId = String(profileId || "");
-                let decodedSlug = String(profileSlug || "");
-                try { decodedSlug = decodeURIComponent(decodedSlug); } catch (_) {}
-
-                const targetProfile = getOrNormalizeProfile(searchId, decodedSlug);
-
-                if (targetProfile) {
-                  openProfileModalSafe(targetProfile);
-                } else if (typeof window.__hydrateRemainingProfiles === "function") {
-                  window.__hydrateRemainingProfiles().then(() => {
-                    const hydratedProfile = getOrNormalizeProfile(searchId, decodedSlug);
-                    if (hydratedProfile) {
-                      openProfileModalSafe(hydratedProfile);
-                    } else {
-                      window.location.href = `/sideline/${encodeURIComponent(decodedSlug || searchId)}`;
-                    }
-                  });
-                } else {
-                  window.location.href = `/sideline/${encodeURIComponent(decodedSlug || searchId)}`;
-                }
-              }, 0);
-            });
+                           const searchId = String(profileId || "");
+              let decodedSlug = String(profileSlug || "");
+              try { decodedSlug = decodeURIComponent(decodedSlug); } catch (_) {}
+               const targetProfile = getOrNormalizeProfile(searchId, decodedSlug);
+               if (targetProfile) {
+                openProfileModalSafe(targetProfile);
+              } else if (typeof window.__hydrateRemainingProfiles === "function") {
+                window.__hydrateRemainingProfiles().then(() => {
+                  const hydratedProfile = getOrNormalizeProfile(searchId, decodedSlug);
+                  if (hydratedProfile) {
+                    openProfileModalSafe(hydratedProfile);
+                  } else {
+                    window.location.href = `/sideline/${encodeURIComponent(decodedSlug || searchId)}`;
+                  }
+                });
+              } else {
+                window.location.href = `/sideline/${encodeURIComponent(decodedSlug || searchId)}`;
+              }
+            
             return;
           }
         }
