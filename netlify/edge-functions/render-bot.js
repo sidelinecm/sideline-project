@@ -28,7 +28,7 @@ import {
 } from "./shared-config.js";
 
 const SITE_DOMAIN = CONFIG.PRIMARY_DOMAIN;
-const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_luxe_2027_pro9";
+const ASSET_VERSION = CONFIG.ASSET_VERSION || "v_luxe_2027_pro10";
 const DEFAULT_FALLBACK_IMAGE = CONFIG.DEFAULT_OG_IMAGE;
 const DEFAULT_LINE_URL = CONFIG.DEFAULT_LINE_URL || "https://line.me/ti/p/u8Bz9HsaY8";
 
@@ -1481,15 +1481,10 @@ export default async (req, context) => {
     window.gtag = gtag;
 
     (function() {
-      let gtmLoaded = false, interactTimer = null, loadTimer = null;
-      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-
+      let gtmLoaded = false;
       const loadGTM = function() {
         if (gtmLoaded) return;
         gtmLoaded = true;
-        clearTimeout(interactTimer);
-        clearTimeout(loadTimer);
-        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
         if (!document.querySelector('script[src*="G-PG0QFDWTTG"]')) {
           var s = document.createElement('script');
           s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
@@ -1500,15 +1495,15 @@ export default async (req, context) => {
         gtag('config', 'G-PG0QFDWTTG', { 'send_page_view': true, 'cookie_flags': 'SameSite=None;Secure' });
       };
 
-      const scheduleGTM = function() {
-        if (gtmLoaded || interactTimer) return;
-        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
-        interactTimer = setTimeout(loadGTM, 350);
-      };
-
       window.__ensureGtmLoaded = loadGTM;
-      EVENTS.forEach(function(ev) { window.addEventListener(ev, scheduleGTM, { once: true, passive: true }); });
-      window.addEventListener('load', function() { if (!gtmLoaded) loadTimer = setTimeout(loadGTM, 2200); }, { once: true });
+
+      if ('requestIdleCallback' in window) {
+        window.addEventListener('load', function() {
+          requestIdleCallback(function() { setTimeout(loadGTM, 1000); }, { timeout: 3500 });
+        }, { once: true });
+      } else {
+        window.addEventListener('load', function() { setTimeout(loadGTM, 2000); }, { once: true });
+      }
     })();
   </script>
 </head>

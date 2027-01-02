@@ -59,7 +59,7 @@
       src: url('/fonts/prompt-v11-latin_thai-700.woff2') format('woff2');
     }
   </style>
-  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro9">
+  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro10">
 
   <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -137,22 +137,31 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){ window.dataLayer.push(arguments); }
     window.gtag = gtag;
+
     (function() {
       let gtmLoaded = false;
-      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
       const loadGTM = function() {
         if (gtmLoaded) return;
         gtmLoaded = true;
-        EVENTS.forEach(function(ev) { window.removeEventListener(ev, loadGTM); });
-        var s = document.createElement('script');
-        s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
-        s.async = true;
-        document.head.appendChild(s);
+        if (!document.querySelector('script[src*="G-PG0QFDWTTG"]')) {
+          var s = document.createElement('script');
+          s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
+          s.async = true;
+          document.head.appendChild(s);
+        }
         gtag('js', new Date());
         gtag('config', 'G-PG0QFDWTTG', { 'send_page_view': true, 'cookie_flags': 'SameSite=None;Secure' });
       };
-      EVENTS.forEach(function(ev) { window.addEventListener(ev, loadGTM, { once: true, passive: true }); });
-      window.addEventListener('load', function() { setTimeout(loadGTM, 1800); }, { once: true });
+
+      window.__ensureGtmLoaded = loadGTM;
+
+      if ('requestIdleCallback' in window) {
+        window.addEventListener('load', function() {
+          requestIdleCallback(function() { setTimeout(loadGTM, 1000); }, { timeout: 3500 });
+        }, { once: true });
+      } else {
+        window.addEventListener('load', function() { setTimeout(loadGTM, 2000); }, { once: true });
+      }
     })();
   </script>
 </head>

@@ -55,8 +55,8 @@
   <link rel="preload" href="/fonts/prompt-v11-latin_thai-700.woff2" as="font" type="font/woff2" crossorigin="anonymous">
 
   
-  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro9">
-  <link rel="modulepreload" href="/main.js?v=v_luxe_2027_pro9">
+  <link rel="stylesheet" href="/styles.css?v=v_luxe_2027_pro10">
+  <link rel="modulepreload" href="/main.js?v=v_luxe_2027_pro10">
 
   
   <script type="application/ld+json" id="dynamic-schema">
@@ -102,15 +102,10 @@
     window.gtag = gtag;
 
     (function() {
-      let gtmLoaded = false, interactTimer = null, loadTimer = null;
-      const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-
+      let gtmLoaded = false;
       const loadGTM = function() {
         if (gtmLoaded) return;
         gtmLoaded = true;
-        clearTimeout(interactTimer);
-        clearTimeout(loadTimer);
-        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
         if (!document.querySelector('script[src*="G-PG0QFDWTTG"]')) {
           var s = document.createElement('script');
           s.src = "https://www.googletagmanager.com/gtag/js?id=G-PG0QFDWTTG";
@@ -121,15 +116,15 @@
         gtag('config', 'G-PG0QFDWTTG', { 'send_page_view': true, 'cookie_flags': 'SameSite=None;Secure' });
       };
 
-      const scheduleGTM = function() {
-        if (gtmLoaded || interactTimer) return;
-        EVENTS.forEach(function(ev) { window.removeEventListener(ev, scheduleGTM); });
-        interactTimer = setTimeout(loadGTM, 350);
-      };
-
       window.__ensureGtmLoaded = loadGTM;
-      EVENTS.forEach(function(ev) { window.addEventListener(ev, scheduleGTM, { once: true, passive: true }); });
-      window.addEventListener('load', function() { if (!gtmLoaded) loadTimer = setTimeout(loadGTM, 2200); }, { once: true });
+
+      if ('requestIdleCallback' in window) {
+        window.addEventListener('load', function() {
+          requestIdleCallback(function() { setTimeout(loadGTM, 1000); }, { timeout: 3500 });
+        }, { once: true });
+      } else {
+        window.addEventListener('load', function() { setTimeout(loadGTM, 2000); }, { once: true });
+      }
     })();
   </script>
 </head>
@@ -664,12 +659,12 @@
   window.profilesData = null;
 </script>
 
-<script type="module" src="/main.js?v=v_luxe_2027_pro9"></script>
+<script type="module" src="/main.js?v=v_luxe_2027_pro10"></script>
 
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      const CURRENT_SW_VER = 'v_luxe_2027_pro9';
+      const CURRENT_SW_VER = 'v_luxe_2027_pro10';
       navigator.serviceWorker.register('/sw.js?v=' + CURRENT_SW_VER)
         .then(function(reg) {
           reg.onupdatefound = function() {
